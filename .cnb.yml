@@ -31,7 +31,7 @@ main:
         - ".config/dotnet-tools.json"
         - ".cnb.yml"
       imports:
-        - https://cnb.cool/realybin/secrets/-/blob/main/env.docs.prod.yml
+        - https://cnb.cool/noqaro/secrets/-/blob/main/env.docs.prod.yml
       stages:
         - name: build-docs
           script: |
@@ -62,7 +62,7 @@ main:
     - name: release
       <<: *dotnet
       imports:
-        - https://cnb.cool/realybin/secrets/-/blob/main/env.nuget.prod.yml
+        - https://cnb.cool/noqaro/secrets/-/blob/main/env.nuget.prod.yml
       stages:
         - name: build-and-test
           script: |
