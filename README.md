@@ -7,6 +7,8 @@ A modern, extensible editor framework built on Avalonia.
 - Cross-platform (Windows, Linux, macOS)
 - Easy to rebrand, embed, and redistribute
 
+![Noqaro Workbench](assets/screenshots/workbench-dark.png)
+
 ## License
 
 See [LICENSE](LICENSE) and [NOTICE.txt](NOTICE.txt) for third-party notices.
