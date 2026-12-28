@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Noqaro.Text</PackageId>
+    <Description>Immutable UTF-8 text engine and editing primitives for .NET.</Description>
+    <PackageTags>noqaro;text;rope;sumtree;crdt;fugue;editor</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Noqaro.Text.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Generator.Equals" />
+    <PackageReference Include="UTF.Unknown" />
+    <PackageReference Include="ZLinq" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

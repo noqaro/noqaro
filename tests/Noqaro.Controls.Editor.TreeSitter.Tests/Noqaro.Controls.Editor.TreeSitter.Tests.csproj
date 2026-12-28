@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Noqaro.Text\Noqaro.Text.csproj" />
+    <ProjectReference Include="..\..\src\Noqaro.Controls.Editor\Noqaro.Controls.Editor.csproj" />
+    <ProjectReference Include="..\..\src\Noqaro.Controls.Editor.TreeSitter\Noqaro.Controls.Editor.TreeSitter.csproj" />
+    <PackageReference Include="TreeSitter.DotNet" IncludeAssets="runtime;native" PrivateAssets="all" />
+    <PackageReference Include="CsCheck" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

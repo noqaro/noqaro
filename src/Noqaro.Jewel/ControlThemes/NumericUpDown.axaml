@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type NumericUpDown}" TargetType="NumericUpDown">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="Background" Value="{DynamicResource JewelInputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelInputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource JewelInputPlaceholderBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource JewelTextBoxPadding}" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelInputMinHeight}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="NumericUpDown">
+                <DataValidationErrors>
+                    <ButtonSpinner Name="PART_Spinner"
+                                   IsTabStop="False"
+                                   MinWidth="0"
+                                   Background="{TemplateBinding Background}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="{TemplateBinding BorderThickness}"
+                                   CornerRadius="{TemplateBinding CornerRadius}"
+                                   AllowSpin="{TemplateBinding AllowSpin}"
+                                   ShowButtonSpinner="{TemplateBinding ShowButtonSpinner}"
+                                   ButtonSpinnerLocation="{TemplateBinding ButtonSpinnerLocation}">
+                        <TextBox Name="PART_TextBox"
+                                 DataValidationErrors.Errors="{x:Null}"
+                                 Background="{Binding $parent[ButtonSpinner].Background}"
+                                 BorderBrush="{Binding $parent[ButtonSpinner].BorderBrush}"
+                                 BorderThickness="{Binding $parent[ButtonSpinner].BorderThickness}"
+                                 CornerRadius="{Binding $parent[ButtonSpinner].CornerRadius}"
+                                 Padding="{TemplateBinding Padding}"
+                                 MinWidth="0"
+                                 MinHeight="{TemplateBinding MinHeight}"
+                                 Foreground="{TemplateBinding Foreground}"
+                                 PlaceholderText="{TemplateBinding PlaceholderText}"
+                                 PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
+                                 IsReadOnly="{TemplateBinding IsReadOnly}"
+                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                 HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                 Text="{TemplateBinding Text}"
+                                 TextAlignment="{TemplateBinding TextAlignment}"
+                                 AcceptsReturn="False"
+                                 TextWrapping="NoWrap" />
+                    </ButtonSpinner>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.slim">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="7,1" />
+        </Style>
+        <Style Selector="^.warning /template/ TextBox#PART_TextBox, ^:outline-warning /template/ TextBox#PART_TextBox">
+            <Setter Property="jewel:OutlineAssist.Outline" Value="Warning" />
+        </Style>
+        <Style Selector="^.error /template/ TextBox#PART_TextBox, ^:outline-error /template/ TextBox#PART_TextBox, ^:error /template/ TextBox#PART_TextBox">
+            <Setter Property="jewel:OutlineAssist.Outline" Value="Error" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

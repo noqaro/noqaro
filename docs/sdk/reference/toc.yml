@@ -1,0 +1,8 @@
+- name: MSBuild 与扩展包格式
+  href: msbuild-and-package-format.md
+- name: 宿主共享程序集与版本
+  href: host-shared-assemblies.md
+- name: 构建与打包诊断码
+  href: diagnostics.md
+- name: 知识库 Markdown 语法参考
+  href: knowledge-markdown.md

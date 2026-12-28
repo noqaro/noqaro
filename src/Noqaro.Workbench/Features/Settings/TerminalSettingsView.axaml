@@ -1,0 +1,204 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             x:Class="Noqaro.Workbench.Features.Settings.TerminalSettingsView"
+             x:DataType="settings:TerminalSettingsViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize settings-terminal-general}" />
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-terminal-default-profile}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-terminal-default-profile-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ComboBox Grid.Column="1"
+                  Width="200"
+                  VerticalAlignment="Center"
+                  ItemsSource="{Binding ProfileOptions}"
+                  SelectedItem="{Binding SelectedDefaultProfile, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="settings:TerminalProfileOption">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-terminal-font-size}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-terminal-font-size-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <NumericUpDown Grid.Column="1"
+                       Width="110"
+                       VerticalAlignment="Center"
+                       Minimum="10"
+                       Maximum="28"
+                       Increment="1"
+                       FormatString="N0"
+                       Value="{Binding FontSize, Mode=TwoWay}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-terminal-scrollback}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-terminal-scrollback-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <NumericUpDown Grid.Column="1"
+                       Width="130"
+                       VerticalAlignment="Center"
+                       Minimum="500"
+                       Maximum="100000"
+                       Increment="500"
+                       FormatString="N0"
+                       Value="{Binding Scrollback, Mode=TwoWay}" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize settings-terminal-shortcuts}" />
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-terminal-smart-copy}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-terminal-smart-copy-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding SmartCopy, Mode=OneWay}"
+                      Command="{Binding ToggleSmartCopyCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-terminal-intercept-shortcuts}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-terminal-intercept-shortcuts-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding InterceptWorkbenchShortcuts, Mode=OneWay}"
+                      Command="{Binding ToggleInterceptWorkbenchShortcutsCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+
+      <TextBlock Text="{sdk:Localize settings-terminal-shortcuts-hint}"
+                 Classes="small info"
+                 TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <jewel:GroupHeader Grid.Column="0"
+                           Text="{sdk:Localize settings-terminal-custom-profiles}"
+                           VerticalAlignment="Center" />
+        <Button Grid.Column="1"
+                Content="{sdk:Localize settings-terminal-add-profile}"
+                Command="{Binding StartAddProfileCommand}" />
+      </Grid>
+
+      <TextBlock Text="{sdk:Localize settings-terminal-custom-profiles-empty}"
+                 Classes="small info"
+                 IsVisible="{Binding !HasCustomProfiles}" />
+
+      <ItemsControl ItemsSource="{Binding CustomProfiles}"
+                    IsVisible="{Binding HasCustomProfiles}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="settings:CustomTerminalProfileRow">
+            <Border Margin="0,0,0,6"
+                    Padding="10,8"
+                    CornerRadius="6"
+                    Background="{DynamicResource JewelPanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                    BorderThickness="1">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding CommandPreview}"
+                             Classes="small info"
+                             TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Edit}"
+                                          Command="{Binding EditCommand}"
+                                          ToolTip.Tip="{sdk:Localize settings-terminal-edit-profile}" />
+                  <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Delete}"
+                                          Command="{Binding DeleteCommand}"
+                                          ToolTip.Tip="{sdk:Localize settings-terminal-delete-profile}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border IsVisible="{Binding IsEditing}"
+              Padding="12"
+              CornerRadius="6"
+              Background="{DynamicResource JewelPanelBackgroundBrush}"
+              BorderBrush="{DynamicResource JewelAccentBrush}"
+              BorderThickness="1">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding EditTitle}" FontWeight="SemiBold" />
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="{sdk:Localize settings-terminal-profile-name}" Classes="small info" />
+              <TextBox Text="{Binding EditName, Mode=TwoWay}"
+                       PlaceholderText="{sdk:Localize settings-terminal-profile-name-placeholder}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="{sdk:Localize settings-terminal-profile-executable}" Classes="small info" />
+              <TextBox Text="{Binding EditExecutable, Mode=TwoWay}"
+                       PlaceholderText="{sdk:Localize settings-terminal-profile-executable-placeholder}" />
+            </StackPanel>
+          </Grid>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="{sdk:Localize settings-terminal-profile-args}" Classes="small info" />
+              <TextBox Text="{Binding EditArguments, Mode=TwoWay}"
+                       PlaceholderText="{sdk:Localize settings-terminal-profile-args-placeholder}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="{sdk:Localize settings-terminal-profile-cwd}" Classes="small info" />
+              <TextBox Text="{Binding EditWorkingDirectory, Mode=TwoWay}"
+                       PlaceholderText="{sdk:Localize settings-terminal-profile-cwd-placeholder}" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="{sdk:Localize settings-terminal-profile-env}" Classes="small info" />
+            <TextBox Text="{Binding EditEnvironmentText, Mode=TwoWay}"
+                     AcceptsReturn="True"
+                     MinHeight="56"
+                     TextWrapping="NoWrap"
+                     PlaceholderText="KEY=VALUE" />
+          </StackPanel>
+
+          <CheckBox IsChecked="{Binding EditSuppressApplicationTitle, Mode=TwoWay}"
+                    Content="{sdk:Localize settings-terminal-profile-suppress-title}" />
+
+          <TextBlock Text="{Binding ValidationError}"
+                     Classes="small"
+                     Foreground="{DynamicResource JewelErrorTextBrush}"
+                     IsVisible="{Binding ValidationError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="{sdk:Localize common-cancel}"
+                    Command="{Binding CancelEditCommand}" />
+            <Button Classes="accent"
+                    Content="{sdk:Localize common-save}"
+                    Command="{Binding SaveProfileCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,220 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- IntUiLightTheme (Default / Light) -->
+        <ResourceDictionary x:Key="Default">
+            <Color x:Key="JewelGray1">#FF000000</Color>
+            <Color x:Key="JewelGray2">#FF27282E</Color>
+            <Color x:Key="JewelGray3">#FF383A42</Color>
+            <Color x:Key="JewelGray4">#FF494B57</Color>
+            <Color x:Key="JewelGray5">#FF5A5D6B</Color>
+            <Color x:Key="JewelGray6">#FF6C707E</Color>
+            <Color x:Key="JewelGray7">#FF818594</Color>
+            <Color x:Key="JewelGray8">#FFA8ADBD</Color>
+            <Color x:Key="JewelGray9">#FFC9CCD6</Color>
+            <Color x:Key="JewelGray10">#FFD3D5DB</Color>
+            <Color x:Key="JewelGray11">#FFDFE1E5</Color>
+            <Color x:Key="JewelGray12">#FFEBECF0</Color>
+            <Color x:Key="JewelGray13">#FFF7F8FA</Color>
+            <Color x:Key="JewelGray14">#FFFFFFFF</Color>
+
+            <Color x:Key="JewelBlue1">#FF2E55A3</Color>
+            <Color x:Key="JewelBlue2">#FF315FBD</Color>
+            <Color x:Key="JewelBlue3">#FF3369D6</Color>
+            <Color x:Key="JewelBlue4">#FF3574F0</Color>
+            <Color x:Key="JewelBlue5">#FF4682FA</Color>
+            <Color x:Key="JewelBlue6">#FF588CF3</Color>
+            <Color x:Key="JewelBlue7">#FF709CF5</Color>
+            <Color x:Key="JewelBlue8">#FF88ADF7</Color>
+            <Color x:Key="JewelBlue9">#FFA0BDF8</Color>
+            <Color x:Key="JewelBlue10">#FFC2D6FC</Color>
+            <Color x:Key="JewelBlue11">#FFD4E2FF</Color>
+            <Color x:Key="JewelBlue12">#FFEDF3FF</Color>
+            <Color x:Key="JewelBlue13">#FFF5F8FE</Color>
+
+            <Color x:Key="JewelGreen1">#FF1E6B33</Color>
+            <Color x:Key="JewelGreen2">#FF1F7536</Color>
+            <Color x:Key="JewelGreen3">#FF1F8039</Color>
+            <Color x:Key="JewelGreen4">#FF208A3C</Color>
+            <Color x:Key="JewelGreen5">#FF369650</Color>
+            <Color x:Key="JewelGreen6">#FF55A76A</Color>
+            <Color x:Key="JewelGreen7">#FF89C398</Color>
+            <Color x:Key="JewelGreen8">#FFAFDBB8</Color>
+            <Color x:Key="JewelGreen9">#FFC5E5CC</Color>
+            <Color x:Key="JewelGreen10">#FFE3F7E7</Color>
+            <Color x:Key="JewelGreen11">#FFF2FCF3</Color>
+            <Color x:Key="JewelGreen12">#FFF2FCF3</Color>
+
+            <Color x:Key="JewelYellow1">#FFA46704</Color>
+            <Color x:Key="JewelYellow2">#FFC27D04</Color>
+            <Color x:Key="JewelYellow3">#FFDF9303</Color>
+            <Color x:Key="JewelYellow4">#FFFFAF0F</Color>
+            <Color x:Key="JewelYellow5">#FFFDBD3D</Color>
+            <Color x:Key="JewelYellow6">#FFFED277</Color>
+            <Color x:Key="JewelYellow7">#FFFEE6B1</Color>
+            <Color x:Key="JewelYellow8">#FFFFF1D1</Color>
+            <Color x:Key="JewelYellow9">#FFFFF5DB</Color>
+            <Color x:Key="JewelYellow10">#FFFFFAEB</Color>
+            <Color x:Key="JewelYellow11">#FFFFFAEB</Color>
+
+            <Color x:Key="JewelRed1">#FFAD2B38</Color>
+            <Color x:Key="JewelRed2">#FFBC303E</Color>
+            <Color x:Key="JewelRed3">#FFCC3645</Color>
+            <Color x:Key="JewelRed4">#FFDB3B4B</Color>
+            <Color x:Key="JewelRed5">#FFE55765</Color>
+            <Color x:Key="JewelRed6">#FFE46A76</Color>
+            <Color x:Key="JewelRed7">#FFED99A1</Color>
+            <Color x:Key="JewelRed8">#FFF2B6BB</Color>
+            <Color x:Key="JewelRed9">#FFFAD4D8</Color>
+            <Color x:Key="JewelRed10">#FFFFEBEC</Color>
+            <Color x:Key="JewelRed11">#FFFFF2F3</Color>
+            <Color x:Key="JewelRed12">#FFFFF7F7</Color>
+
+            <Color x:Key="JewelOrange1">#FFA14916</Color>
+            <Color x:Key="JewelOrange2">#FFB85516</Color>
+            <Color x:Key="JewelOrange3">#FFCE6117</Color>
+            <Color x:Key="JewelOrange4">#FFE56D17</Color>
+            <Color x:Key="JewelOrange5">#FFEC8F4C</Color>
+            <Color x:Key="JewelOrange6">#FFF2B181</Color>
+            <Color x:Key="JewelOrange7">#FFF9D2B6</Color>
+            <Color x:Key="JewelOrange8">#FFFFEFE3</Color>
+            <Color x:Key="JewelOrange9">#FFFFF4EB</Color>
+            <Color x:Key="JewelOrange10">#FFFFF4EB</Color>
+            <Color x:Key="JewelOrange11">#FFFFF4EB</Color>
+
+            <Color x:Key="JewelPurple1">#FF55339C</Color>
+            <Color x:Key="JewelPurple2">#FF643CB8</Color>
+            <Color x:Key="JewelPurple3">#FF7444D4</Color>
+            <Color x:Key="JewelPurple4">#FF834DF0</Color>
+            <Color x:Key="JewelPurple5">#FFA177F4</Color>
+            <Color x:Key="JewelPurple6">#FFBFA1F8</Color>
+            <Color x:Key="JewelPurple7">#FFDCCBFB</Color>
+            <Color x:Key="JewelPurple8">#FFEFE5FF</Color>
+            <Color x:Key="JewelPurple9">#FFF5EDFF</Color>
+            <Color x:Key="JewelPurple10">#FFFAF5FF</Color>
+            <Color x:Key="JewelPurple11">#FFFAF5FF</Color>
+            <Color x:Key="JewelPurple12">#FFFAF5FF</Color>
+
+            <Color x:Key="JewelTeal1">#FF096A6E</Color>
+            <Color x:Key="JewelTeal2">#FF077A7F</Color>
+            <Color x:Key="JewelTeal3">#FF058B90</Color>
+            <Color x:Key="JewelTeal4">#FF039BA1</Color>
+            <Color x:Key="JewelTeal5">#FF3FB3B8</Color>
+            <Color x:Key="JewelTeal6">#FF7BCCCF</Color>
+            <Color x:Key="JewelTeal7">#FFB6E4E5</Color>
+            <Color x:Key="JewelTeal8">#FFDAF4F5</Color>
+            <Color x:Key="JewelTeal9">#FFF2FCFC</Color>
+            <Color x:Key="JewelTeal10">#FFF2FCFC</Color>
+            <Color x:Key="JewelTeal11">#FFF2FCFC</Color>
+            <Color x:Key="JewelTeal12">#FFF2FCFC</Color>
+        </ResourceDictionary>
+
+        <!-- IntUiDarkTheme -->
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="JewelGray1">#FF1E1F22</Color>
+            <Color x:Key="JewelGray2">#FF2B2D30</Color>
+            <Color x:Key="JewelGray3">#FF393B40</Color>
+            <Color x:Key="JewelGray4">#FF43454A</Color>
+            <Color x:Key="JewelGray5">#FF4E5157</Color>
+            <Color x:Key="JewelGray6">#FF5A5D63</Color>
+            <Color x:Key="JewelGray7">#FF6F737A</Color>
+            <Color x:Key="JewelGray8">#FF868A91</Color>
+            <Color x:Key="JewelGray9">#FF9DA0A8</Color>
+            <Color x:Key="JewelGray10">#FFB4B8BF</Color>
+            <Color x:Key="JewelGray11">#FFCED0D6</Color>
+            <Color x:Key="JewelGray12">#FFDFE1E5</Color>
+            <Color x:Key="JewelGray13">#FFF0F1F2</Color>
+            <Color x:Key="JewelGray14">#FFFFFFFF</Color>
+
+            <Color x:Key="JewelBlue1">#FF25324D</Color>
+            <Color x:Key="JewelBlue2">#FF2E436E</Color>
+            <Color x:Key="JewelBlue3">#FF35538F</Color>
+            <Color x:Key="JewelBlue4">#FF375FAD</Color>
+            <Color x:Key="JewelBlue5">#FF366ACE</Color>
+            <Color x:Key="JewelBlue6">#FF3574F0</Color>
+            <Color x:Key="JewelBlue7">#FF467FF2</Color>
+            <Color x:Key="JewelBlue8">#FF548AF7</Color>
+            <Color x:Key="JewelBlue9">#FF6B9BFA</Color>
+            <Color x:Key="JewelBlue10">#FF83ACFC</Color>
+            <Color x:Key="JewelBlue11">#FF99BBFF</Color>
+            <Color x:Key="JewelBlue12">#FFB5CEFF</Color>
+            <Color x:Key="JewelBlue13">#FFD1E0FF</Color>
+
+            <Color x:Key="JewelGreen1">#FF253627</Color>
+            <Color x:Key="JewelGreen2">#FF273828</Color>
+            <Color x:Key="JewelGreen3">#FF375239</Color>
+            <Color x:Key="JewelGreen4">#FF436946</Color>
+            <Color x:Key="JewelGreen5">#FF4E8052</Color>
+            <Color x:Key="JewelGreen6">#FF57965C</Color>
+            <Color x:Key="JewelGreen7">#FF5FAD65</Color>
+            <Color x:Key="JewelGreen8">#FF73BD79</Color>
+            <Color x:Key="JewelGreen9">#FF89CC8E</Color>
+            <Color x:Key="JewelGreen10">#FFA0DBA5</Color>
+            <Color x:Key="JewelGreen11">#FFB9EBBD</Color>
+            <Color x:Key="JewelGreen12">#FFD4FAD7</Color>
+
+            <Color x:Key="JewelYellow1">#FF3D3223</Color>
+            <Color x:Key="JewelYellow2">#FF5E4D33</Color>
+            <Color x:Key="JewelYellow3">#FF826A41</Color>
+            <Color x:Key="JewelYellow4">#FF9E814A</Color>
+            <Color x:Key="JewelYellow5">#FFBA9752</Color>
+            <Color x:Key="JewelYellow6">#FFD6AE58</Color>
+            <Color x:Key="JewelYellow7">#FFF2C55C</Color>
+            <Color x:Key="JewelYellow8">#FFF5D273</Color>
+            <Color x:Key="JewelYellow9">#FFF7DE8B</Color>
+            <Color x:Key="JewelYellow10">#FFFCEBA4</Color>
+            <Color x:Key="JewelYellow11">#FFFFF6BD</Color>
+
+            <Color x:Key="JewelRed1">#FF402929</Color>
+            <Color x:Key="JewelRed2">#FF472B2B</Color>
+            <Color x:Key="JewelRed3">#FF5E3838</Color>
+            <Color x:Key="JewelRed4">#FF7A4343</Color>
+            <Color x:Key="JewelRed5">#FF9C4E4E</Color>
+            <Color x:Key="JewelRed6">#FFBD5757</Color>
+            <Color x:Key="JewelRed7">#FFDB5C5C</Color>
+            <Color x:Key="JewelRed8">#FFE37774</Color>
+            <Color x:Key="JewelRed9">#FFEB938D</Color>
+            <Color x:Key="JewelRed10">#FFF2B1AA</Color>
+            <Color x:Key="JewelRed11">#FFF7CCC6</Color>
+            <Color x:Key="JewelRed12">#FFFAE3DE</Color>
+
+            <Color x:Key="JewelOrange1">#FF45322B</Color>
+            <Color x:Key="JewelOrange2">#FF614438</Color>
+            <Color x:Key="JewelOrange3">#FF825845</Color>
+            <Color x:Key="JewelOrange4">#FFA36B4E</Color>
+            <Color x:Key="JewelOrange5">#FFC27A53</Color>
+            <Color x:Key="JewelOrange6">#FFE08855</Color>
+            <Color x:Key="JewelOrange7">#FFE5986C</Color>
+            <Color x:Key="JewelOrange8">#FFF0AC81</Color>
+            <Color x:Key="JewelOrange9">#FFF5BD98</Color>
+            <Color x:Key="JewelOrange10">#FFFACEAF</Color>
+            <Color x:Key="JewelOrange11">#FFFFDFC7</Color>
+
+            <Color x:Key="JewelPurple1">#FF2F2936</Color>
+            <Color x:Key="JewelPurple2">#FF3B3147</Color>
+            <Color x:Key="JewelPurple3">#FF433358</Color>
+            <Color x:Key="JewelPurple4">#FF583D7A</Color>
+            <Color x:Key="JewelPurple5">#FF6C469C</Color>
+            <Color x:Key="JewelPurple6">#FF8150BE</Color>
+            <Color x:Key="JewelPurple7">#FF955AE0</Color>
+            <Color x:Key="JewelPurple8">#FFA571E6</Color>
+            <Color x:Key="JewelPurple9">#FFB589EC</Color>
+            <Color x:Key="JewelPurple10">#FFC4A0F3</Color>
+            <Color x:Key="JewelPurple11">#FFD4B8F9</Color>
+            <Color x:Key="JewelPurple12">#FFE4CEFF</Color>
+
+            <Color x:Key="JewelTeal1">#FF1D3838</Color>
+            <Color x:Key="JewelTeal2">#FF1D3D3B</Color>
+            <Color x:Key="JewelTeal3">#FF1E4D4A</Color>
+            <Color x:Key="JewelTeal4">#FF20635D</Color>
+            <Color x:Key="JewelTeal5">#FF21786F</Color>
+            <Color x:Key="JewelTeal6">#FF238E82</Color>
+            <Color x:Key="JewelTeal7">#FF24A394</Color>
+            <Color x:Key="JewelTeal8">#FF42B1A4</Color>
+            <Color x:Key="JewelTeal9">#FF60C0B5</Color>
+            <Color x:Key="JewelTeal10">#FF7DCEC5</Color>
+            <Color x:Key="JewelTeal11">#FF9BDDD6</Color>
+            <Color x:Key="JewelTeal12">#FFB9EBE6</Color>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

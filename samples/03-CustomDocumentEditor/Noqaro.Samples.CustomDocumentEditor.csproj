@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Noqaro.Samples.CustomDocumentEditor</PackageId>
+    <PackNoqaroExtension>true</PackNoqaroExtension>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Generator.Equals" />
+    <PackageReference Include="ObservableCollections" />
+    <PackageReference Include="ObservableCollections.R3" />
+    <PackageReference Include="R3" />
+    <PackageReference Include="ZLinq" />
+  </ItemGroup>
+</Project>

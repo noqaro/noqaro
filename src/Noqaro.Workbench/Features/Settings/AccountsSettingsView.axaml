@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:accounts="using:Noqaro.Workbench.Features.Accounts"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             x:Class="Noqaro.Workbench.Features.Settings.AccountsSettingsView"
+             x:DataType="settings:AccountsSettingsViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="10">
+      <jewel:GroupHeader Text="{sdk:Localize accounts-providers-header}" />
+
+      <jewel:EmptyState Text="{sdk:Localize accounts-providers-empty-title}"
+                        Description="{sdk:Localize accounts-providers-empty-description}"
+                        IsVisible="{Binding !HasProviders}" />
+
+      <ItemsControl ItemsSource="{Binding Providers}"
+                    IsVisible="{Binding HasProviders}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="10" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="accounts:AccountProviderItemViewModel">
+            <Border Padding="12"
+                    CornerRadius="6"
+                    Background="{DynamicResource JewelLayer2BackgroundBrush}"
+                    BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                    BorderThickness="1">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                  <jewel:Icon Grid.Column="0"
+                              IconSize="16"
+                              VerticalAlignment="Center"
+                              IsVisible="{Binding HasIcon}"
+                              shell:WorkbenchIcons.Source="{Binding Icon}" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding DisplayName}"
+                             FontWeight="Medium"
+                             VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" />
+                  <Border Grid.Column="2"
+                          Padding="6,2"
+                          CornerRadius="4"
+                          Background="{DynamicResource JewelBadgeGraySecondaryBackgroundBrush}"
+                          VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusLabel}"
+                               Classes="small info" />
+                  </Border>
+                  <Button Grid.Column="3"
+                          Classes="slim"
+                          Content="{sdk:Localize accounts-action-sign-in}"
+                          Command="{Binding SignInCommand}"
+                          IsVisible="{Binding CanAddAccount}" />
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Accounts}"
+                              IsVisible="{Binding IsSignedIn}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="accounts:AccountItemViewModel">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Border Grid.Column="0"
+                                Width="28"
+                                Height="28"
+                                CornerRadius="14"
+                                Background="{DynamicResource JewelAccentBrush}"
+                                VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Initials}"
+                                     FontSize="11"
+                                     FontWeight="SemiBold"
+                                     Foreground="White"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                          <TextBlock Text="{Binding DisplayName}"
+                                     FontWeight="Medium"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Subtitle}"
+                                     Classes="small info"
+                                     TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="2"
+                                Classes="slim"
+                                VerticalAlignment="Center"
+                                Content="{sdk:Localize accounts-action-sign-out}"
+                                Command="{Binding SignOutCommand}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <StackPanel Spacing="10">
+      <jewel:GroupHeader Text="{sdk:Localize accounts-grants-header}" />
+
+      <TextBlock Text="{sdk:Localize accounts-grants-empty}"
+                 Classes="small info"
+                 IsVisible="{Binding !HasGrants}" />
+
+      <ItemsControl ItemsSource="{Binding Grants}"
+                    IsVisible="{Binding HasGrants}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="settings:AccountSettingsGrantRow">
+            <Border Padding="10,8"
+                    CornerRadius="6"
+                    Background="{DynamicResource JewelLayer2BackgroundBrush}"
+                    BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                    BorderThickness="1">
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Text="{Binding ExtensionDisplayName}"
+                             FontWeight="Medium"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding ExtensionIdText}"
+                             Classes="small info"
+                             FontFamily="{DynamicResource JewelFontMono}"
+                             TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Border Grid.Column="1"
+                        Padding="6,2"
+                        CornerRadius="4"
+                        Background="{DynamicResource JewelBadgeGraySecondaryBackgroundBrush}"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="{Binding ProviderDisplayName}"
+                             Classes="small info" />
+                </Border>
+                <Button Grid.Column="2"
+                        Classes="slim"
+                        VerticalAlignment="Center"
+                        Content="{sdk:Localize accounts-grants-revoke}"
+                        Command="{Binding RevokeCommand}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <jewel:InlineBanner Severity="Warning"
+                        Header="{sdk:Localize accounts-error-title}"
+                        Text="{Binding ActionMessage}"
+                        IsVisible="{Binding HasActionMessage}" />
+  </StackPanel>
+</UserControl>

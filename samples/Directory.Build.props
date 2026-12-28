@@ -1,0 +1,21 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <Import Project="$(MSBuildThisFileDirectory)../src/Noqaro.Extensibility.Build/buildTransitive/Noqaro.Extensibility.Build.props"
+          Condition="'$(MSBuildProjectName)' != 'Noqaro.Jewel.Gallery' and '$(MSBuildProjectName)' != 'Noqaro.Editor.Gallery'" />
+
+  <PropertyGroup>
+    <NoqaroRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../'))</NoqaroRepoRoot>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Noqaro.Jewel.Gallery' and '$(MSBuildProjectName)' != 'Noqaro.Editor.Gallery'">
+    <ProjectReference Include="$(NoqaroRepoRoot)src/Noqaro.Extensibility/Noqaro.Extensibility.csproj" />
+    <ProjectReference Include="$(NoqaroRepoRoot)src/Noqaro.Extensibility.Generators/Noqaro.Extensibility.Generators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+    <ProjectReference Include="$(NoqaroRepoRoot)src/Noqaro.Extensibility.Build/Noqaro.Extensibility.Build.csproj"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+</Project>

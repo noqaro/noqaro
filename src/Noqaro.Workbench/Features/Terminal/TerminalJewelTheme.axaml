@@ -1,0 +1,66 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:terminal="using:SvcSystems.UI.Terminal">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <!-- Jewel Light Terminal Palette (Color0 = default background, Color15 = default foreground) -->
+        <ResourceDictionary x:Key="Default">
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor0" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor1" Color="#C93B48" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor2" Color="#237A3A" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor3" Color="#9C6A00" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor4" Color="#1D63D5" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor5" Color="#8F3EA3" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor6" Color="#0E7C86" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor7" Color="#5A5D66" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor8" Color="#818594" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor9" Color="#E04654" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor10" Color="#2E964A" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor11" Color="#B87D00" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor12" Color="#3574F0" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor13" Color="#A84EC0" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor14" Color="#1298A4" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor15" Color="#1E1F22" />
+
+          <SolidColorBrush x:Key="NoqaroTerminalBackgroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="NoqaroTerminalCaretBrush" Color="#1E1F22" />
+          <SolidColorBrush x:Key="NoqaroTerminalSelectionBrush" Color="#383574F0" />
+        </ResourceDictionary>
+
+        <!-- Jewel Dark Terminal Palette (Color0 = default background, Color15 = default foreground) -->
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor0" Color="#1B1C1F" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor1" Color="#F75464" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor2" Color="#6AAB73" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor3" Color="#E0B057" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor4" Color="#56A8F5" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor5" Color="#C77DBB" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor6" Color="#2AACB8" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor7" Color="#BCBEC4" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor8" Color="#6F737A" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor9" Color="#FF7A85" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor10" Color="#85C98E" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor11" Color="#F2C97D" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor12" Color="#7AB8FF" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor13" Color="#DF99D4" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor14" Color="#56CDD8" />
+          <SolidColorBrush x:Key="SvcSystems.UI.TerminalColor15" Color="#DFE1E5" />
+
+          <SolidColorBrush x:Key="NoqaroTerminalBackgroundBrush" Color="#1B1C1F" />
+          <SolidColorBrush x:Key="NoqaroTerminalCaretBrush" Color="#CED0D6" />
+          <SolidColorBrush x:Key="NoqaroTerminalSelectionBrush" Color="#573574F0" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="terminal|TerminalControl">
+    <Setter Property="FontFamily" Value="{DynamicResource JewelFontMono}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Background" Value="{DynamicResource NoqaroTerminalBackgroundBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource NoqaroTerminalCaretBrush}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource NoqaroTerminalSelectionBrush}" />
+    <Setter Property="RightClickAction" Value="ContextMenu" />
+  </Style>
+</Styles>

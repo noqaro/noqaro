@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Fonts (IntUiTypography) -->
+    <FontFamily x:Key="JewelFontDefault">fonts:Jewel#Inter, fonts:Jewel#Noto Sans SC, Inter, Noto Sans SC</FontFamily>
+    <FontFamily x:Key="JewelFontMono">fonts:Jewel#JetBrains Mono, fonts:Jewel#Noto Sans SC, JetBrains Mono, Cascadia Mono, Consolas, monospace</FontFamily>
+
+    <!-- Font Sizes (IntUiTypography.kt) -->
+    <x:Double x:Key="JewelFontSizeH0">25</x:Double>
+    <x:Double x:Key="JewelFontSizeH1">22</x:Double>
+    <x:Double x:Key="JewelFontSizeH2">18</x:Double>
+    <x:Double x:Key="JewelFontSizeH3">16</x:Double>
+    <x:Double x:Key="JewelFontSizeH4">14</x:Double>
+    <x:Double x:Key="JewelFontSizeRegular">13</x:Double>
+    <x:Double x:Key="JewelFontSizeMedium">12</x:Double>
+    <x:Double x:Key="JewelFontSizeSmall">11</x:Double>
+
+    <!-- Global Metrics (IntUiGlobalMetrics.kt) -->
+    <x:Double x:Key="JewelOutlineWidth">2</x:Double>
+    <x:Double x:Key="JewelRowHeight">24</x:Double>
+    <x:Double x:Key="JewelControlHeight">28</x:Double>
+    <x:Double x:Key="JewelTabHeight">40</x:Double>
+    <x:Double x:Key="JewelTitleBarHeight">40</x:Double>
+
+    <!-- Shell & Chrome Density Scale (IntUI New UI) -->
+    <x:Double x:Key="JewelChromeButtonSize">32</x:Double>
+    <x:Double x:Key="JewelChromeIconSize">20</x:Double>
+    <x:Double x:Key="JewelPanelIconSize">16</x:Double>
+    <x:Double x:Key="JewelStripeWidth">40</x:Double>
+    <x:Double x:Key="JewelStripeItemSpacing">6</x:Double>
+    <x:Double x:Key="JewelPaneHeaderHeight">40</x:Double>
+    <x:Double x:Key="JewelStatusBarHeight">26</x:Double>
+    <x:Double x:Key="JewelSettingsLabelColumnWidth">136</x:Double>
+
+    <!-- Corner Radii (IntUI & Islands-Ready Surface Tokens) -->
+    <CornerRadius x:Key="JewelCornerRadiusSmall">3</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusDefault">4</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusMedium">6</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusPopupInner">7</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusPopup">8</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusPopupAd">0,0,7,7</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusBanner">8</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusChip">999</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusBadgePill">999</CornerRadius>
+    <CornerRadius x:Key="JewelCornerRadiusIsland">10</CornerRadius>
+
+    <!-- Button Metrics (IntUiButtonStyling.kt & IntUiIconButtonStyling.kt) -->
+    <x:Double x:Key="JewelButtonMinWidth">72</x:Double>
+    <x:Double x:Key="JewelButtonMinHeight">28</x:Double>
+    <Thickness x:Key="JewelButtonPadding">12,3</Thickness>
+    <x:Double x:Key="JewelButtonSlimMinWidth">60</x:Double>
+    <x:Double x:Key="JewelButtonSlimMinHeight">24</x:Double>
+    <Thickness x:Key="JewelButtonSlimPadding">12,1</Thickness>
+    <x:Double x:Key="JewelIconButtonSize">24</x:Double>
+
+    <!-- Input & ComboBox Metrics (IntUiTextFieldStyling.kt & IntUiComboBoxStyling.kt) -->
+    <x:Double x:Key="JewelInputMinHeight">28</x:Double>
+    <x:Double x:Key="JewelComboBoxMinWidth">77</x:Double>
+    <Thickness x:Key="JewelTextBoxPadding">8,3</Thickness>
+    <Thickness x:Key="JewelTextAreaPadding">6,5</Thickness>
+    <Thickness x:Key="JewelComboBoxPadding">8,3,6,3</Thickness>
+
+    <!-- Chip Metrics (IntUiChipStyling.kt) -->
+    <x:Double x:Key="JewelChipMinHeight">28</x:Double>
+    <Thickness x:Key="JewelChipPadding">12,3</Thickness>
+</ResourceDictionary>

@@ -1,0 +1,161 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             x:Class="Noqaro.Workbench.Features.Settings.TextEditorSettingsView"
+             x:DataType="settings:TextEditorSettingsViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize settings-editor-display}" />
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-font-size}"
+                   VerticalAlignment="Center" />
+        <NumericUpDown Grid.Column="1"
+                       Width="116"
+                       VerticalAlignment="Center"
+                       Minimum="9"
+                       Maximum="36"
+                       Increment="0.5"
+                       FormatString="N1"
+                       Value="{Binding FontSize, Mode=TwoWay}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-line-height}"
+                   VerticalAlignment="Center" />
+        <NumericUpDown Grid.Column="1"
+                       Width="116"
+                       VerticalAlignment="Center"
+                       Minimum="1.10"
+                       Maximum="2.50"
+                       Increment="0.05"
+                       FormatString="N2"
+                       Value="{Binding LineHeight, Mode=TwoWay}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-line-numbers}"
+                   VerticalAlignment="Center" />
+        <jewel:SegmentedControl Grid.Column="1"
+                                VerticalAlignment="Center"
+                                SelectedIndex="{Binding LineNumberModeIndex, Mode=TwoWay}">
+          <jewel:SegmentedControlItem Content="{sdk:Localize settings-editor-line-numbers-regular}" />
+          <jewel:SegmentedControlItem Content="{sdk:Localize settings-editor-line-numbers-relative}" />
+          <jewel:SegmentedControlItem Content="{sdk:Localize settings-editor-line-numbers-hidden}" />
+        </jewel:SegmentedControl>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-word-wrap}"
+                   VerticalAlignment="Center" />
+        <jewel:SegmentedControl Grid.Column="1"
+                                VerticalAlignment="Center"
+                                SelectedIndex="{Binding WordWrapModeIndex, Mode=TwoWay}">
+          <jewel:SegmentedControlItem Content="{sdk:Localize settings-editor-word-wrap-off}" />
+          <jewel:SegmentedControlItem Content="{sdk:Localize settings-editor-word-wrap-viewport}" />
+          <jewel:SegmentedControlItem Content="{sdk:Localize settings-editor-word-wrap-bounded}" />
+        </jewel:SegmentedControl>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto"
+            ColumnSpacing="16"
+            IsVisible="{Binding IsBoundedWordWrap}">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-word-wrap-column}"
+                   VerticalAlignment="Center" />
+        <NumericUpDown Grid.Column="1"
+                       Width="116"
+                       VerticalAlignment="Center"
+                       Minimum="40"
+                       Maximum="400"
+                       Increment="10"
+                       FormatString="N0"
+                       Value="{Binding WordWrapColumn, Mode=TwoWay}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-highlight-active-line}"
+                   VerticalAlignment="Center" />
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding HighlightActiveLine, Mode=OneWay}"
+                      Command="{Binding ToggleHighlightActiveLineCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-indent-guides}"
+                   VerticalAlignment="Center" />
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding ShowIndentGuides, Mode=OneWay}"
+                      Command="{Binding ToggleIndentGuidesCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-show-whitespace}"
+                   VerticalAlignment="Center" />
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding ShowWhitespace, Mode=OneWay}"
+                      Command="{Binding ToggleShowWhitespaceCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize settings-editor-typing}" />
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-default-indent}"
+                   VerticalAlignment="Center" />
+        <jewel:SegmentedControl Grid.Column="1"
+                                VerticalAlignment="Center"
+                                SelectedIndex="{Binding DefaultIndentModeIndex, Mode=TwoWay}">
+          <jewel:SegmentedControlItem Content="{sdk:Localize settings-editor-indent-spaces}" />
+          <jewel:SegmentedControlItem Content="{sdk:Localize settings-editor-indent-tabs}" />
+        </jewel:SegmentedControl>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-tab-size}"
+                   VerticalAlignment="Center" />
+        <NumericUpDown Grid.Column="1"
+                       Width="116"
+                       VerticalAlignment="Center"
+                       Minimum="1"
+                       Maximum="16"
+                       Increment="1"
+                       FormatString="N0"
+                       Value="{Binding TabSize, Mode=TwoWay}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize settings-editor-auto-close-pairs}"
+                   VerticalAlignment="Center" />
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding AutoClosePairs, Mode=OneWay}"
+                      Command="{Binding ToggleAutoClosePairsCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

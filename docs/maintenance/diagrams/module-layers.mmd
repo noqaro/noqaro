@@ -1,0 +1,62 @@
+flowchart TB
+    subgraph Shell["桌面分发外壳（内部不发包）"]
+        App["Noqaro.App<br/>ProductIdentity + Branding"]
+    end
+
+    subgraph Runtime["工作台运行时（内部不发包）"]
+        WB["Noqaro.Workbench<br/>WorkbenchRuntimeHost | StateStore | IUiDispatcher<br/>内置垂直特性：Workspace / Documents / Terminal / Knowledge / Logs / ..."]
+    end
+
+    subgraph SDK["扩展 SDK（NuGet 发布）"]
+        direction LR
+        Meta["Noqaro.Sdk<br/>(Meta-package)"]
+        Ext["Noqaro.Extensibility<br/>核心契约与 UI 原语"]
+        Gen["Noqaro.Extensibility.Generators<br/>(.ftl -> L10n)"]
+        Bld["Noqaro.Extensibility.Build<br/>(.noqaro-ext 打包)"]
+        Meta --> Ext
+        Meta --> Gen
+        Meta --> Bld
+    end
+
+    subgraph ZeroHost["零宿主依赖引擎与控件（禁止反向引用宿主）"]
+        direction LR
+        subgraph TextStack["文本与代码编辑器"]
+            Text["Noqaro.Text<br/>SumTree / Rope / CRDT"]
+            Ed["Noqaro.Controls.Editor"]
+            TS["Noqaro.Controls.Editor.TreeSitter"]
+            Ed --> Text
+            TS --> Ed
+        end
+        subgraph UIStack["UI 主题与文档渲染"]
+            Jewel["Noqaro.Jewel"]
+            Fonts["Noqaro.Jewel.Fonts"]
+            Resvg["Noqaro.Resvg"]
+            ResvgAv["Noqaro.Resvg.Avalonia"]
+            TDG["Noqaro.Jewel.TreeDataGrid<br/>(内部不发包)"]
+            MD["Noqaro.Controls.Markdown"]
+            TDG --> Jewel
+            ResvgAv --> Resvg
+            Jewel --> ResvgAv
+            MD --> ResvgAv
+        end
+    end
+
+    App --> WB
+    WB --> Ext
+    WB --> Ed
+    WB --> MD
+    WB --> TDG
+    WB --> Fonts
+    Ext --> Jewel
+
+    classDef app fill:#fff4e6,stroke:#e8590c,stroke-width:2px,color:#1e1e1e;
+    classDef wb fill:#e7f5ff,stroke:#1971c2,stroke-width:2px,color:#1e1e1e;
+    classDef sdk fill:#ebfbee,stroke:#2f9e44,stroke-width:1.5px,color:#1e1e1e;
+    classDef zero fill:#f3f0ff,stroke:#5f3dc4,stroke-width:1.5px,color:#1e1e1e;
+    classDef internal fill:#f8f9fa,stroke:#868e96,stroke-dasharray:5 3,color:#1e1e1e;
+
+    class App app;
+    class WB wb;
+    class Meta,Ext,Gen,Bld sdk;
+    class Text,Ed,TS,Jewel,Fonts,Resvg,ResvgAv,MD zero;
+    class TDG internal;

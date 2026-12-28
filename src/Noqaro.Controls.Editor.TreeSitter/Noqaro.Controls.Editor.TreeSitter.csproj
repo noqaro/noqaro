@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Noqaro.Controls.Editor.TreeSitter</PackageId>
+    <Description>Tree-sitter syntax highlighting and folding support for Noqaro.Controls.Editor.</Description>
+    <PackageTags>noqaro;avalonia;editor;tree-sitter;syntax-highlighting;ast;rope</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Noqaro.Controls.Editor.TreeSitter.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Noqaro.Text\Noqaro.Text.csproj" />
+    <ProjectReference Include="..\Noqaro.Controls.Editor\Noqaro.Controls.Editor.csproj" />
+    <PackageReference Include="Generator.Equals" />
+    <PackageReference Include="R3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="" />
+    <EmbeddedResource Include="Queries\**\*.scm" />
+  </ItemGroup>
+</Project>

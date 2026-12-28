@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:local="using:Noqaro.Samples.CustomDocumentEditor"
+             x:Class="Noqaro.Samples.CustomDocumentEditor.TodoBoardContextualView"
+             x:DataType="local:TodoBoardContextualViewModel">
+  <StackPanel Margin="12" Spacing="8">
+    <TextBox Text="{Binding DraftText, Mode=TwoWay}"
+             IsEnabled="{Binding CanEdit}"
+             PlaceholderText="{sdk:Localize input-placeholder}">
+      <TextBox.KeyBindings>
+        <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
+      </TextBox.KeyBindings>
+    </TextBox>
+    <Button Classes="default"
+            HorizontalAlignment="Stretch"
+            Content="{sdk:Localize action-add}"
+            Command="{Binding AddCommand}" />
+    <Button HorizontalAlignment="Stretch"
+            Content="{sdk:Localize action-clear-done}"
+            Command="{Binding ClearCompletedCommand}" />
+  </StackPanel>
+</UserControl>

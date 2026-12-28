@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CI: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Pack desktop installers
+        shell: bash
+        run: bash scripts/pack-desktop.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3.1.1
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            artifacts/release/*.exe
+            artifacts/release/*.zip
+            artifacts/release/*.AppImage

@@ -1,0 +1,63 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:SegmentedControlItem}" TargetType="jewel:SegmentedControlItem">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusSmall}" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="12,2" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:SegmentedControlItem">
+                <jewel:JewelBorder Name="PART_LayoutRoot"
+                                   Margin="-1"
+                                   Background="{TemplateBinding Background}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="{TemplateBinding BorderThickness}"
+                                   CornerRadius="{TemplateBinding CornerRadius}"
+                                   MinHeight="{TemplateBinding MinHeight}"
+                                   Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      RecognizesAccessKey="True" />
+                </jewel:JewelBorder>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover:not(:selected) /template/ jewel|JewelBorder#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource JewelSegmentedHoverBackgroundBrush}" />
+        </Style>
+
+        <Style Selector="^:pressed:not(:selected) /template/ jewel|JewelBorder#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource JewelSegmentedPressedBackgroundBrush}" />
+        </Style>
+
+        <Style Selector="^:selected">
+            <Setter Property="ZIndex" Value="1" />
+        </Style>
+
+        <Style Selector="^:selected /template/ jewel|JewelBorder#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource JewelSegmentedSelectedBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelSegmentedSelectedBorderBrush}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusSmall}" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+
+        <Style Selector="^:selected:disabled /template/ jewel|JewelBorder#PART_LayoutRoot">
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelBorderDisabledBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

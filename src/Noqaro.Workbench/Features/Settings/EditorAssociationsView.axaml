@@ -1,0 +1,247 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             x:Class="Noqaro.Workbench.Features.Settings.EditorAssociationsView"
+             x:DataType="settings:EditorAssociationsViewModel">
+  <DockPanel>
+    <jewel:InlineBanner DockPanel.Dock="Top"
+                        Margin="0,0,0,8"
+                        Severity="Warning"
+                        Header="{sdk:Localize file-types-risk-warning-title}"
+                        Text="{sdk:Localize file-types-risk-warning-message}" />
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="8">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBox Classes="search"
+               Grid.Column="0"
+               Text="{Binding FilterText}"
+               PlaceholderText="{sdk:Localize file-types-filter-placeholder}" />
+
+      <jewel:SegmentedControl Grid.Column="1"
+                              SelectedIndex="{Binding SelectedFilterIndex, Mode=TwoWay}"
+                              VerticalAlignment="Center">
+        <jewel:SegmentedControlItem Content="{Binding AllTabLabel}" />
+        <jewel:SegmentedControlItem Content="{Binding UserTabLabel}" />
+        <jewel:SegmentedControlItem Content="{Binding ExtensionTabLabel}" />
+        <jewel:SegmentedControlItem Content="{Binding ConflictsTabLabel}" />
+      </jewel:SegmentedControl>
+    </Grid>
+
+    <StackPanel Grid.Row="1" Spacing="4" IsVisible="{Binding HasMatchPreview}">
+      <jewel:InlineBanner Severity="Information"
+                          Text="{Binding MatchPreview.Summary, FallbackValue=''}"
+                          IsVisible="{Binding HasInfoPreview}" />
+
+      <jewel:InlineBanner Severity="Warning"
+                          Text="{Binding MatchPreview.Summary, FallbackValue=''}"
+                          IsVisible="{Binding HasConflictPreview}">
+        <jewel:InlineBanner.ActionsContent>
+          <ItemsControl ItemsSource="{Binding PreviewQuickFixes}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="12" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="settings:ConflictQuickFixViewModel">
+                <HyperlinkButton Content="{Binding ButtonLabel}"
+                                 Command="{Binding ResolveCommand}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </jewel:InlineBanner.ActionsContent>
+      </jewel:InlineBanner>
+    </StackPanel>
+
+    <Grid Grid.Row="2" ColumnDefinitions="1.2*,1.5*,Auto,Auto" ColumnSpacing="6">
+      <TextBox x:Name="QuickAddPatternBox"
+               Grid.Column="0"
+               FontFamily="{DynamicResource JewelFontMono}"
+               Text="{Binding NewPatternText}"
+               PlaceholderText="{sdk:Localize file-types-pattern-placeholder}"
+               KeyDown="OnQuickAddKeyDown" />
+
+      <ComboBox Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{Binding EditorOptions}"
+                SelectedItem="{Binding NewEditor}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="settings:EditorOptionViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <jewel:Icon IconSize="13"
+                          shell:WorkbenchIcons.Source="{Binding Icon}"
+                          VerticalAlignment="Center" />
+              <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Source}"
+                         Classes="small info"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+
+      <NumericUpDown Grid.Column="2"
+                     Width="96"
+                     Increment="10"
+                     FormatString="0"
+                     ParsingNumberStyle="Integer"
+                     Value="{Binding NewPriority}"
+                     ToolTip.Tip="{sdk:Localize file-types-priority-tooltip}" />
+
+      <Button Grid.Column="3"
+              Classes="default"
+              Margin="4,0,0,0"
+              Command="{Binding AddRuleCommand}"
+              jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Add}"
+              jewel:ButtonAssist.IconSize="14"
+              Content="{sdk:Localize common-add}" />
+    </Grid>
+
+    <jewel:InlineBanner Grid.Row="3"
+                        Severity="Error"
+                        Text="{Binding ErrorMessage}"
+                        IsVisible="{Binding HasError}" />
+
+    <jewel:TreeDataGrid x:Name="AssociationsGrid"
+                        Grid.Row="4"
+                        ItemsSource="{Binding Rows}"
+                        SelectionMode="Row"
+                        CanUserResizeColumns="True">
+      <jewel:TreeDataGridTemplateColumn x:DataType="settings:AssociationRowViewModel"
+                                        Header="{sdk:Localize file-types-column-pattern}"
+                                        Width="1.35*">
+        <jewel:TreeDataGridTemplateColumn.CellTemplate>
+          <DataTemplate x:DataType="settings:AssociationRowViewModel">
+            <Panel VerticalAlignment="Center">
+              <TextBox FontFamily="{DynamicResource JewelFontMono}"
+                       IsVisible="{Binding IsUserRule}"
+                       Text="{Binding EditablePattern, Mode=TwoWay}"
+                       Padding="6,2"
+                       MinHeight="24"
+                       VerticalAlignment="Center"
+                       KeyDown="OnInlinePatternKeyDown"
+                       LostFocus="OnInlinePatternLostFocus" />
+
+              <TextBlock Text="{Binding Pattern}"
+                         FontFamily="{DynamicResource JewelFontMono}"
+                         IsVisible="{Binding IsExtensionRule}"
+                         TextTrimming="CharacterEllipsis"
+                         VerticalAlignment="Center" />
+            </Panel>
+          </DataTemplate>
+        </jewel:TreeDataGridTemplateColumn.CellTemplate>
+      </jewel:TreeDataGridTemplateColumn>
+
+      <jewel:TreeDataGridTemplateColumn x:DataType="settings:AssociationRowViewModel"
+                                        Header="{sdk:Localize file-types-column-editor}"
+                                        Width="1.65*">
+        <jewel:TreeDataGridTemplateColumn.CellTemplate>
+          <DataTemplate x:DataType="settings:AssociationRowViewModel">
+            <Panel VerticalAlignment="Center">
+              <ComboBox IsVisible="{Binding IsUserRule}"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Center"
+                        ItemsSource="{Binding AvailableEditors}"
+                        SelectedItem="{Binding SelectedEditor, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="settings:EditorOptionViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <jewel:Icon IconSize="13"
+                                  shell:WorkbenchIcons.Source="{Binding Icon}"
+                                  VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Source}" Classes="small info" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+
+              <StackPanel Orientation="Horizontal"
+                          Spacing="7"
+                          IsVisible="{Binding IsExtensionRule}"
+                          VerticalAlignment="Center">
+                <jewel:Icon IconSize="14"
+                            shell:WorkbenchIcons.Source="{Binding Icon}"
+                            VerticalAlignment="Center" />
+                <TextBlock Text="{Binding EditorName}"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+            </Panel>
+          </DataTemplate>
+        </jewel:TreeDataGridTemplateColumn.CellTemplate>
+      </jewel:TreeDataGridTemplateColumn>
+
+      <jewel:TreeDataGridTemplateColumn x:DataType="settings:AssociationRowViewModel"
+                                        Header="{sdk:Localize file-types-column-priority}"
+                                        Width="104">
+        <jewel:TreeDataGridTemplateColumn.CellTemplate>
+          <DataTemplate x:DataType="settings:AssociationRowViewModel">
+            <Panel VerticalAlignment="Center">
+              <NumericUpDown IsVisible="{Binding IsUserRule}"
+                             Increment="1"
+                             FormatString="0"
+                             ParsingNumberStyle="Integer"
+                             Value="{Binding EditablePriority, Mode=TwoWay}"
+                             MinHeight="24"
+                             VerticalAlignment="Center" />
+
+              <TextBlock Text="{sdk:Localize file-types-priority-lowest}"
+                         Classes="small info"
+                         FontFamily="{DynamicResource JewelFontMono}"
+                         IsVisible="{Binding IsExtensionRule}"
+                         ToolTip.Tip="{sdk:Localize file-types-builtin-tooltip}"
+                         VerticalAlignment="Center" />
+            </Panel>
+          </DataTemplate>
+        </jewel:TreeDataGridTemplateColumn.CellTemplate>
+      </jewel:TreeDataGridTemplateColumn>
+
+      <jewel:TreeDataGridTemplateColumn x:DataType="settings:AssociationRowViewModel"
+                                        Header="{sdk:Localize file-types-column-source}"
+                                        Width="160">
+        <jewel:TreeDataGridTemplateColumn.CellTemplate>
+          <DataTemplate x:DataType="settings:AssociationRowViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <jewel:Badge Classes="blue-secondary"
+                           Text="{Binding SourceText}"
+                           IsVisible="{Binding IsUserRule}" />
+              <jewel:Badge Classes="gray-secondary"
+                           Text="{Binding SourceText}"
+                           IsVisible="{Binding IsExtensionRule}" />
+              <jewel:Badge Classes="purple-secondary"
+                           Text="{sdk:Localize file-types-status-conflict}"
+                           IsVisible="{Binding IsConflict}" />
+            </StackPanel>
+          </DataTemplate>
+        </jewel:TreeDataGridTemplateColumn.CellTemplate>
+      </jewel:TreeDataGridTemplateColumn>
+
+      <jewel:TreeDataGridTemplateColumn x:DataType="settings:AssociationRowViewModel"
+                                        Header=""
+                                        Width="88">
+        <jewel:TreeDataGridTemplateColumn.CellTemplate>
+          <DataTemplate x:DataType="settings:AssociationRowViewModel">
+            <Panel HorizontalAlignment="Right" VerticalAlignment="Center">
+              <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Delete}"
+                                      IconSize="14"
+                                      Command="{Binding RemoveRuleCommand}"
+                                      IsVisible="{Binding IsUserRule}"
+                                      ToolTip.Tip="{sdk:Localize file-types-remove-rule-tooltip}" />
+
+              <Button Classes="slim"
+                      Content="{Binding OverrideLabel}"
+                      Command="{Binding OverrideRuleCommand}"
+                      IsVisible="{Binding IsExtensionRule}" />
+            </Panel>
+          </DataTemplate>
+        </jewel:TreeDataGridTemplateColumn.CellTemplate>
+      </jewel:TreeDataGridTemplateColumn>
+    </jewel:TreeDataGrid>
+    </Grid>
+  </DockPanel>
+</UserControl>

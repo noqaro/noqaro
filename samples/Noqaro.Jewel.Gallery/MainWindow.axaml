@@ -1,0 +1,66 @@
+﻿<jewel:DecoratedWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:jewel="https://noqaro.com/jewel"
+                       xmlns:local="clr-namespace:Noqaro.Jewel.Gallery"
+                       x:Class="Noqaro.Jewel.Gallery.MainWindow"
+                       Title="Noqaro.Jewel Gallery"
+                       Width="1360"
+                       Height="860"
+                       MinWidth="900"
+                       MinHeight="560"
+                       TitleBarMode="DarkHeader"
+                       TitleBarGradientStartColor="#4D3574F0">
+    <jewel:DecoratedWindow.TitleBarLeftContent>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="4,0,0,0">
+            <jewel:Icon Key="{x:Static local:ShowcaseIcons.JewelLogo}" IconSize="18" />
+            <TextBlock Text="Noqaro.Jewel" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+    </jewel:DecoratedWindow.TitleBarLeftContent>
+
+    <jewel:DecoratedWindow.TitleBarCenterContent>
+        <TextBlock Name="BreadcrumbText"
+                   Classes="info"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+    </jewel:DecoratedWindow.TitleBarCenterContent>
+
+    <jewel:DecoratedWindow.TitleBarRightContent>
+        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <DropDownButton Name="ThemeSelectorButton"
+                            Classes="action"
+                            ToolTip.Tip="Switch Theme Variant">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <jewel:Icon Name="ThemeIcon" Key="{x:Static local:ShowcaseIcons.ThemeDark}" IconSize="16" />
+                    <TextBlock Name="ThemeLabel" Text="Dark" VerticalAlignment="Center" />
+                </StackPanel>
+            </DropDownButton>
+        </StackPanel>
+    </jewel:DecoratedWindow.TitleBarRightContent>
+
+    <Grid ColumnDefinitions="248,1,*">
+        <Border Grid.Column="0"
+                Background="{DynamicResource JewelLayer1BackgroundBrush}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top"
+                        Padding="12,12,12,10"
+                        BorderBrush="{DynamicResource JewelDividerBrush}"
+                        BorderThickness="0,0,0,1">
+                    <TextBox Name="NavSearchBox"
+                             Classes="search clearButton"
+                             PlaceholderText="搜索控件 / 类名..." />
+                </Border>
+
+                <TreeView Name="NavTree"
+                          Padding="6,8"
+                          jewel:SpeedSearch.IsEnabled="True" />
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="1" Background="{DynamicResource JewelDividerBrush}" />
+
+        <ContentControl Name="PageHost"
+                        Grid.Column="2"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch" />
+    </Grid>
+</jewel:DecoratedWindow>

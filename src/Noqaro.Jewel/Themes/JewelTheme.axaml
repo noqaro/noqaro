@@ -1,0 +1,55 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:jewel="https://noqaro.com/jewel"
+        x:Class="Noqaro.Jewel.Themes.JewelTheme">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- 3-Tier Jewel Token Architecture -->
+                <MergeResourceInclude Source="avares://Noqaro.Jewel/Palettes/IntUiPalette.axaml" />
+                <MergeResourceInclude Source="avares://Noqaro.Jewel/Tokens/GlobalMetrics.axaml" />
+                <MergeResourceInclude Source="avares://Noqaro.Jewel/Tokens/GlobalColors.axaml" />
+                <MergeResourceInclude Source="avares://Noqaro.Jewel/Tokens/ComponentTokens.axaml" />
+
+                <!-- Compile-Time Merged ControlThemes -->
+                <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/JewelControls.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <StyleInclude Source="avares://Noqaro.Jewel/Styles/TypographyStyles.axaml" />
+    <StyleInclude Source="avares://Noqaro.Jewel/Styles/MenuStyles.axaml" />
+
+    <!-- UserControl subclasses have StyleKey == GetType(), so apply non-clipping baseline via CLR inheritance selector -->
+    <Style Selector=":is(UserControl)">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+
+    <!-- Focused selection inside ListBox and TreeView -->
+    <Style Selector="ListBox:focus-within:not(:window-inactive) ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource JewelItemSelectedActiveBackgroundBrush}" />
+    </Style>
+    <Style Selector="TreeView:focus-within:not(:window-inactive) TreeViewItem:selected">
+        <Setter Property="Background" Value="{DynamicResource JewelItemSelectedActiveBackgroundBrush}" />
+    </Style>
+
+    <!-- Main-toolbar Chrome button density (aligned with ToolWindow stripe 32x32 / 20px icon) -->
+    <Style Selector="jewel|ToolBar.main-toolbar jewel|IconActionButton">
+        <Setter Property="MinWidth" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="Width" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="IconSize" Value="{DynamicResource JewelChromeIconSize}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusMedium}" />
+        <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="jewel|ToolBar.main-toolbar jewel|ToggleIconActionButton">
+        <Setter Property="MinWidth" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="Width" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="IconSize" Value="{DynamicResource JewelChromeIconSize}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusMedium}" />
+        <Setter Property="Padding" Value="6" />
+    </Style>
+</Styles>

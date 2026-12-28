@@ -1,0 +1,34 @@
+<Project>
+  <!-- Generates HostContractVersion.g.cs from the NoqaroVersion / manifest schema properties in build/Versions.props. -->
+  <Target Name="GenerateHostContractVersion" BeforeTargets="CoreCompile;CoreGenerateAssemblyInfo">
+    <PropertyGroup>
+      <_NoqaroCoreVersion>$(NoqaroVersion.Split('-')[0].Split('+')[0])</_NoqaroCoreVersion>
+      <_NoqaroMajor>$(_NoqaroCoreVersion.Split('.')[0])</_NoqaroMajor>
+      <_NoqaroMinor>$(_NoqaroCoreVersion.Split('.')[1])</_NoqaroMinor>
+      <_NoqaroPatch>$(_NoqaroCoreVersion.Split('.')[2])</_NoqaroPatch>
+      <_NoqaroNextMinor>$([MSBuild]::Add($(_NoqaroMinor), 1))</_NoqaroNextMinor>
+      <_NoqaroNextMajor>$([MSBuild]::Add($(_NoqaroMajor), 1))</_NoqaroNextMajor>
+      <_NoqaroDefaultSdkRange Condition="'$(_NoqaroMajor)' == '0'">[0.$(_NoqaroMinor).0, 0.$(_NoqaroNextMinor).0)</_NoqaroDefaultSdkRange>
+      <_NoqaroDefaultSdkRange Condition="'$(_NoqaroMajor)' != '0'">[$(_NoqaroMajor).$(_NoqaroMinor).0, $(_NoqaroNextMajor).0.0)</_NoqaroDefaultSdkRange>
+      <_HostContractFile>$(IntermediateOutputPath)HostContractVersion.g.cs</_HostContractFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <_HostContractLine Include="// &lt;auto-generated/&gt;" />
+      <_HostContractLine Include="namespace Noqaro.Extensibility%3B" />
+      <_HostContractLine Include="internal static class HostContractVersion {" />
+      <_HostContractLine Include="    public const int SdkMajor = $(_NoqaroMajor)%3B" />
+      <_HostContractLine Include="    public const int SdkMinor = $(_NoqaroMinor)%3B" />
+      <_HostContractLine Include="    public const int SdkPatch = $(_NoqaroPatch)%3B" />
+      <_HostContractLine Include="    public const string SdkVersionString = &quot;$(NoqaroVersion)&quot;%3B" />
+      <_HostContractLine Include="    public const string DefaultSdkRange = &quot;$(_NoqaroDefaultSdkRange)&quot;%3B" />
+      <_HostContractLine Include="    public const int ManifestSchemaVersion = $(NoqaroManifestSchemaVersion)%3B" />
+      <_HostContractLine Include="    public const int WorkspaceSchemaVersion = $(NoqaroWorkspaceSchemaVersion)%3B" />
+      <_HostContractLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_HostContractFile)" Lines="@(_HostContractLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_HostContractFile)" />
+      <FileWrites Include="$(_HostContractFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

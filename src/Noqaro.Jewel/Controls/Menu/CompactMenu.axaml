@@ -1,0 +1,78 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:CompactMenu}" TargetType="jewel:CompactMenu">
+        <Setter Property="Width" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource JewelChromeButtonSize}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusMedium}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ItemContainerTheme" Value="{StaticResource JewelTopLevelMenuItemTheme}" />
+        <Setter Property="(jewel:MenuAssist.SyncAccessKeys)" Value="True" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:CompactMenu">
+                <Panel Width="{TemplateBinding Width}"
+                       Height="{TemplateBinding Height}">
+                    <Button Name="PART_TriggerButton"
+                            Classes="icon"
+                            Width="{TemplateBinding Width}"
+                            Height="{TemplateBinding Height}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="0"
+                            Focusable="False">
+                        <ToolTip.Tip>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{TemplateBinding ToolTipHeader}"
+                                           Foreground="{DynamicResource JewelTooltipForegroundBrush}" />
+                                <TextBlock Text="{TemplateBinding ToggleGestureText}"
+                                           Foreground="{DynamicResource JewelTextInfoBrush}"
+                                           IsVisible="{TemplateBinding ToggleGestureText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
+                        </ToolTip.Tip>
+                        <jewel:Icon Key="{TemplateBinding Icon}"
+                                    IconSize="{TemplateBinding IconSize}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                    </Button>
+
+                    <Popup Name="PART_OverlayPopup"
+                           ShouldUseOverlayLayer="True"
+                           WindowManagerAddShadowHint="False"
+                           IsLightDismissEnabled="True"
+                           Placement="AnchorAndGravity"
+                           PlacementAnchor="TopLeft"
+                           PlacementGravity="BottomRight"
+                           HorizontalOffset="0"
+                           VerticalOffset="0"
+                           IsOpen="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                        <Border Name="PART_OverlayBar"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                MinHeight="{TemplateBinding Height}"
+                                MaxWidth="{TemplateBinding OverlayMaxWidth}"
+                                Padding="0"
+                                jewel:MenuAssist.SyncAccessKeys="True">
+                            <ScrollViewer HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <ItemsPresenter Name="PART_ItemsPresenter"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                VerticalAlignment="Center"
+                                                KeyboardNavigation.TabNavigation="Continue" />
+                            </ScrollViewer>
+                        </Border>
+                    </Popup>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:expanded /template/ Button#PART_TriggerButton">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

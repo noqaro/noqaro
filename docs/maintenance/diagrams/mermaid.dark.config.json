@@ -1,0 +1,38 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans SC, sans-serif",
+    "fontSize": "14px",
+    "primaryColor": "#1c2838",
+    "primaryTextColor": "#f1f3f5",
+    "primaryBorderColor": "#4dabf7",
+    "secondaryColor": "#262335",
+    "secondaryTextColor": "#f1f3f5",
+    "secondaryBorderColor": "#9775fa",
+    "tertiaryColor": "#1c2d24",
+    "tertiaryTextColor": "#f1f3f5",
+    "tertiaryBorderColor": "#51cf66",
+    "lineColor": "#909296",
+    "textColor": "#f1f3f5",
+    "mainBkg": "#1e1f22",
+    "clusterBkg": "#25262b",
+    "clusterBorder": "#43454a",
+    "edgeLabelBackground": "#1e1f22"
+  },
+  "htmlLabels": false,
+  "flowchart": {
+    "curve": "basis",
+    "padding": 16,
+    "nodeSpacing": 42,
+    "rankSpacing": 52,
+    "htmlLabels": false
+  },
+  "sequence": {
+    "diagramMarginX": 24,
+    "diagramMarginY": 16,
+    "actorMargin": 48,
+    "boxMargin": 12,
+    "messageMargin": 34,
+    "mirrorActors": false
+  }
+}

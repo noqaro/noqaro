@@ -1,0 +1,446 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel"
+                    xmlns:converters="using:Avalonia.Controls.Converters">
+
+    <x:Double x:Key="JewelTreeDataGridIndent">16</x:Double>
+    <x:Double x:Key="JewelTreeDataGridExpanderWidth">22</x:Double>
+
+    <ControlTheme x:Key="JewelTreeDataGridColumnResizer" TargetType="Thumb">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeWestEast" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="Thumb">
+                <Border Background="{TemplateBinding Background}" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="JewelTreeDataGridScrollViewer" TargetType="ScrollViewer">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ScrollViewer">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,*,Auto">
+                    <Border Name="PART_HeaderBorder"
+                            ClipToBounds="True"
+                            IsVisible="{Binding $parent[jewel:TreeDataGrid].ShowColumnHeaders, FallbackValue=True}"
+                            Background="{DynamicResource JewelGridHeaderBackgroundBrush}"
+                            BorderThickness="0,0,0,1"
+                            BorderBrush="{DynamicResource JewelGridHeaderBorderBrush}">
+                        <ScrollViewer Name="PART_HeaderScrollViewer"
+                                      HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      IsScrollInertiaEnabled="False">
+                            <ScrollViewer.Template>
+                                <ControlTemplate TargetType="ScrollViewer">
+                                    <ScrollContentPresenter Name="PART_ContentPresenter" />
+                                </ControlTemplate>
+                            </ScrollViewer.Template>
+                            <jewel:TreeDataGridColumnHeadersPresenter Name="PART_ColumnHeadersPresenter" />
+                        </ScrollViewer>
+                    </Border>
+                    <Panel Grid.Column="1" IsVisible="{Binding #PART_HeaderBorder.IsVisible}">
+                        <Border Name="PART_HeaderCorner"
+                                IsVisible="{Binding #PART_VerticalScrollBar.IsVisible}"
+                                Background="{DynamicResource JewelGridHeaderBackgroundBrush}"
+                                BorderThickness="1,0,0,1"
+                                BorderBrush="{DynamicResource JewelGridHeaderBorderBrush}" />
+                    </Panel>
+                    <ScrollContentPresenter Name="PART_ContentPresenter"
+                                            Grid.Row="1"
+                                            Background="{TemplateBinding Background}"
+                                            Padding="{TemplateBinding Padding}"
+                                            ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}" />
+                    <ScrollBar Name="PART_HorizontalScrollBar"
+                               Grid.Row="2"
+                               Orientation="Horizontal" />
+                    <ScrollBar Name="PART_VerticalScrollBar"
+                               Grid.Row="1"
+                               Grid.Column="1"
+                               Orientation="Vertical" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:TreeDataGrid}" TargetType="jewel:TreeDataGrid">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeRegular}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="GridLinesVisibility" Value="None" />
+        <Setter Property="jewel:WindowActivationScope.TrackActivation" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:TreeDataGrid">
+                <Border Name="border"
+                        ClipToBounds="{TemplateBinding ClipToBounds}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <Panel>
+                        <ScrollViewer Name="PART_ScrollViewer"
+                                      Theme="{StaticResource JewelTreeDataGridScrollViewer}"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto"
+                                      IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                      IsScrollInertiaEnabled="{TemplateBinding (ScrollViewer.IsScrollInertiaEnabled)}"
+                                      AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                      BringIntoViewOnFocusChange="False">
+                            <jewel:TreeDataGridRowsPresenter Name="PART_RowsPresenter"
+                                                             Columns="{TemplateBinding Columns}"
+                                                             ElementFactory="{TemplateBinding ElementFactory}"
+                                                             Items="{TemplateBinding Rows}"
+                                                             ItemContainerTheme="{TemplateBinding RowTheme}" />
+                        </ScrollViewer>
+                        <ContentPresenter Name="PART_EmptyPresenter"
+                                          Content="{TemplateBinding EmptyContent}"
+                                          ContentTemplate="{TemplateBinding EmptyContentTemplate}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          IsVisible="False" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:empty /template/ ContentPresenter#PART_EmptyPresenter">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:TreeDataGridRow}" TargetType="jewel:TreeDataGridRow">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelRowHeight}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:TreeDataGridRow">
+                <Panel>
+                    <Border Name="Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                    <Border Name="SelectionBackground"
+                            IsHitTestVisible="False"
+                            IsVisible="False"
+                            CornerRadius="3"
+                            Margin="2,1"
+                            Background="{DynamicResource JewelSelectionInactiveBackgroundBrush}" />
+                    <jewel:TreeDataGridCellSelectionOverlay Name="PART_CellSelectionFill"
+                                                          Fill="{DynamicResource JewelSelectionInactiveBackgroundBrush}" />
+                    <jewel:TreeDataGridCellsPresenter Name="PART_CellsPresenter"
+                                                    ElementFactory="{TemplateBinding ElementFactory}"
+                                                    Items="{TemplateBinding Columns}"
+                                                    Rows="{TemplateBinding Rows}" />
+                    <Rectangle Name="PART_RowLine"
+                               Height="1"
+                               VerticalAlignment="Bottom"
+                               Fill="{DynamicResource JewelDividerBrush}"
+                               IsHitTestVisible="False" />
+                    <jewel:TreeDataGridCellSelectionOverlay Name="PART_CellSelectionBorder"
+                                                          Stroke="{DynamicResource JewelOutlineFocusedBrush}"
+                                                          FocusStroke="{DynamicResource JewelOutlineFocusedBrush}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=None] /template/ Rectangle#PART_RowLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=Vertical] /template/ Rectangle#PART_RowLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="^:not(:cell-selection):pointerover:not(:selected) /template/ Border#Border">
+            <Setter Property="Margin" Value="2,1" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Background" Value="{DynamicResource JewelItemHoverBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#SelectionBackground">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:TreeDataGridColumnHeader}" TargetType="jewel:TreeDataGridColumnHeader">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextInfoBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeMedium}" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:TreeDataGridColumnHeader">
+                <Panel>
+                    <Border Name="PART_Background"
+                            ClipToBounds="True"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              TextTrimming="CharacterEllipsis"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                            <jewel:Icon Name="PART_SortIcon"
+                                        Grid.Column="1"
+                                        IconSize="12"
+                                        Margin="4,0,0,0"
+                                        VerticalAlignment="Center"
+                                        IsVisible="False" />
+                        </Grid>
+                    </Border>
+                    <Rectangle Name="PART_GridLine"
+                               Width="1"
+                               Margin="0,4,-1,4"
+                               HorizontalAlignment="Right"
+                               Fill="{DynamicResource JewelGridHeaderBorderBrush}"
+                               IsHitTestVisible="False" />
+                    <Thumb Name="PART_Resizer"
+                           Theme="{StaticResource JewelTreeDataGridColumnResizer}"
+                           Width="8"
+                           Margin="0,0,-4,0"
+                           HorizontalAlignment="Right"
+                           IsVisible="{TemplateBinding CanUserResize}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:sortable:pointerover /template/ Border#PART_Background">
+            <Setter Property="Background" Value="{DynamicResource JewelItemHoverBackgroundBrush}" />
+        </Style>
+        <Style Selector="^[SortDirection=Ascending] /template/ jewel|Icon#PART_SortIcon">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Key" Value="{x:Static jewel:AllIconsKeys+General.ChevronUp}" />
+        </Style>
+        <Style Selector="^[SortDirection=Descending] /template/ jewel|Icon#PART_SortIcon">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Key" Value="{x:Static jewel:AllIconsKeys+General.ChevronDown}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="JewelTreeDataGridCellEditor"
+                  TargetType="TextBox"
+                  BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="MinHeight" Value="22" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="6,1" />
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:TreeDataGridTextCell}" TargetType="jewel:TreeDataGridTextCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:TreeDataGridTextCell">
+                <Panel>
+                    <Border Name="PART_Border"
+                            ClipToBounds="True"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <TextBlock Text="{TemplateBinding Value}"
+                                   TextTrimming="{TemplateBinding TextTrimming}"
+                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                   TextAlignment="{TemplateBinding TextAlignment}"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <Rectangle Name="PART_GridLine"
+                               Width="1"
+                               Margin="0,0,-1,0"
+                               HorizontalAlignment="Right"
+                               Fill="{DynamicResource JewelDividerBrush}"
+                               IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:editing">
+            <Setter Property="Template">
+                <ControlTemplate TargetType="jewel:TreeDataGridTextCell">
+                    <Panel>
+                        <TextBox Name="PART_Edit"
+                                 Theme="{StaticResource JewelTreeDataGridCellEditor}"
+                                 Text="{TemplateBinding Value, Mode=TwoWay}"
+                                 TextAlignment="{TemplateBinding TextAlignment}"
+                                 TextWrapping="{TemplateBinding TextWrapping}"
+                                 Padding="{TemplateBinding Padding}"
+                                 HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=None] /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=Horizontal] /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:TreeDataGridCheckBoxCell}" TargetType="jewel:TreeDataGridCheckBoxCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:TreeDataGridCheckBoxCell">
+                <Panel>
+                    <Border Name="PART_Border"
+                            ClipToBounds="True"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <CheckBox Name="PART_CheckBox"
+                                  Focusable="False"
+                                  IsChecked="{TemplateBinding Value, Mode=TwoWay}"
+                                  IsThreeState="{TemplateBinding IsThreeState}"
+                                  IsEnabled="{TemplateBinding IsReadOnly, Converter={x:Static BoolConverters.Not}}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <Rectangle Name="PART_GridLine"
+                               Width="1"
+                               Margin="0,0,-1,0"
+                               HorizontalAlignment="Right"
+                               Fill="{DynamicResource JewelDividerBrush}"
+                               IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=None] /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=Horizontal] /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="JewelTreeDataGridExpanderButton" TargetType="ToggleButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ToggleButton">
+                <Border Background="{TemplateBinding Background}">
+                    <jewel:Icon Name="PART_Icon"
+                                Key="{x:Static jewel:AllIconsKeys+General.ChevronRight}"
+                                IconSize="16"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:checked /template/ jewel|Icon#PART_Icon">
+            <Setter Property="Key" Value="{x:Static jewel:AllIconsKeys+General.ChevronDown}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:TreeDataGridExpanderCell}" TargetType="jewel:TreeDataGridExpanderCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:TreeDataGridExpanderCell">
+                <Panel>
+                    <Border Name="PART_Border"
+                            ClipToBounds="True"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <DockPanel>
+                            <DockPanel.Margin>
+                                <MultiBinding Converter="{x:Static converters:TreeViewItemIndentConverter.Instance}">
+                                    <Binding Path="Indent" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    <DynamicResource ResourceKey="JewelTreeDataGridIndent" />
+                                </MultiBinding>
+                            </DockPanel.Margin>
+                            <Panel Name="PART_ExpanderArea"
+                                   DockPanel.Dock="Left"
+                                   Width="{DynamicResource JewelTreeDataGridExpanderWidth}">
+                                <ToggleButton Name="PART_ExpanderButton"
+                                              Theme="{StaticResource JewelTreeDataGridExpanderButton}"
+                                              IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
+                                              IsVisible="{TemplateBinding ShowExpander}" />
+                            </Panel>
+                            <Decorator Name="PART_Content" />
+                        </DockPanel>
+                    </Border>
+                    <Rectangle Name="PART_GridLine"
+                               Width="1"
+                               Margin="0,0,-1,0"
+                               HorizontalAlignment="Right"
+                               Fill="{DynamicResource JewelDividerBrush}"
+                               IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=None] /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=Horizontal] /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:TreeDataGridTemplateCell}" TargetType="jewel:TreeDataGridTemplateCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:TreeDataGridTemplateCell">
+                <Panel>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      ClipToBounds="{TemplateBinding ClipToBounds}"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      TextTrimming="CharacterEllipsis"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    <Rectangle Name="PART_GridLine"
+                               Width="1"
+                               Margin="0,0,-1,0"
+                               HorizontalAlignment="Right"
+                               Fill="{DynamicResource JewelDividerBrush}"
+                               IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:editing /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=None] /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[(jewel|TreeDataGridCellsPresenter.GridLinesVisibility)=Horizontal] /template/ Rectangle#PART_GridLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

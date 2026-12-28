@@ -1,0 +1,244 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="JewelCaptionButtonTheme" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="(WindowDecorationProperties.ElementRole)" Value="DecorationsElement" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="Button">
+                <Border Name="PART_Bg" Background="{TemplateBinding Background}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Bg">
+            <Setter Property="Background" Value="{DynamicResource JewelTitleBarButtonHoverBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Bg">
+            <Setter Property="Background" Value="{DynamicResource JewelTitleBarButtonPressedBrush}" />
+        </Style>
+        <Style Selector="^.close:pointerover /template/ Border#PART_Bg">
+            <Setter Property="Background" Value="{DynamicResource JewelTitleBarCloseHoverBrush}" />
+        </Style>
+        <Style Selector="^.close:pressed /template/ Border#PART_Bg">
+            <Setter Property="Background" Value="{DynamicResource JewelTitleBarClosePressedBrush}" />
+        </Style>
+        <Style Selector="^.close:pointerover, ^.close:pressed">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTitleBarCloseForegroundBrush}" />
+            <Setter Property="(jewel:Icon.StrokeBrush)" Value="{DynamicResource JewelTitleBarCloseForegroundBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:DecoratedWindow}" TargetType="jewel:DecoratedWindow">
+        <Setter Property="Background" Value="{DynamicResource JewelPanelBackgroundBrush}" />
+        <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource JewelPanelBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeRegular}" />
+        <Setter Property="FontFamily" Value="{DynamicResource JewelFontDefault}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:DecoratedWindow">
+                <Panel>
+                    <Border Name="PART_TransparencyFallback" IsHitTestVisible="False" />
+                    <Border Background="{TemplateBinding Background}" IsHitTestVisible="False" />
+                    <VisualLayerManager Name="PART_VisualLayerManager">
+                        <Border Name="PART_RootFrame"
+                                Padding="{TemplateBinding OffScreenMargin}"
+                                BorderThickness="0"
+                                BorderBrush="{DynamicResource JewelWindowLegacyBorderBrush}">
+                            <Panel>
+                                <DockPanel>
+                                    <ThemeVariantScope Name="PART_TitleBarScope"
+                                                       DockPanel.Dock="Top">
+                                        <Border Name="PART_TitleBarBorder"
+                                                Background="{DynamicResource JewelTitleBarBackgroundBrush}"
+                                                BorderBrush="{DynamicResource JewelTitleBarBorderBrush}"
+                                                BorderThickness="0,0,0,1">
+                                            <Panel Height="{TemplateBinding TitleBarHeight}">
+                                                <Border Name="PART_TitleBarDragArea"
+                                                        Background="Transparent"
+                                                        WindowDecorationProperties.ElementRole="TitleBar" />
+
+                                                <Border Name="PART_GradientStripe"
+                                                        HorizontalAlignment="Left"
+                                                        Width="460"
+                                                        IsHitTestVisible="False"
+                                                        Background="{TemplateBinding TitleBarGradientBrush}"
+                                                        IsVisible="{TemplateBinding TitleBarGradientBrush, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                                      jewel:CompactMenu.IsOcclusionScope="True">
+                                                    <ContentPresenter Name="PART_LeftPresenter"
+                                                                      Grid.Column="0"
+                                                                      Margin="8,0,0,0"
+                                                                      VerticalAlignment="Center"
+                                                                      WindowDecorationProperties.ElementRole="DecorationsElement"
+                                                                      Content="{TemplateBinding TitleBarLeftContent}"
+                                                                      IsVisible="{TemplateBinding TitleBarLeftContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                                                    <Panel Grid.Column="1">
+                                                        <TextBlock Name="PART_DefaultTitleText"
+                                                                   IsHitTestVisible="False"
+                                                                   Text="{TemplateBinding Title}"
+                                                                   Foreground="{DynamicResource JewelTextNormalBrush}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis">
+                                                            <TextBlock.IsVisible>
+                                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsTitleVisible" />
+                                                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="TitleBarCenterContent" Converter="{x:Static ObjectConverters.IsNull}" />
+                                                                </MultiBinding>
+                                                            </TextBlock.IsVisible>
+                                                        </TextBlock>
+                                                        <ContentPresenter Name="PART_CenterPresenter"
+                                                                          Content="{TemplateBinding TitleBarCenterContent}"
+                                                                          HorizontalAlignment="{TemplateBinding TitleBarCenterHorizontalAlignment}"
+                                                                          VerticalAlignment="Center"
+                                                                          WindowDecorationProperties.ElementRole="DecorationsElement"
+                                                                          IsVisible="{TemplateBinding TitleBarCenterContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                    </Panel>
+
+                                                    <StackPanel Grid.Column="2"
+                                                                Orientation="Horizontal"
+                                                                VerticalAlignment="Stretch">
+                                                        <ContentPresenter Name="PART_RightPresenter"
+                                                                          VerticalAlignment="Center"
+                                                                          Margin="0,0,4,0"
+                                                                          WindowDecorationProperties.ElementRole="DecorationsElement"
+                                                                          Content="{TemplateBinding TitleBarRightContent}"
+                                                                          IsVisible="{TemplateBinding TitleBarRightContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                                                        <Button Name="PART_MinimizeButton"
+                                                                Theme="{StaticResource JewelCaptionButtonTheme}"
+                                                                IsVisible="{TemplateBinding IsMinimizeButtonVisible}"
+                                                                IsEnabled="{TemplateBinding CanMinimize}"
+                                                                WindowDecorationProperties.ElementRole="MinimizeButton">
+                                                            <jewel:Icon Name="PART_MinimizeIcon"
+                                                                        IconSize="16"
+                                                                        Key="{x:Static jewel:DecoratedWindow.MinimizeCaptionIcon}" />
+                                                        </Button>
+                                                        <Button Name="PART_MaximizeButton"
+                                                                Theme="{StaticResource JewelCaptionButtonTheme}"
+                                                                IsEnabled="{TemplateBinding CanMaximize}"
+                                                                WindowDecorationProperties.ElementRole="MaximizeButton">
+                                                            <Button.IsVisible>
+                                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsMaximizeButtonVisible" />
+                                                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="CanResize" />
+                                                                </MultiBinding>
+                                                            </Button.IsVisible>
+                                                            <jewel:Icon Name="PART_MaximizeIcon"
+                                                                        IconSize="16"
+                                                                        Key="{x:Static jewel:DecoratedWindow.MaximizeCaptionIcon}" />
+                                                        </Button>
+                                                        <Button Name="PART_CloseButton"
+                                                                Classes="close"
+                                                                Theme="{StaticResource JewelCaptionButtonTheme}"
+                                                                IsVisible="{TemplateBinding IsCloseButtonVisible}"
+                                                                WindowDecorationProperties.ElementRole="CloseButton">
+                                                            <jewel:Icon Name="PART_CloseIcon"
+                                                                        IconSize="16"
+                                                                        Key="{x:Static jewel:DecoratedWindow.CloseCaptionIcon}" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Panel>
+                                        </Border>
+                                    </ThemeVariantScope>
+
+                                    <ContentPresenter Name="PART_FooterPresenter"
+                                                      DockPanel.Dock="Bottom"
+                                                      Content="{TemplateBinding FooterContent}"
+                                                      IsVisible="{TemplateBinding FooterContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                                    <Border ClipToBounds="True">
+                                        <VisualLayerManager>
+                                            <ContentPresenter Name="PART_ContentPresenter"
+                                                              Content="{TemplateBinding Content}"
+                                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                              Margin="{TemplateBinding Padding}"
+                                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                        </VisualLayerManager>
+                                    </Border>
+                                </DockPanel>
+
+                                <ContentPresenter Name="PART_WatermarkPresenter"
+                                                  Content="{TemplateBinding WatermarkContent}"
+                                                  HorizontalContentAlignment="Stretch"
+                                                  VerticalContentAlignment="Stretch"
+                                                  IsHitTestVisible="False"
+                                                  IsVisible="{TemplateBinding WatermarkContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                                <ContentPresenter Name="PART_OverlayPresenter"
+                                                  Content="{TemplateBinding OverlayContent}"
+                                                  HorizontalContentAlignment="Stretch"
+                                                  VerticalContentAlignment="Stretch"
+                                                  IsVisible="{TemplateBinding OverlayContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </Panel>
+                        </Border>
+                    </VisualLayerManager>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:window-inactive /template/ Border#PART_TitleBarBorder">
+            <Setter Property="Background" Value="{DynamicResource JewelTitleBarBackgroundInactiveBrush}" />
+        </Style>
+        <Style Selector="^:window-inactive /template/ TextBlock#PART_DefaultTitleText">
+            <Setter Property="Opacity" Value="0.65" />
+        </Style>
+        <Style Selector="^:window-inactive /template/ Border#PART_GradientStripe">
+            <Setter Property="Opacity" Value="0.35" />
+        </Style>
+        <Style Selector="^:window-inactive /template/ ContentPresenter#PART_LeftPresenter, ^:window-inactive /template/ ContentPresenter#PART_RightPresenter">
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
+
+        <Style Selector="^:window-inactive /template/ jewel|Icon#PART_MinimizeIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.MinimizeInactiveCaptionIcon}" />
+        </Style>
+        <Style Selector="^:window-inactive /template/ Button#PART_MinimizeButton:pointerover jewel|Icon#PART_MinimizeIcon, ^:window-inactive /template/ Button#PART_MinimizeButton:pressed jewel|Icon#PART_MinimizeIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.MinimizeCaptionIcon}" />
+        </Style>
+
+        <Style Selector="^:window-inactive:not(:maximized) /template/ jewel|Icon#PART_MaximizeIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.MaximizeInactiveCaptionIcon}" />
+        </Style>
+        <Style Selector="^:window-inactive:not(:maximized) /template/ Button#PART_MaximizeButton:pointerover jewel|Icon#PART_MaximizeIcon, ^:window-inactive:not(:maximized) /template/ Button#PART_MaximizeButton:pressed jewel|Icon#PART_MaximizeIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.MaximizeCaptionIcon}" />
+        </Style>
+
+        <Style Selector="^:maximized:not(:window-inactive) /template/ jewel|Icon#PART_MaximizeIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.RestoreCaptionIcon}" />
+        </Style>
+        <Style Selector="^:maximized:window-inactive /template/ jewel|Icon#PART_MaximizeIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.RestoreInactiveCaptionIcon}" />
+        </Style>
+        <Style Selector="^:maximized:window-inactive /template/ Button#PART_MaximizeButton:pointerover jewel|Icon#PART_MaximizeIcon, ^:maximized:window-inactive /template/ Button#PART_MaximizeButton:pressed jewel|Icon#PART_MaximizeIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.RestoreCaptionIcon}" />
+        </Style>
+
+        <Style Selector="^:window-inactive /template/ jewel|Icon#PART_CloseIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.CloseInactiveCaptionIcon}" />
+        </Style>
+        <Style Selector="^:window-inactive /template/ Button#PART_CloseButton:pointerover jewel|Icon#PART_CloseIcon, ^:window-inactive /template/ Button#PART_CloseButton:pressed jewel|Icon#PART_CloseIcon">
+            <Setter Property="Key" Value="{x:Static jewel:DecoratedWindow.CloseCaptionIcon}" />
+        </Style>
+
+        <Style Selector="^:win10-border /template/ Border#PART_RootFrame">
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="^:win10-border:window-inactive /template/ Border#PART_RootFrame">
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelWindowLegacyBorderInactiveBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,429 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Noqaro.Workbench.Chrome"
+             xmlns:chrome="using:Noqaro.Workbench.Shell.Chrome"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             x:Class="Noqaro.Workbench.Features.Settings.AppearanceSettingsView"
+             x:DataType="settings:AppearanceSettingsViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.anchorCell">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="MinWidth" Value="16" />
+      <Setter Property="MinHeight" Value="16" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource JewelPanelBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelSubtleSeparatorBrush}" />
+      <Setter Property="BorderThickness" Value="0.5" />
+    </Style>
+    <Style Selector="Button.anchorCell:pointerover">
+      <Setter Property="Background" Value="{DynamicResource JewelTabHoverBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.anchorCell.selected">
+      <Setter Property="Background" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="18">
+    <jewel:InlineBanner Severity="Warning"
+                        Header="{sdk:Localize settings-config-issue}"
+                        Text="{Binding LoadError}"
+                        IsVisible="{Binding HasLoadError}" />
+
+    <StackPanel Spacing="10">
+      <jewel:GroupHeader Text="{sdk:Localize appearance-theme-language-header}" />
+
+      <Grid ColumnDefinitions="136,Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+        <TextBlock Grid.Row="0"
+                   Grid.Column="0"
+                   Text="{sdk:Localize appearance-theme-label}"
+                   VerticalAlignment="Center" />
+        <ComboBox Grid.Row="0"
+                  Grid.Column="1"
+                  MinWidth="190"
+                  IsEnabled="{Binding CanChooseExplicitTheme}"
+                  ItemsSource="{Binding ThemeOptions}"
+                  SelectedItem="{Binding SelectedExplicitTheme}"
+                  AutomationProperties.Name="{sdk:Localize appearance-theme-title}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="settings:ThemeOption">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <CheckBox Grid.Row="0"
+                  Grid.Column="2"
+                  Margin="8,0,0,0"
+                  VerticalAlignment="Center"
+                  Content="{sdk:Localize appearance-theme-sync-os}"
+                  IsChecked="{Binding IsSyncWithOs, Mode=TwoWay}" />
+
+        <TextBlock Grid.Row="1"
+                   Grid.Column="0"
+                   Text="{sdk:Localize appearance-language-label}"
+                   VerticalAlignment="Center" />
+        <ComboBox Grid.Row="1"
+                  Grid.Column="1"
+                  MinWidth="190"
+                  ItemsSource="{Binding LanguageOptions}"
+                  SelectedItem="{Binding SelectedLanguage}"
+                  AutomationProperties.Name="{sdk:Localize appearance-language-title}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="settings:LanguageOption">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Grid.Row="2"
+                   Grid.Column="0"
+                   Text="{sdk:Localize appearance-doc-language-label}"
+                   VerticalAlignment="Center" />
+        <ComboBox Grid.Row="2"
+                  Grid.Column="1"
+                  MinWidth="190"
+                  ItemsSource="{Binding DocLanguageOptions}"
+                  SelectedItem="{Binding SelectedDocLanguage}"
+                  AutomationProperties.Name="{sdk:Localize appearance-doc-language-label}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="settings:DocLanguageOption">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Row="2"
+                   Grid.Column="2"
+                   Margin="8,0,0,0"
+                   VerticalAlignment="Center"
+                   Text="{sdk:Localize appearance-doc-language-description}"
+                   Classes="small info"
+                   TextWrapping="Wrap" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="10">
+      <jewel:GroupHeader Text="{sdk:Localize appearance-tool-windows-title}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize appearance-stripe-show-labels}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize appearance-stripe-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding ShowStripeLabels, Mode=TwoWay}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize appearance-bg-title}" />
+
+      <Grid ColumnDefinitions="136,*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize appearance-bg-image-label}"
+                   VerticalAlignment="Center" />
+        <TextBox x:Name="BackgroundPathBox"
+                 Grid.Column="1"
+                 Text="{Binding BackgroundImageInput, Mode=TwoWay}"
+                 PlaceholderText="{sdk:Localize appearance-bg-image-placeholder}"
+                 KeyDown="OnBackgroundPathKeyDown"
+                 LostFocus="OnBackgroundPathLostFocus">
+          <TextBox.InnerRightContent>
+            <jewel:IconActionButton x:Name="RecentImagesButton"
+                                    Icon="{x:Static icons:AllIconsKeys+General.ChevronDown}"
+                                    IconSize="12"
+                                    Margin="0,0,2,0"
+                                    IsVisible="{Binding HasRecentBackgroundImages}"
+                                    Click="OnRecentImagesClicked"
+                                    ToolTip.Tip="{sdk:Localize appearance-bg-recent-tooltip}"
+                                    AutomationProperties.Name="{sdk:Localize appearance-bg-recent-tooltip}" />
+          </TextBox.InnerRightContent>
+        </TextBox>
+        <Button Grid.Column="2"
+                Click="OnBrowseBackgroundClicked"
+                ToolTip.Tip="{sdk:Localize common-browse}"
+                jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+Inline.Browse}"
+                jewel:ButtonAssist.IconSize="14"
+                Content="{sdk:Localize common-browse}" />
+        <Button Grid.Column="3"
+                Content="{sdk:Localize common-clear}"
+                Command="{Binding ClearBackgroundImageCommand}"
+                IsEnabled="{Binding HasBackgroundImage}" />
+      </Grid>
+
+      <jewel:InlineBanner Severity="Warning"
+                          Text="{sdk:Localize appearance-bg-file-missing}"
+                          IsVisible="{Binding IsBackgroundFileMissing}" />
+
+      <Grid ColumnDefinitions="136,*,92" ColumnSpacing="10" IsEnabled="{Binding HasBackgroundImage}">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize appearance-bg-opacity-label}"
+                   VerticalAlignment="Center" />
+        <Slider Grid.Column="1"
+                Minimum="0"
+                Maximum="100"
+                TickFrequency="5"
+                VerticalAlignment="Center"
+                Value="{Binding BackgroundOpacity, Mode=TwoWay}"
+                AutomationProperties.Name="{sdk:Localize appearance-bg-opacity-label}" />
+        <NumericUpDown Grid.Column="2"
+                       Minimum="0"
+                       Maximum="100"
+                       Increment="5"
+                       FormatString="0"
+                       ParsingNumberStyle="Integer"
+                       VerticalAlignment="Center"
+                       Value="{Binding BackgroundOpacityNumeric, Mode=TwoWay}"
+                       AutomationProperties.Name="{sdk:Localize appearance-bg-opacity-label}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="136,*" ColumnSpacing="10" IsEnabled="{Binding HasBackgroundImage}">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize appearance-bg-placement-label}"
+                   VerticalAlignment="Center" />
+
+        <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,0,12,0">
+            <ToggleButton Width="32"
+                          Height="32"
+                          MinWidth="32"
+                          MinHeight="32"
+                          Padding="0"
+                          IsChecked="{Binding IsFlipHorizontal, Mode=TwoWay}"
+                          ToolTip.Tip="{sdk:Localize appearance-bg-flip-horizontal}"
+                          AutomationProperties.Name="{sdk:Localize appearance-bg-flip-horizontal}">
+              <Path Width="14"
+                    Height="14"
+                    Stretch="None"
+                    Stroke="{Binding $parent[ToggleButton].Foreground}"
+                    StrokeThickness="1.2"
+                    Data="M7,1.5 L7,12.5 M2,3.5 L5,7 L2,10.5 Z M12,3.5 L9,7 L12,10.5 Z" />
+            </ToggleButton>
+            <ToggleButton Width="32"
+                          Height="32"
+                          MinWidth="32"
+                          MinHeight="32"
+                          Padding="0"
+                          IsChecked="{Binding IsFlipVertical, Mode=TwoWay}"
+                          ToolTip.Tip="{sdk:Localize appearance-bg-flip-vertical}"
+                          AutomationProperties.Name="{sdk:Localize appearance-bg-flip-vertical}">
+              <Path Width="14"
+                    Height="14"
+                    Stretch="None"
+                    Stroke="{Binding $parent[ToggleButton].Foreground}"
+                    StrokeThickness="1.2"
+                    Data="M1.5,7 L12.5,7 M3.5,2 L7,5 L10.5,2 Z M3.5,12 L7,9 L10.5,12 Z" />
+            </ToggleButton>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,12,0">
+            <RadioButton Classes="card"
+                         MinWidth="58"
+                         Height="50"
+                         Padding="6,4"
+                         IsChecked="{Binding IsPlacementFill, Mode=OneWay}"
+                         Command="{Binding SelectPlacementCommand}"
+                         CommandParameter="{x:Static app:BackgroundPlacement.Fill}">
+              <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Width="22"
+                        Height="16"
+                        BorderBrush="{DynamicResource JewelTextNormalBrush}"
+                        BorderThickness="1.2"
+                        CornerRadius="2">
+                  <Border Margin="1.5"
+                          Background="{DynamicResource JewelTextInfoBrush}"
+                          Opacity="0.55"
+                          CornerRadius="1" />
+                </Border>
+                <TextBlock Classes="small"
+                           HorizontalAlignment="Center"
+                           Text="{sdk:Localize appearance-bg-placement-fill}" />
+              </StackPanel>
+            </RadioButton>
+
+            <RadioButton Classes="card"
+                         MinWidth="58"
+                         Height="50"
+                         Padding="6,4"
+                         IsChecked="{Binding IsPlacementFit, Mode=OneWay}"
+                         Command="{Binding SelectPlacementCommand}"
+                         CommandParameter="{x:Static app:BackgroundPlacement.Fit}">
+              <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Width="22"
+                        Height="16"
+                        BorderBrush="{DynamicResource JewelTextInfoBrush}"
+                        BorderThickness="1"
+                        CornerRadius="2">
+                  <Border Width="12"
+                          Height="14"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          BorderBrush="{DynamicResource JewelTextNormalBrush}"
+                          BorderThickness="1.2" />
+                </Border>
+                <TextBlock Classes="small"
+                           HorizontalAlignment="Center"
+                           Text="{sdk:Localize appearance-bg-placement-fit}" />
+              </StackPanel>
+            </RadioButton>
+
+            <RadioButton Classes="card"
+                         MinWidth="58"
+                         Height="50"
+                         Padding="6,4"
+                         IsChecked="{Binding IsPlacementCenter, Mode=OneWay}"
+                         Command="{Binding SelectPlacementCommand}"
+                         CommandParameter="{x:Static app:BackgroundPlacement.Center}">
+              <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Width="22"
+                        Height="16"
+                        BorderBrush="{DynamicResource JewelTextInfoBrush}"
+                        BorderThickness="1"
+                        CornerRadius="2">
+                  <Border Width="8"
+                          Height="8"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          BorderBrush="{DynamicResource JewelTextNormalBrush}"
+                          BorderThickness="1.2" />
+                </Border>
+                <TextBlock Classes="small"
+                           HorizontalAlignment="Center"
+                           Text="{sdk:Localize appearance-bg-placement-center}" />
+              </StackPanel>
+            </RadioButton>
+
+            <RadioButton Classes="card"
+                         MinWidth="58"
+                         Height="50"
+                         Padding="6,4"
+                         IsChecked="{Binding IsPlacementTile, Mode=OneWay}"
+                         Command="{Binding SelectPlacementCommand}"
+                         CommandParameter="{x:Static app:BackgroundPlacement.Tile}">
+              <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <UniformGrid Width="20" Height="16" Rows="2" Columns="2">
+                  <Border Margin="1" BorderBrush="{DynamicResource JewelTextNormalBrush}" BorderThickness="1.1" />
+                  <Border Margin="1" BorderBrush="{DynamicResource JewelTextNormalBrush}" BorderThickness="1.1" />
+                  <Border Margin="1" BorderBrush="{DynamicResource JewelTextNormalBrush}" BorderThickness="1.1" />
+                  <Border Margin="1" BorderBrush="{DynamicResource JewelTextNormalBrush}" BorderThickness="1.1" />
+                </UniformGrid>
+                <TextBlock Classes="small"
+                           HorizontalAlignment="Center"
+                           Text="{sdk:Localize appearance-bg-placement-tile}" />
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+
+          <Border BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                  BorderThickness="1"
+                  CornerRadius="3"
+                  ClipToBounds="True"
+                  VerticalAlignment="Center"
+                  ToolTip.Tip="{sdk:Localize appearance-bg-anchor-tooltip}">
+            <UniformGrid Rows="3" Columns="3" Width="48" Height="48">
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorTopLeft}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.TopLeft}" />
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorTopCenter}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.TopCenter}" />
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorTopRight}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.TopRight}" />
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorMiddleLeft}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.MiddleLeft}" />
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorCenter}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.Center}" />
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorMiddleRight}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.MiddleRight}" />
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorBottomLeft}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.BottomLeft}" />
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorBottomCenter}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.BottomCenter}" />
+              <Button Classes="anchorCell" Classes.selected="{Binding IsAnchorBottomRight}" Command="{Binding SelectAnchorCommand}" CommandParameter="{x:Static app:BackgroundAnchor.BottomRight}" />
+            </UniformGrid>
+          </Border>
+        </WrapPanel>
+      </Grid>
+
+      <Border Height="164"
+              CornerRadius="6"
+              ClipToBounds="True"
+              BorderBrush="{DynamicResource JewelDividerBrush}"
+              BorderThickness="1"
+              Background="{DynamicResource JewelCanvasBackgroundBrush}">
+        <Panel>
+          <Grid RowDefinitions="24,*,18">
+            <ThemeVariantScope Grid.Row="0" RequestedThemeVariant="Dark">
+              <Border Background="{DynamicResource JewelTitleBarBackgroundBrush}"
+                      BorderBrush="{DynamicResource JewelTitleBarBorderBrush}"
+                      BorderThickness="0,0,0,1"
+                      Padding="8,0">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Ellipse Width="6" Height="6" Fill="{DynamicResource JewelTextInfoBrush}" Opacity="0.6" />
+                  <TextBlock Text="{Binding ProductName}" Classes="small info" />
+                </StackPanel>
+              </Border>
+            </ThemeVariantScope>
+
+            <Grid Grid.Row="1" ColumnDefinitions="136,*">
+              <Border Grid.Column="0"
+                      Background="{DynamicResource JewelPanelBackgroundBrush}"
+                      BorderBrush="{DynamicResource JewelDividerBrush}"
+                      BorderThickness="0,0,1,0"
+                      Padding="10,8">
+                <StackPanel Spacing="5" IsHitTestVisible="False">
+                  <TextBlock Text="▾ src" Classes="small" FontWeight="SemiBold" />
+                  <TextBlock Text="  ▸ Jewel" Classes="small info" />
+                  <TextBlock Text="  ▾ Workbench" Classes="small" />
+                  <Border Background="{DynamicResource JewelSelectionInactiveBackgroundBrush}"
+                          CornerRadius="3"
+                          Padding="6,1">
+                    <TextBlock Text="    Program.cs" Classes="small" />
+                  </Border>
+                </StackPanel>
+              </Border>
+
+              <StackPanel Grid.Column="1"
+                          Margin="14,10"
+                          Spacing="4"
+                          IsHitTestVisible="False">
+                <TextBlock FontFamily="{DynamicResource JewelFontMono}"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource JewelTextInfoBrush}"
+                           Text="{Binding PreviewHeaderComment}" />
+                <TextBlock FontFamily="{DynamicResource JewelFontMono}"
+                           FontSize="11.5"
+                           Text="using Noqaro.Extensibility;" />
+                <TextBlock FontFamily="{DynamicResource JewelFontMono}"
+                           FontSize="11.5"
+                           Text="[Extension(&quot;sample.plugin&quot;, &quot;Sample&quot;)]" />
+                <TextBlock FontFamily="{DynamicResource JewelFontMono}"
+                           FontSize="11.5"
+                           Text="public sealed class SampleExtension : NoqaroExtension;" />
+              </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="2"
+                    Background="{DynamicResource JewelPanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource JewelDividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="8,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Classes="small info"
+                           FontSize="10"
+                           Text="{sdk:Localize appearance-bg-preview-label}" />
+                <TextBlock Grid.Column="1"
+                           VerticalAlignment="Center"
+                           Classes="small info"
+                           FontSize="10"
+                           IsVisible="{Binding !HasBackgroundImage}"
+                           Text="{sdk:Localize appearance-bg-empty-hint}" />
+              </Grid>
+            </Border>
+          </Grid>
+
+          <chrome:WorkbenchBackgroundLayer Settings="{Binding Background}"
+                                           FileSystems="{Binding FileSystems}" />
+        </Panel>
+      </Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

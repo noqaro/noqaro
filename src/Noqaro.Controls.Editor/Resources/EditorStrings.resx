@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SearchToggleReplaceTooltip" xml:space="preserve">
+    <value>Toggle Replace (Ctrl+H)</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="SearchMatchCaseTooltip" xml:space="preserve">
+    <value>Match Case</value>
+  </data>
+  <data name="SearchWholeWordTooltip" xml:space="preserve">
+    <value>Match Whole Word</value>
+  </data>
+  <data name="SearchRegexTooltip" xml:space="preserve">
+    <value>Use Regular Expression (Non-backtracking)</value>
+  </data>
+  <data name="SearchInSelectionTooltip" xml:space="preserve">
+    <value>Find in Selection</value>
+  </data>
+  <data name="SearchPreviousTooltip" xml:space="preserve">
+    <value>Previous Match (Shift+Enter)</value>
+  </data>
+  <data name="SearchNextTooltip" xml:space="preserve">
+    <value>Next Match (Enter)</value>
+  </data>
+  <data name="SearchCloseTooltip" xml:space="preserve">
+    <value>Close Find Bar (Esc)</value>
+  </data>
+  <data name="ReplacePlaceholder" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ReplacePreserveCaseTooltip" xml:space="preserve">
+    <value>Preserve Case</value>
+  </data>
+  <data name="ReplaceOneButton" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="ReplaceOneTooltip" xml:space="preserve">
+    <value>Replace Current Match (Enter)</value>
+  </data>
+  <data name="ReplaceAllButton" xml:space="preserve">
+    <value>Replace All</value>
+  </data>
+  <data name="ReplaceAllTooltip" xml:space="preserve">
+    <value>Replace All Matches</value>
+  </data>
+  <data name="SearchInvalidRegex" xml:space="preserve">
+    <value>Invalid regex</value>
+  </data>
+  <data name="SearchNoResults" xml:space="preserve">
+    <value>No results</value>
+  </data>
+  <data name="SearchMatchCount" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="SearchRegexTimeout" xml:space="preserve">
+    <value>Regular expression match timed out</value>
+  </data>
+  <data name="CompletionOverloadCount" xml:space="preserve">
+    <value>{0} overloads</value>
+  </data>
+  <data name="CompletionFilterKind" xml:space="preserve">
+    <value>Filter {0}</value>
+  </data>
+  <data name="CompletionQuickDocTooltip" xml:space="preserve">
+    <value>Show / Hide Quick Documentation (Ctrl+Q)</value>
+  </data>
+  <data name="RenameConfirmTooltip" xml:space="preserve">
+    <value>Confirm Rename (Enter)</value>
+  </data>
+  <data name="RenameCancelTooltip" xml:space="preserve">
+    <value>Cancel (Esc)</value>
+  </data>
+  <data name="ContextMenuCut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="ContextMenuCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ContextMenuPaste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
+  <data name="ContextMenuSelectAll" xml:space="preserve">
+    <value>Select All</value>
+  </data>
+  <data name="DiffNextHunkTooltip" xml:space="preserve">
+    <value>Next Difference</value>
+  </data>
+  <data name="DiffPrevHunkTooltip" xml:space="preserve">
+    <value>Previous Difference</value>
+  </data>
+  <data name="DiffRevertHunkTooltip" xml:space="preserve">
+    <value>Revert Selected Hunk</value>
+  </data>
+  <data name="DiffAcceptHunkTooltip" xml:space="preserve">
+    <value>Accept Hunk into Original</value>
+  </data>
+  <data name="DiffSideBySideTooltip" xml:space="preserve">
+    <value>Side-by-Side Diff</value>
+  </data>
+  <data name="DiffInlineTooltip" xml:space="preserve">
+    <value>Inline Unified Diff</value>
+  </data>
+  <data name="DiffIgnoreWhitespaceTooltip" xml:space="preserve">
+    <value>Ignore Leading/Trailing Whitespace</value>
+  </data>
+  <data name="DiffHunkSummary" xml:space="preserve">
+    <value>{0} changes (+{1} / -{2})</value>
+  </data>
+</root>

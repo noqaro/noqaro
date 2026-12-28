@@ -1,0 +1,198 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:editor="https://noqaro.com/editor"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:local="using:Noqaro.Workbench.Features.TextEditor"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             x:Class="Noqaro.Workbench.Features.TextEditor.TextEditorView"
+             x:DataType="local:TextEditorSession"
+             Focusable="True">
+  <UserControl.Styles>
+    <Style Selector="Button.editor-status-btn">
+      <Setter Property="Padding" Value="7,0" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextInfoBrush}" />
+    </Style>
+    <Style Selector="Button.editor-status-btn:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+    </Style>
+    <Style Selector="Button.editor-status-btn.mixed-warning">
+      <Setter Property="Foreground" Value="{DynamicResource JewelBannerWarningBorderBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.editor-status-sep">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="11" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="2,0" />
+      <Setter Property="Background" Value="{DynamicResource JewelSubtleSeparatorBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <jewel:InlineBanner DockPanel.Dock="Top"
+                        Severity="Warning"
+                        CornerRadius="0"
+                        BorderThickness="0,0,0,1"
+                        Text="{Binding MixedLineEndingsBannerText}"
+                        IsVisible="{Binding ShowMixedLineEndingsBanner}">
+      <jewel:InlineBanner.ActionsContent>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <HyperlinkButton Content="LF" Command="{Binding NormalizeToLfCommand}" />
+          <HyperlinkButton Content="CRLF" Command="{Binding NormalizeToCrLfCommand}" />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.CloseSmall}"
+                                  IconSize="14"
+                                  Command="{Binding DismissMixedBannerCommand}"
+                                  ToolTip.Tip="{sdk:Localize common-close}"
+                                  AutomationProperties.Name="{sdk:Localize common-close}" />
+        </StackPanel>
+      </jewel:InlineBanner.ActionsContent>
+    </jewel:InlineBanner>
+
+    <Border DockPanel.Dock="Bottom"
+            Height="24"
+            Padding="8,0"
+            Background="{DynamicResource JewelPanelBackgroundBrush}"
+            BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+            BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Center"
+                  Spacing="2">
+        <Button x:Name="CaretStatusButton"
+                Classes="action status-bar editor-status-btn"
+                Content="{Binding CaretPositionText}"
+                Command="{Binding GoToLineCommand}"
+                FontFeatures="+tnum"
+                ToolTip.Tip="{sdk:Localize command-editor-goto-line}"
+                Focusable="False" />
+        <Border Classes="editor-status-sep" />
+        <Button x:Name="IndentationButton"
+                Classes="action status-bar editor-status-btn"
+                Content="{Binding IndentationLabel}"
+                Focusable="False">
+          <Button.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Header="{sdk:Localize text-editor-indent-use-spaces}"
+                        Command="{Binding UseSpacesIndentationCommand}" />
+              <MenuItem Header="{sdk:Localize text-editor-indent-use-tabs}"
+                        Command="{Binding UseTabsIndentationCommand}" />
+              <Separator />
+              <MenuItem Header="{sdk:Localize text-editor-indent-width}">
+                <MenuItem Header="2" Command="{Binding SelectTabWidthFromMenuCommand}" CommandParameter="2" />
+                <MenuItem Header="4" Command="{Binding SelectTabWidthFromMenuCommand}" CommandParameter="4" />
+                <MenuItem Header="8" Command="{Binding SelectTabWidthFromMenuCommand}" CommandParameter="8" />
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{sdk:Localize text-editor-indent-convert-spaces}"
+                        Command="{Binding ConvertIndentationToSpacesCommand}" />
+              <MenuItem Header="{sdk:Localize text-editor-indent-convert-tabs}"
+                        Command="{Binding ConvertIndentationToTabsCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Border Classes="editor-status-sep" />
+        <Button x:Name="LineEndingButton"
+                Classes="action status-bar editor-status-btn"
+                Classes.mixed-warning="{Binding IsMixedLineEndings}"
+                Content="{Binding LineEndingLabel}"
+                Focusable="False">
+          <Button.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Header="LF (\n)" Command="{Binding NormalizeToLfCommand}" />
+              <MenuItem Header="CRLF (\r\n)" Command="{Binding NormalizeToCrLfCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Border Classes="editor-status-sep" />
+        <Button x:Name="EncodingButton"
+                Classes="action status-bar editor-status-btn"
+                Content="{Binding EncodingLabel}"
+                Focusable="False">
+          <Button.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+              <MenuItem Header="{Binding ReopenWithEncodingHeader}"
+                        IsVisible="{Binding CanReopenFromStorage}"
+                        ItemsSource="{Binding ReopenEncodingItems}">
+                <MenuItem.ItemContainerTheme>
+                  <ControlTheme TargetType="MenuItem"
+                                BasedOn="{StaticResource {x:Type MenuItem}}"
+                                x:DataType="local:TextEncodingMenuItem">
+                    <Setter Property="Header" Value="{Binding DisplayName}" />
+                    <Setter Property="Command" Value="{Binding Command}" />
+                    <Setter Property="CommandParameter" Value="{Binding Option}" />
+                  </ControlTheme>
+                </MenuItem.ItemContainerTheme>
+              </MenuItem>
+              <MenuItem Header="{Binding SaveWithEncodingHeader}"
+                        ItemsSource="{Binding SaveEncodingItems}">
+                <MenuItem.ItemContainerTheme>
+                  <ControlTheme TargetType="MenuItem"
+                                BasedOn="{StaticResource {x:Type MenuItem}}"
+                                x:DataType="local:TextEncodingMenuItem">
+                    <Setter Property="Header" Value="{Binding DisplayName}" />
+                    <Setter Property="Command" Value="{Binding Command}" />
+                    <Setter Property="CommandParameter" Value="{Binding Option}" />
+                  </ControlTheme>
+                </MenuItem.ItemContainerTheme>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Border Classes="editor-status-sep" />
+        <jewel:ToggleIconActionButton x:Name="WordWrapStatusToggle"
+                                      Icon="{x:Static icons:AllIconsKeys+General.SoftWrap}"
+                                      IconSize="14"
+                                      Width="22"
+                                      Height="20"
+                                      MinWidth="22"
+                                      MinHeight="20"
+                                      Padding="3,2"
+                                      IsChecked="{Binding IsWordWrapEnabled, Mode=OneWay}"
+                                      Command="{Binding ToggleWordWrapCommand}"
+                                      ToolTip.Tip="{sdk:Localize command-editor-toggle-word-wrap}"
+                                      AutomationProperties.Name="{sdk:Localize command-editor-toggle-word-wrap}"
+                                      Focusable="False" />
+      </StackPanel>
+    </Border>
+
+    <Panel>
+      <editor:EditorView x:Name="EditorControl"
+                         Session="{Binding EditorSession}"
+                         Options="{Binding ViewOptions}"
+                         KeyMap="{x:Static editor:KeyMap.Primitives}" />
+
+      <Border x:Name="GoToLinePopup"
+              Width="320"
+              Margin="0,8,0,0"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Top"
+              IsVisible="{Binding IsGoToLineOpen}"
+              Background="{DynamicResource JewelPopupBackgroundBrush}"
+              BorderBrush="{DynamicResource JewelPopupBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="{DynamicResource JewelCornerRadiusPopup}"
+              BoxShadow="{DynamicResource JewelPopupShadow}">
+        <StackPanel>
+          <TextBox x:Name="GoToLineBox"
+                   Margin="8"
+                   Text="{Binding GoToLineText, Mode=TwoWay}"
+                   PlaceholderText="{sdk:Localize text-editor-goto-line-placeholder}"
+                   FontFeatures="+tnum"
+                   jewel:OutlineAssist.Outline="{Binding GoToLineOutline}"
+                   jewel:OutlineAssist.ValidationMessage="{Binding GoToLineError}"
+                   AutomationProperties.Name="{sdk:Localize command-editor-goto-line}" />
+          <Border BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                  BorderThickness="0,1,0,0"
+                  Padding="12,8">
+            <TextBlock Text="{Binding GoToLineInfoText}"
+                       Classes="small info"
+                       FontFeatures="+tnum"
+                       TextTrimming="CharacterEllipsis" />
+          </Border>
+        </StackPanel>
+      </Border>
+    </Panel>
+  </DockPanel>
+</UserControl>

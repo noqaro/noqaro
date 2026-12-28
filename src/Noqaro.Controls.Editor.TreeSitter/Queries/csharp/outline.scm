@@ -1,0 +1,11 @@
+(namespace_declaration name: (_) @name) @symbol.namespace
+(file_scoped_namespace_declaration name: (_) @name) @symbol.namespace
+(class_declaration name: (identifier) @name) @symbol.class
+(struct_declaration name: (identifier) @name) @symbol.struct
+(record_declaration name: (identifier) @name) @symbol.class
+(interface_declaration name: (identifier) @name) @symbol.interface
+(enum_declaration name: (identifier) @name) @symbol.enum
+(constructor_declaration name: (identifier) @name) @symbol.constructor
+(method_declaration name: (identifier) @name) @symbol.method
+(property_declaration name: (identifier) @name) @symbol.property
+(enum_member_declaration name: (identifier) @name) @symbol.constant

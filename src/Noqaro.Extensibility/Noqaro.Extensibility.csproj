@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <Description>Core extension contracts and UI presentation primitives for Noqaro.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;NU1510;NU5104</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Noqaro.Tests" />
+    <InternalsVisibleTo Include="Noqaro.E2E.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\SdkSymbolNames.cs" Link="Shared\SdkSymbolNames.cs" />
+    <PackageReference Include="CommunityToolkit.Mvvm" PrivateAssets="none" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+    <PackageReference Include="PolyType" PrivateAssets="none" />
+    <PackageReference Include="R3" />
+    <PackageReference Include="R3Extensions.Avalonia" />
+    <PackageReference Include="StreamJsonRpc" PrivateAssets="none" />
+    <PackageReference Include="Zio" />
+    <ProjectReference Include="..\Noqaro.Jewel\Noqaro.Jewel.csproj" />
+    <ProjectReference Include="..\Noqaro.Identifiers.Generators\Noqaro.Identifiers.Generators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

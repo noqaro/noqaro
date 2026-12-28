@@ -1,0 +1,87 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="JewelTabScrollBarThumb" TargetType="Thumb">
+        <Setter Property="Background" Value="{DynamicResource JewelScrollThumbBrush}" />
+        <Setter Property="CornerRadius" Value="1.5" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="Thumb">
+                <Border Name="PART_ThumbVisual"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_ThumbVisual, ^:pressed /template/ Border#PART_ThumbVisual">
+            <Setter Property="Background" Value="{DynamicResource JewelScrollThumbHoverBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="JewelTabScrollBar" TargetType="ScrollBar">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="MinHeight" Value="6" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="AllowAutoHide" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ScrollBar">
+                <Border Name="PART_BarRoot"
+                        Background="{TemplateBinding Background}"
+                        Padding="0,1,0,2">
+                    <Track Name="PART_Track"
+                           Minimum="{TemplateBinding Minimum}"
+                           Maximum="{TemplateBinding Maximum}"
+                           Value="{TemplateBinding Value, Mode=TwoWay}"
+                           DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                           ViewportSize="{TemplateBinding ViewportSize}"
+                           Orientation="Horizontal">
+                        <Track.DecreaseButton>
+                            <RepeatButton Name="PART_PageLeftButton" Theme="{StaticResource JewelScrollBarPageButton}" />
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton Name="PART_PageRightButton" Theme="{StaticResource JewelScrollBarPageButton}" />
+                        </Track.IncreaseButton>
+                        <Thumb Theme="{StaticResource JewelTabScrollBarThumb}" MinWidth="24" />
+                    </Track>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_BarRoot">
+            <Setter Property="Padding" Value="0,1,0,1" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:TabScrollViewer}" TargetType="jewel:TabScrollViewer">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="AllowAutoHide" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:TabScrollViewer">
+                <Panel>
+                    <ScrollContentPresenter Name="PART_ContentPresenter"
+                                            Background="{TemplateBinding Background}"
+                                            HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"
+                                            VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
+                                            HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
+                                            VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}"
+                                            Padding="{TemplateBinding Padding}"
+                                            ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                        <ScrollContentPresenter.GestureRecognizers>
+                            <ScrollGestureRecognizer CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
+                                                     CanVerticallyScroll="False"
+                                                     IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}"
+                                                     Offset="{Binding Offset, ElementName=PART_ContentPresenter}"
+                                                     Viewport="{Binding Viewport, ElementName=PART_ContentPresenter}"
+                                                     Extent="{Binding Extent, ElementName=PART_ContentPresenter}" />
+                        </ScrollContentPresenter.GestureRecognizers>
+                    </ScrollContentPresenter>
+                    <ScrollBar Name="PART_HorizontalScrollBar"
+                               Theme="{StaticResource JewelTabScrollBar}"
+                               Orientation="Horizontal"
+                               AllowAutoHide="False"
+                               VerticalAlignment="Top"
+                               HorizontalAlignment="Stretch" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

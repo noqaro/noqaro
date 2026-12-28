@@ -1,0 +1,179 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource JewelOutlinedButtonBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelOutlinedButtonForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlinedButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+        <Setter Property="MinWidth" Value="{DynamicResource JewelButtonMinWidth}" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelButtonMinHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource JewelButtonPadding}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="Button">
+                <jewel:JewelBorder Name="PART_Border"
+                                   Background="{TemplateBinding Background}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="{TemplateBinding BorderThickness}"
+                                   CornerRadius="{TemplateBinding CornerRadius}"
+                                   OutlineThickness="{DynamicResource JewelOutlineWidth}"
+                                   Padding="{TemplateBinding Padding}">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <jewel:Icon Name="PART_StartIcon"
+                                    Key="{TemplateBinding (jewel:ButtonAssist.Icon)}"
+                                    IconSize="{TemplateBinding (jewel:ButtonAssist.IconSize)}"
+                                    IsVisible="{TemplateBinding (jewel:ButtonAssist.Icon), Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    VerticalAlignment="Center" />
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True" />
+                        <jewel:Icon Name="PART_EndIcon"
+                                    Key="{TemplateBinding (jewel:ButtonAssist.EndIcon)}"
+                                    IconSize="{TemplateBinding (jewel:ButtonAssist.IconSize)}"
+                                    IsVisible="{TemplateBinding (jewel:ButtonAssist.EndIcon), Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    VerticalAlignment="Center" />
+                    </StackPanel>
+                </jewel:JewelBorder>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelOutlinedButtonBackgroundHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlinedButtonBorderHoverBrush}" />
+        </Style>
+
+        <Style Selector="^:pressed /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelOutlinedButtonBackgroundPressedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlinedButtonBorderPressedBrush}" />
+        </Style>
+
+        <Style Selector="^:focus /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelOutlinedButtonForegroundDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelOutlinedButtonBackgroundDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlinedButtonBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|Icon#PART_StartIcon, ^:disabled /template/ jewel|Icon#PART_EndIcon">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+
+        <!-- Default (Filled Primary) -->
+        <Style Selector="^.default">
+            <Setter Property="Background" Value="{DynamicResource JewelDefaultButtonBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource JewelDefaultButtonForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelDefaultButtonBorderBrush}" />
+            <Setter Property="jewel:Icon.StrokeBrush" Value="{DynamicResource JewelDefaultButtonForegroundBrush}" />
+        </Style>
+        <Style Selector="^.default /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="OutlineExpand" Value="1.5" />
+            <Setter Property="HideBorderWhenOutlined" Value="False" />
+        </Style>
+        <Style Selector="^.default:pointerover /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelDefaultButtonBackgroundHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelDefaultButtonBackgroundHoverBrush}" />
+        </Style>
+        <Style Selector="^.default:pressed /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelDefaultButtonBackgroundPressedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelDefaultButtonBorderFocusedBrush}" />
+        </Style>
+        <Style Selector="^.default:focus /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelDefaultButtonBorderFocusedBrush}" />
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+        <Style Selector="^.default:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelDefaultButtonForegroundDisabledBrush}" />
+            <Setter Property="jewel:Icon.StrokeBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.default:disabled /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelDefaultButtonBackgroundDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelDefaultButtonBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+
+        <!-- Slim -->
+        <Style Selector="^.slim">
+            <Setter Property="MinWidth" Value="{DynamicResource JewelButtonSlimMinWidth}" />
+            <Setter Property="MinHeight" Value="{DynamicResource JewelButtonSlimMinHeight}" />
+            <Setter Property="Padding" Value="{DynamicResource JewelButtonSlimPadding}" />
+        </Style>
+
+        <!-- Icon / Action / Icon-Action -->
+        <Style Selector="^.icon, ^.action, ^.icon-action">
+            <Setter Property="Background" Value="{DynamicResource JewelIconButtonBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinWidth" Value="{DynamicResource JewelIconButtonSize}" />
+            <Setter Property="MinHeight" Value="{DynamicResource JewelIconButtonSize}" />
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style Selector="^.action">
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+        <Style Selector="^.action.main-toolbar">
+            <Setter Property="MinWidth" Value="{DynamicResource JewelChromeButtonSize}" />
+            <Setter Property="MinHeight" Value="{DynamicResource JewelChromeButtonSize}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusMedium}" />
+            <Setter Property="Padding" Value="6" />
+        </Style>
+        <Style Selector="^.action.status-bar">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+            <Setter Property="Padding" Value="5,0" />
+        </Style>
+        <Style Selector="^.icon /template/ jewel|JewelBorder#PART_Border, ^.action /template/ jewel|JewelBorder#PART_Border, ^.icon-action /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="OutlineExpand" Value="-1" />
+        </Style>
+        <Style Selector="^.icon:pointerover /template/ jewel|JewelBorder#PART_Border, ^.action:pointerover /template/ jewel|JewelBorder#PART_Border, ^.icon-action:pointerover /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelIconButtonBackgroundHoverBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^.icon:pressed /template/ jewel|JewelBorder#PART_Border, ^.action:pressed /template/ jewel|JewelBorder#PART_Border, ^.icon-action:pressed /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelIconButtonBackgroundPressedBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^.icon:focus /template/ jewel|JewelBorder#PART_Border, ^.action:focus /template/ jewel|JewelBorder#PART_Border, ^.icon-action:focus /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.icon:focus-visible /template/ jewel|JewelBorder#PART_Border, ^.action:focus-visible /template/ jewel|JewelBorder#PART_Border, ^.icon-action:focus-visible /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+        <Style Selector="^.icon:disabled /template/ jewel|JewelBorder#PART_Border, ^.action:disabled /template/ jewel|JewelBorder#PART_Border, ^.icon-action:disabled /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+
+        <!-- Transparent -->
+        <Style Selector="^.transparent">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="^.transparent:pointerover /template/ jewel|JewelBorder#PART_Border, ^.transparent:pressed /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

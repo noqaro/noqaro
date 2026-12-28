@@ -1,0 +1,7 @@
+apiRules:
+  - exclude:
+      uidRegex: ^Noqaro\.Extensibility\.SdkSymbolNames
+      type: Type
+  - exclude:
+      hasAttribute:
+        uid: System.ComponentModel.EditorBrowsableAttribute

@@ -1,0 +1,129 @@
+<UserControl x:Class="Noqaro.Workbench.Features.Settings.SettingsView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:assists="clr-namespace:Noqaro.Jewel.Assists;assembly=Noqaro.Jewel"
+             xmlns:icons="clr-namespace:Noqaro.Jewel.Icons;assembly=Noqaro.Jewel"
+             xmlns:jewel="clr-namespace:Noqaro.Jewel.Controls;assembly=Noqaro.Jewel"
+             xmlns:local="clr-namespace:Noqaro.Workbench.Features.Settings"
+             x:DataType="local:SettingsViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.nav-group-header">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="local:SettingsMessageBody">
+      <TextBlock Text="{Binding Message}"
+                 Classes="small info"
+                 TextWrapping="Wrap" />
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <jewel:SplitLayout Orientation="Horizontal"
+                     SplitFraction="0.25"
+                     MinFirstSize="200"
+                     MinSecondSize="460">
+    <jewel:SplitLayout.First>
+      <Border Background="{DynamicResource JewelPanelBackgroundBrush}">
+        <DockPanel>
+          <TextBox x:Name="SearchBox"
+                   DockPanel.Dock="Top"
+                   Classes="search"
+                   Margin="10,10,10,6"
+                   PlaceholderText="{Binding SearchPlaceholder}"
+                   Text="{Binding SearchQuery, Mode=TwoWay}" />
+          <TreeView x:Name="NavigationTree"
+                    BorderThickness="0"
+                    Background="Transparent"
+                    Padding="6,0,6,8"
+                    assists:SpeedSearch.IsEnabled="True"
+                    ItemsSource="{Binding FilteredRootNodes}"
+                    SelectedItem="{Binding SelectedNode, Mode=TwoWay}">
+            <TreeView.Styles>
+              <Style Selector="TreeViewItem">
+                <Setter Property="IsExpanded" Value="True" />
+              </Style>
+            </TreeView.Styles>
+            <TreeView.ItemTemplate>
+              <TreeDataTemplate DataType="local:SettingsNavNode"
+                                ItemsSource="{Binding Children}">
+                <TextBlock Text="{Binding Title}"
+                           Classes.nav-group-header="{Binding IsGroupHeader}" />
+              </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+        </DockPanel>
+      </Border>
+    </jewel:SplitLayout.First>
+
+    <jewel:SplitLayout.Second>
+      <Border Background="{DynamicResource JewelCanvasBackgroundBrush}">
+        <Panel>
+          <Grid IsVisible="{Binding IsFullHeightPage}"
+                Margin="24,14,24,14"
+                RowDefinitions="Auto,*"
+                RowSpacing="12">
+            <Border Grid.Row="0"
+                    Padding="0,0,0,10"
+                    BorderThickness="0,0,0,1"
+                    BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}">
+              <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SelectedGroupTitle}" Classes="info" VerticalAlignment="Center" />
+                  <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.ChevronRight}"
+                              IconSize="12"
+                              Opacity="0.65"
+                              VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding SelectedPageTitle}"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding SelectedPageDescription}"
+                           IsVisible="{Binding HasDescription}"
+                           Classes="small info"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <ContentControl Grid.Row="1"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch"
+                            Content="{Binding FullHeightPageBody}" />
+          </Grid>
+
+          <ScrollViewer IsVisible="{Binding IsScrollablePage}"
+                        HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,14,24,20"
+                        MaxWidth="760"
+                        HorizontalAlignment="Stretch"
+                        Spacing="14">
+              <Border Padding="0,0,0,10"
+                      BorderThickness="0,0,0,1"
+                      BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}">
+                <StackPanel Spacing="4">
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectedGroupTitle}" Classes="info" VerticalAlignment="Center" />
+                    <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.ChevronRight}"
+                                IconSize="12"
+                                Opacity="0.65"
+                                VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding SelectedPageTitle}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding SelectedPageDescription}"
+                             IsVisible="{Binding HasDescription}"
+                             Classes="small info"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <ContentControl HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch"
+                              Content="{Binding ScrollablePageBody}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </Border>
+    </jewel:SplitLayout.Second>
+  </jewel:SplitLayout>
+</UserControl>

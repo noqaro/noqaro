@@ -1,0 +1,61 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type ToggleButton}"
+                  TargetType="ToggleButton"
+                  BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="jewel:WindowActivationScope.TrackActivation" Value="True" />
+
+        <Style Selector="^:checked /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelIconButtonBackgroundSelectedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlinedButtonBorderHoverBrush}" />
+        </Style>
+
+        <Style Selector="^.icon:checked, ^.icon-action:checked, ^.action:checked">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+            <Setter Property="jewel:Icon.StrokeBrush" Value="{DynamicResource JewelTextNormalBrush}" />
+        </Style>
+        <Style Selector="^.icon:checked /template/ jewel|JewelBorder#PART_Border, ^.icon-action:checked /template/ jewel|JewelBorder#PART_Border, ^.action:checked /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelIconButtonBackgroundSelectedBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <Style Selector="^.icon:checked:window-inactive, ^.icon-action:checked:window-inactive, ^.action:checked:window-inactive">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+            <Setter Property="jewel:Icon.StrokeBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.icon:checked:window-inactive /template/ jewel|JewelBorder#PART_Border, ^.icon-action:checked:window-inactive /template/ jewel|JewelBorder#PART_Border, ^.action:checked:window-inactive /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelIconButtonBackgroundSelectedBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <Style Selector="^.transparent:checked">
+            <Setter Property="jewel:Icon.StrokeBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.transparent:checked /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <Style Selector="^:checked:disabled /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelOutlinedButtonBackgroundDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlinedButtonBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.default:checked:disabled /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource JewelDefaultButtonBackgroundDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelDefaultButtonBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.icon:checked:disabled, ^.icon-action:checked:disabled, ^.action:checked:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelOutlinedButtonForegroundDisabledBrush}" />
+            <Setter Property="jewel:Icon.StrokeBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.icon:checked:disabled /template/ jewel|JewelBorder#PART_Border, ^.icon-action:checked:disabled /template/ jewel|JewelBorder#PART_Border, ^.action:checked:disabled /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

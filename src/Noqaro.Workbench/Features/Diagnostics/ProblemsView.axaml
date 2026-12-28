@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:local="using:Noqaro.Workbench.Features.Diagnostics"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             x:Class="Noqaro.Workbench.Features.Diagnostics.ProblemsView"
+             x:DataType="local:ProblemsViewModel"
+             Focusable="True">
+  <DockPanel>
+    <Border DockPanel.Dock="Top"
+            BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="8,5">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <TextBox Grid.Column="0"
+                 Classes="search"
+                 Text="{Binding FilterText}"
+                 PlaceholderText="{sdk:Localize problems-filter-placeholder}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <jewel:ToggleChip IsChecked="{Binding ShowErrors}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <jewel:Icon IconSize="13" VerticalAlignment="Center" shell:WorkbenchIcons.Source="{Binding ErrorIcon}" />
+              <TextBlock Text="{sdk:Localize problems-severity-errors}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ErrorCount}" FontFeatures="+tnum" Opacity="0.75" VerticalAlignment="Center" />
+            </StackPanel>
+          </jewel:ToggleChip>
+          <jewel:ToggleChip IsChecked="{Binding ShowWarnings}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <jewel:Icon IconSize="13" VerticalAlignment="Center" shell:WorkbenchIcons.Source="{Binding WarningIcon}" />
+              <TextBlock Text="{sdk:Localize problems-severity-warnings}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding WarningCount}" FontFeatures="+tnum" Opacity="0.75" VerticalAlignment="Center" />
+            </StackPanel>
+          </jewel:ToggleChip>
+          <jewel:ToggleChip IsChecked="{Binding ShowInfo}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <jewel:Icon IconSize="13" VerticalAlignment="Center" shell:WorkbenchIcons.Source="{Binding InfoIcon}" />
+              <TextBlock Text="{sdk:Localize problems-severity-info}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding InfoCount}" FontFeatures="+tnum" Opacity="0.75" VerticalAlignment="Center" />
+            </StackPanel>
+          </jewel:ToggleChip>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Panel Margin="6,2,6,6">
+      <jewel:EmptyState VerticalAlignment="Center"
+                        IsVisible="{Binding !HasItems}"
+                        Description="{sdk:Localize problems-empty}" />
+
+      <ListBox x:Name="ProblemsList"
+               ItemsSource="{Binding Items}"
+               SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+               IsVisible="{Binding HasItems}"
+               Background="Transparent"
+               DoubleTapped="OnListDoubleTapped"
+               KeyDown="OnListKeyDown">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="local:ProblemItemViewModel">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+                  ColumnSpacing="8"
+                  Margin="2,2"
+                  VerticalAlignment="Center">
+              <jewel:Icon Grid.Column="0"
+                          IconSize="14"
+                          VerticalAlignment="Center"
+                          shell:WorkbenchIcons.Source="{Binding Icon}" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Code}"
+                         Classes="small info"
+                         FontWeight="SemiBold"
+                         VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2"
+                         Text="{Binding Message}"
+                         TextTrimming="CharacterEllipsis"
+                         VerticalAlignment="Center" />
+              <Button Grid.Column="3"
+                      Content="{Binding FixTitle}"
+                      Command="{Binding ApplyFixCommand}"
+                      IsVisible="{Binding HasFix}"
+                      Padding="8,2"
+                      FontSize="11.5" />
+              <TextBlock Grid.Column="4"
+                         Text="{Binding ResourceLabel}"
+                         Classes="small info"
+                         FontFeatures="+tnum"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Panel>
+  </DockPanel>
+</UserControl>

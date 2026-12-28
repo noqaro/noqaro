@@ -1,0 +1,148 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:ClosableTabItem}" TargetType="jewel:ClosableTabItem">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelTabHeight}" />
+        <Setter Property="Padding" Value="12,0,8,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:ClosableTabItem">
+                <Panel>
+                    <Border Name="PART_LayoutRoot"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            MinHeight="{TemplateBinding MinHeight}"
+                            Padding="{TemplateBinding Padding}">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="6"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                            <jewel:Icon Name="PART_TabIconKey"
+                                        Key="{TemplateBinding IconKey}"
+                                        IconSize="16"
+                                        IsVisible="{TemplateBinding IconKey, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        VerticalAlignment="Center" />
+                            <ContentPresenter Name="PART_IconVisual"
+                                              Content="{TemplateBinding Icon}"
+                                              ContentTemplate="{TemplateBinding IconTemplate}"
+                                              IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                              VerticalAlignment="Center" />
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                            <Panel Name="PART_StateArea"
+                                   Width="16"
+                                   Height="16"
+                                   VerticalAlignment="Center">
+                                <Ellipse Name="PART_DirtyDot"
+                                         Width="6"
+                                         Height="6"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center"
+                                         IsVisible="False"
+                                         Fill="{DynamicResource JewelTabDirtyDotBrush}" />
+                                <jewel:Icon Name="PART_PinIcon"
+                                            Key="{x:Static jewel:AllIconsKeys+General.Pin}"
+                                            IconSize="16"
+                                            IsVisible="False" />
+                                <Button Name="PART_CloseButton"
+                                        Classes="icon transparent"
+                                        Focusable="False"
+                                        Width="16"
+                                        Height="16"
+                                        MinWidth="16"
+                                        MinHeight="16"
+                                        Padding="0"
+                                        Opacity="0.65"
+                                        IsVisible="False">
+                                    <jewel:Icon Key="{x:Static jewel:AllIconsKeys+General.CloseSmall}" IconSize="16" />
+                                </Button>
+                            </Panel>
+                        </StackPanel>
+                    </Border>
+                    <Border Name="PART_SelectedPipe"
+                            Height="3"
+                            CornerRadius="1.5"
+                            VerticalAlignment="Bottom"
+                            HorizontalAlignment="Stretch"
+                            Background="{DynamicResource JewelTabUnderlineSelectedBrush}"
+                            IsVisible="False" />
+                    <Border Name="PART_FocusBorder"
+                            BorderBrush="{DynamicResource JewelOutlineFocusedBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsHitTestVisible="False"
+                            IsVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:not(:closable):not(:pinned):not(:dirty) /template/ Panel#PART_StateArea">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="^:pinned /template/ jewel|Icon#PART_PinIcon">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:pinned:dirty /template/ jewel|Icon#PART_PinIcon">
+            <Setter Property="BadgeBrush" Value="{DynamicResource JewelTabDirtyDotBrush}" />
+        </Style>
+
+        <Style Selector="^:dirty:not(:pinned):not(:pointerover) /template/ Ellipse#PART_DirtyDot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:closable:not(:dirty) /template/ Button#PART_CloseButton">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:closable:dirty:pointerover /template/ Button#PART_CloseButton">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_CloseButton:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <!-- Editor tab subtle unselected opacities (IntUiTabStyling.kt: icon 0.7, text 0.9) -->
+        <Style Selector="^:editor:not(:selected):not(:pointerover):not(:pressed) /template/ jewel|Icon#PART_TabIconKey, ^:editor:not(:selected):not(:pointerover):not(:pressed) /template/ ContentPresenter#PART_IconVisual">
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <Style Selector="^:editor:not(:selected):not(:pointerover):not(:pressed) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector="^:editor:not(:selected):not(:pointerover):not(:dirty) /template/ Button#PART_CloseButton">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:editor:pointerover:closable /template/ Button#PART_CloseButton, ^:editor:selected:closable:not(:dirty) /template/ Button#PART_CloseButton">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:not(:editor):pointerover /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource JewelTabHoverBackgroundBrush}" />
+        </Style>
+
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextSelectedBrush}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_SelectedPipe">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:selected:not(:active) /template/ Border#PART_SelectedPipe">
+            <Setter Property="Background" Value="{DynamicResource JewelIconButtonBackgroundSelectedBrush}" />
+        </Style>
+
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusBorder">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

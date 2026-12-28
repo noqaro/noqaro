@@ -1,0 +1,4 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)../src/Noqaro.Extensibility.Build/buildTransitive/Noqaro.Extensibility.Build.targets"
+          Condition="'$(MSBuildProjectName)' != 'Noqaro.Jewel.Gallery' and '$(MSBuildProjectName)' != 'Noqaro.Editor.Gallery'" />
+</Project>

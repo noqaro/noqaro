@@ -1,0 +1,416 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:md="using:Noqaro.Controls.Markdown"
+             xmlns:kb="using:Noqaro.Workbench.Features.Knowledge"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             x:Class="Noqaro.Workbench.Features.Knowledge.KnowledgeBaseView"
+             x:DataType="kb:KnowledgeBaseViewModel"
+             Background="{DynamicResource JewelPanelBackgroundBrush}">
+  <UserControl.Styles>
+    <Style Selector="Button.kb-nav-card">
+      <Setter Property="Background" Value="{DynamicResource JewelPanelBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelSubtleSeparatorBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusMedium}" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="MinHeight" Value="54" />
+    </Style>
+    <Style Selector="Button.kb-nav-card:pointerover /template/ jewel|JewelBorder#PART_Border">
+      <Setter Property="Background" Value="{DynamicResource JewelItemHoverBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelSubtleSeparatorBrush}" />
+    </Style>
+
+    <Style Selector="ListBox.kb-outline ListBoxItem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2,0,0,0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Margin" Value="-1,1,0,1" />
+      <Setter Property="Padding" Value="10,4,6,4" />
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextInfoBrush}" />
+    </Style>
+    <Style Selector="ListBox.kb-outline ListBoxItem /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ListBox.kb-outline ListBoxItem:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+    </Style>
+    <Style Selector="ListBox.kb-outline ListBoxItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.kb-outline ListBoxItem:selected">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelAccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource JewelLinkForegroundBrush}" />
+    </Style>
+    <Style Selector="ListBox.kb-outline ListBoxItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.kb-outline:focus-within:not(:window-inactive) ListBoxItem:selected">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel x:Name="RootDock">
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource JewelPanelBackgroundBrush}"
+            BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="8,4">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+        <jewel:ToolBar Grid.Column="0"
+                       BorderThickness="0"
+                       Padding="0"
+                       IsOverflowEnabled="False">
+          <jewel:ToggleIconActionButton Icon="{x:Static icons:AllIconsKeys+Actions.MoveToLeft}"
+                                        IsChecked="{Binding IsSidebarVisible, Mode=TwoWay}"
+                                        Focusable="False"
+                                        ToolTip.Tip="{sdk:Localize kb-toggle-sidebar-tooltip}" />
+          <jewel:ToolBarSeparator />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Left}"
+                                  Command="{Binding GoBackCommand}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{sdk:Localize kb-back-tooltip}" />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Right}"
+                                  Command="{Binding GoForwardCommand}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{sdk:Localize kb-forward-tooltip}" />
+          <jewel:ToolBarSeparator />
+        </jewel:ToolBar>
+
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="5"
+                    VerticalAlignment="Center">
+          <HyperlinkButton Content="{Binding BreadcrumbOwner}"
+                           Command="{Binding GoHomeCommand}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Focusable="False" />
+          <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.ChevronRight}"
+                      IconSize="12"
+                      VerticalAlignment="Center"
+                      Opacity="0.45" />
+          <TextBlock Text="{Binding BreadcrumbTopic}"
+                     FontSize="12"
+                     FontWeight="SemiBold"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <jewel:ToolBar Grid.Column="2"
+                       BorderThickness="0"
+                       Padding="0"
+                       IsOverflowEnabled="False">
+          <ComboBox ItemsSource="{Binding LanguageOptions}"
+                    SelectedItem="{Binding SelectedLanguageOption, Mode=TwoWay}"
+                    MinWidth="120"
+                    VerticalAlignment="Center"
+                    Margin="0,0,4,0"
+                    ToolTip.Tip="{sdk:Localize kb-language-tooltip}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="kb:KnowledgeLanguageOption">
+                <TextBlock Text="{Binding Label}" FontSize="12" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <jewel:ToolBarSeparator />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.ReaderMode}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{sdk:Localize kb-width-tooltip}">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Spacing="8" Width="280">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="{sdk:Localize kb-width-title}"
+                               FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1"
+                               Classes="info small"
+                               Text="{Binding ContentWidthLabel}"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                  <TextBlock Classes="info small"
+                             Text="{sdk:Localize kb-width-description}"
+                             TextWrapping="Wrap" />
+                  <jewel:SegmentedControl SelectedIndex="{Binding SelectedWidthIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Left">
+                    <jewel:SegmentedControlItem Content="{sdk:Localize kb-width-narrow}" />
+                    <jewel:SegmentedControlItem Content="{sdk:Localize kb-width-default}" />
+                    <jewel:SegmentedControlItem Content="{sdk:Localize kb-width-wide}" />
+                    <jewel:SegmentedControlItem Content="{sdk:Localize kb-width-fill}" />
+                  </jewel:SegmentedControl>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </jewel:IconActionButton>
+          <jewel:IconActionButton Icon="{Binding CopyMarkdownIcon}"
+                                  Command="{Binding CopyMarkdownCommand}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{Binding CopyMarkdownTooltip}" />
+          <jewel:ToggleIconActionButton Icon="{x:Static icons:AllIconsKeys+Toolwindows.Find}"
+                                        IsChecked="{Binding IsFindBarOpen, Mode=TwoWay}"
+                                        Focusable="False"
+                                        ToolTip.Tip="{sdk:Localize kb-find-tooltip}" />
+        </jewel:ToolBar>
+      </Grid>
+    </Border>
+
+    <jewel:SplitLayout x:Name="MainSplitLayout"
+                       Orientation="Horizontal"
+                       SplitFraction="0.21"
+                       MinFirstSize="200"
+                       MinSecondSize="460">
+      <jewel:SplitLayout.First>
+        <Border Background="{DynamicResource JewelPanelBackgroundBrush}"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="0,0,1,0">
+          <DockPanel>
+            <TextBox DockPanel.Dock="Top"
+                     Classes="search"
+                     Margin="10,10,10,6"
+                     Text="{Binding SearchQuery, Mode=TwoWay}"
+                     PlaceholderText="{sdk:Localize kb-search-placeholder}" />
+
+            <Grid>
+              <ScrollViewer x:Name="TocScrollViewer"
+                            IsVisible="{Binding !IsSearching}">
+                <ItemsControl ItemsSource="{Binding TocGroups}" Margin="8,2,8,16">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="kb:KnowledgeTocGroupVm">
+                      <StackPanel Spacing="2" Margin="0,0,0,8">
+                        <jewel:GroupHeader Text="{Binding DisplayName}" Margin="2,6,2,2">
+                          <jewel:GroupHeader.RightContent>
+                            <jewel:Badge Text="{Binding Version}"
+                                         IsClickable="False"
+                                         IsVisible="{Binding HasVersion}" />
+                          </jewel:GroupHeader.RightContent>
+                        </jewel:GroupHeader>
+
+                        <TreeView ItemsSource="{Binding Nodes}"
+                                  SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                                  SelectionMode="Single"
+                                  Background="Transparent"
+                                  BorderThickness="0">
+                          <TreeView.Styles>
+                            <Style Selector="TreeViewItem" x:DataType="kb:KnowledgeTocNodeVm">
+                              <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                            </Style>
+                          </TreeView.Styles>
+                          <TreeView.ItemTemplate>
+                            <TreeDataTemplate x:DataType="kb:KnowledgeTocNodeVm" ItemsSource="{Binding Children}">
+                              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                            </TreeDataTemplate>
+                          </TreeView.ItemTemplate>
+                        </TreeView>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+
+              <ListBox ItemsSource="{Binding SearchHits}"
+                       SelectedItem="{Binding SelectedSearchHit, Mode=TwoWay}"
+                       IsVisible="{Binding IsSearching}"
+                       Background="Transparent"
+                       BorderThickness="0"
+                       Margin="6,2,6,12">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="kb:KnowledgeSearchHitVm">
+                    <StackPanel Spacing="2" Margin="2,3">
+                      <jewel:SpeedSearchHighlightText SourceText="{Binding Title}"
+                                                      HighlightQuery="{Binding HighlightQuery}"
+                                                      FontWeight="SemiBold"
+                                                      FontSize="12.5" />
+                      <TextBlock Classes="info small"
+                                 Text="{Binding TopicId}" />
+                      <jewel:SpeedSearchHighlightText Classes="info"
+                                                      SourceText="{Binding Snippet}"
+                                                      HighlightQuery="{Binding HighlightQuery}"
+                                                      FontSize="11.5"
+                                                      TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <jewel:EmptyState IsVisible="{Binding IsSearchEmpty}"
+                                Text="{Binding SearchEmptyText}"
+                                VerticalAlignment="Center"
+                                Margin="12" />
+            </Grid>
+          </DockPanel>
+        </Border>
+      </jewel:SplitLayout.First>
+
+      <jewel:SplitLayout.Second>
+        <DockPanel x:Name="RightPane"
+                   Background="{DynamicResource JewelCanvasBackgroundBrush}">
+          <Border DockPanel.Dock="Top"
+                  IsVisible="{Binding IsFindBarOpen}"
+                  Background="{DynamicResource JewelPanelBackgroundBrush}"
+                  BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                  BorderThickness="0,0,0,1"
+                  Padding="12,5">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+              <jewel:ToolBar Grid.Column="0"
+                             BorderThickness="0"
+                             Padding="0"
+                             IsOverflowEnabled="False">
+                <TextBox x:Name="FindBox"
+                         Classes="search"
+                         Width="260"
+                         MinHeight="26"
+                         Text="{Binding FindQuery, Mode=TwoWay}"
+                         PlaceholderText="{sdk:Localize kb-find-placeholder}"
+                         KeyDown="OnFindBoxKeyDown" />
+                <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Up}"
+                                        Focusable="False"
+                                        Click="OnFindPrevClick"
+                                        ToolTip.Tip="{sdk:Localize kb-find-prev-tooltip}" />
+                <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Down}"
+                                        Focusable="False"
+                                        Click="OnFindNextClick"
+                                        ToolTip.Tip="{sdk:Localize kb-find-next-tooltip}" />
+              </jewel:ToolBar>
+              <jewel:IconActionButton Grid.Column="2"
+                                      Icon="{x:Static icons:AllIconsKeys+General.CloseSmall}"
+                                      Focusable="False"
+                                      Command="{Binding CloseFindBarCommand}"
+                                      ToolTip.Tip="{sdk:Localize kb-find-close-tooltip}" />
+            </Grid>
+          </Border>
+
+          <Grid ColumnDefinitions="*,Auto">
+            <Grid Grid.Column="0">
+              <DockPanel IsVisible="{Binding !IsMissingTopic}">
+                <jewel:InlineBanner DockPanel.Dock="Top"
+                                    Severity="Information"
+                                    IsClosable="False"
+                                    IsVisible="{Binding IsLocaleFallback}"
+                                    Text="{Binding FallbackBannerText}"
+                                    Margin="36,16,36,0"
+                                    MaxWidth="{Binding ContentMaxWidth}"
+                                    HorizontalAlignment="Center" />
+
+                <ScrollViewer x:Name="ArticleScrollViewer"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                  <StackPanel Margin="36,24,36,40"
+                              MaxWidth="{Binding ContentMaxWidth}"
+                              HorizontalAlignment="Stretch">
+                    <md:MarkdownDocumentView x:Name="MarkdownView"
+                                             Document="{Binding Document}"
+                                             FindQuery="{Binding FindQuery}"
+                                             BodyFontFamily="{DynamicResource JewelFontDefault}"
+                                             MonoFontFamily="{DynamicResource JewelFontMono}"
+                                             MaxContentWidth="{Binding ContentMaxWidth}"
+                                             CenterContent="True"
+                                             LinkActivated="OnLinkActivated" />
+
+                    <Border IsVisible="{Binding HasAdjacentTopics}"
+                            BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                            BorderThickness="0,1,0,0"
+                            Margin="0,32,0,0"
+                            Padding="0,20,0,0">
+                      <Grid ColumnDefinitions="*,12,*">
+                        <Button Grid.Column="0"
+                                Classes="kb-nav-card"
+                                IsVisible="{Binding HasPreviousTopic}"
+                                Command="{Binding NavigatePreviousCommand}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Focusable="False">
+                          <StackPanel Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                              <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.Left}" IconSize="12" VerticalAlignment="Center" Opacity="0.7" />
+                              <TextBlock Classes="info small" Text="{sdk:Localize kb-nav-previous}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding PreviousTopic.Title, FallbackValue=''}"
+                                       Foreground="{DynamicResource JewelLinkForegroundBrush}"
+                                       FontWeight="Medium"
+                                       TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="2"
+                                Classes="kb-nav-card"
+                                IsVisible="{Binding HasNextTopic}"
+                                Command="{Binding NavigateNextCommand}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Right"
+                                Focusable="False">
+                          <StackPanel Spacing="3" HorizontalAlignment="Right">
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+                              <TextBlock Classes="info small" Text="{sdk:Localize kb-nav-next}" VerticalAlignment="Center" />
+                              <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.Right}" IconSize="12" VerticalAlignment="Center" Opacity="0.7" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding NextTopic.Title, FallbackValue=''}"
+                                       Foreground="{DynamicResource JewelLinkForegroundBrush}"
+                                       FontWeight="Medium"
+                                       TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+
+              <jewel:EmptyState IsVisible="{Binding IsMissingTopic}"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Text="{sdk:Localize kb-missing-title}"
+                                Description="{Binding MissingDescription}">
+                <jewel:EmptyState.ActionsContent>
+                  <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <Button Content="{sdk:Localize kb-missing-back}"
+                            Command="{Binding GoBackCommand}" />
+                    <Button Classes="default"
+                            Content="{sdk:Localize kb-missing-extensions}"
+                            Command="{Binding OpenMissingExtensionsCommand}" />
+                  </StackPanel>
+                </jewel:EmptyState.ActionsContent>
+              </jewel:EmptyState>
+            </Grid>
+
+            <Border x:Name="OutlineSidebar"
+                    Grid.Column="1"
+                    Width="204"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="8,24,18,24">
+              <StackPanel Spacing="6" VerticalAlignment="Top">
+                <TextBlock Classes="info small"
+                           Text="{sdk:Localize kb-outline-title}"
+                           FontWeight="SemiBold"
+                           Opacity="0.72"
+                           Margin="12,0,0,2" />
+                <Border BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                        BorderThickness="1,0,0,0"
+                        Padding="0,2,0,2">
+                  <ListBox Classes="kb-outline"
+                           ItemsSource="{Binding OutlineItems}"
+                           SelectedItem="{Binding SelectedOutlineItem, Mode=TwoWay}"
+                           Background="Transparent"
+                           BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="kb:KnowledgeOutlineItemVm">
+                        <TextBlock Text="{Binding Title}"
+                                   FontSize="{Binding FontSize}"
+                                   Padding="{Binding ItemPadding}"
+                                   TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Border>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </DockPanel>
+      </jewel:SplitLayout.Second>
+    </jewel:SplitLayout>
+  </DockPanel>
+</UserControl>

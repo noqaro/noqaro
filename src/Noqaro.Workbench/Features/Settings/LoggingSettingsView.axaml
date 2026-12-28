@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             x:Class="Noqaro.Workbench.Features.Settings.LoggingSettingsView"
+             x:DataType="settings:LoggingSettingsViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize settings-logging-group-recording}" />
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-logging-min-level}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-logging-min-level-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ComboBox Grid.Column="1"
+                  Width="160"
+                  VerticalAlignment="Center"
+                  ItemsSource="{Binding LevelOptions}"
+                  SelectedItem="{Binding SelectedLevel, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="settings:LogLevelOption">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-logging-max-file-size}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-logging-max-file-size-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <NumericUpDown Width="110"
+                         VerticalAlignment="Center"
+                         Minimum="1"
+                         Maximum="100"
+                         Increment="5"
+                         FormatString="N0"
+                         Value="{Binding MaxFileSizeMb, Mode=TwoWay}" />
+          <TextBlock Text="MB" Classes="small info" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-logging-max-files}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-logging-max-files-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <NumericUpDown Grid.Column="1"
+                       Width="110"
+                       VerticalAlignment="Center"
+                       Minimum="1"
+                       Maximum="50"
+                       Increment="1"
+                       FormatString="N0"
+                       Value="{Binding MaxRetainedFiles, Mode=TwoWay}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-logging-redaction}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-logging-redaction-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding EnableRedaction, Mode=OneWay}"
+                      Command="{Binding ToggleRedactionCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="10" IsVisible="{Binding HasLogsDirectoryPath}">
+      <jewel:GroupHeader Text="{sdk:Localize settings-logging-group-storage}" />
+      <TextBlock Text="{sdk:Localize settings-logging-storage-description}"
+                 Classes="small info"
+                 TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBox Grid.Column="0"
+                 Text="{Binding LogsDirectoryPath}"
+                 IsReadOnly="True"
+                 FontFamily="{DynamicResource JewelFontMono}"
+                 VerticalAlignment="Center" />
+        <Button Grid.Column="1"
+                Classes="slim"
+                VerticalAlignment="Center"
+                Content="{sdk:Localize settings-logging-copy-path}"
+                Command="{Binding CopyLogsPathCommand}"
+                IsVisible="{Binding CanCopyLogsPath}" />
+        <Button Grid.Column="2"
+                Classes="slim"
+                VerticalAlignment="Center"
+                Content="{sdk:Localize settings-logging-open-folder}"
+                Command="{Binding OpenLogsFolderCommand}"
+                IsVisible="{Binding CanOpenLogsFolder}" />
+      </Grid>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

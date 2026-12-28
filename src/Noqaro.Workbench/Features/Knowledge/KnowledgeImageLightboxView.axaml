@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:kb="using:Noqaro.Workbench.Features.Knowledge"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             x:Class="Noqaro.Workbench.Features.Knowledge.KnowledgeImageLightboxView"
+             x:DataType="kb:KnowledgeImageLightboxViewModel"
+             Focusable="True">
+  <Grid Background="#D40E0F12">
+    <ContentPresenter Content="{Binding Viewport}" />
+
+    <StackPanel Spacing="6"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="16,0,16,20">
+      <Border IsVisible="{Binding HasTitle}"
+              Background="{DynamicResource JewelPanelBackgroundBrush}"
+              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+              BorderThickness="1"
+              CornerRadius="6"
+              Padding="10,4"
+              HorizontalAlignment="Center"
+              Opacity="0.92">
+        <TextBlock Text="{Binding Title}"
+                   FontSize="12"
+                   MaxWidth="640"
+                   TextTrimming="CharacterEllipsis" />
+      </Border>
+
+      <Border Background="{DynamicResource JewelPanelBackgroundBrush}"
+              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="6,4"
+              BoxShadow="0 6 24 0 #48000000"
+              HorizontalAlignment="Center">
+        <jewel:ToolBar BorderThickness="0"
+                       Padding="0"
+                       IsOverflowEnabled="False">
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+Image.ZoomOut}"
+                                  Command="{Binding ZoomOutCommand}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{sdk:Localize kb-image-zoom-out}" />
+          <TextBlock Text="{Binding ZoomPercentText}"
+                     FontSize="12"
+                     MinWidth="44"
+                     TextAlignment="Center"
+                     VerticalAlignment="Center"
+                     Margin="2,0" />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+Image.ZoomIn}"
+                                  Command="{Binding ZoomInCommand}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{sdk:Localize kb-image-zoom-in}" />
+          <jewel:ToolBarSeparator />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+Image.FitContent}"
+                                  Command="{Binding FitToWindowCommand}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{sdk:Localize kb-image-fit}" />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+Image.ActualZoom}"
+                                  Command="{Binding ActualSizeCommand}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{sdk:Localize kb-image-actual-size}" />
+          <jewel:ToolBarSeparator />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Close}"
+                                  Command="{Binding CloseCommand}"
+                                  Focusable="False"
+                                  ToolTip.Tip="{sdk:Localize kb-image-close}" />
+        </jewel:ToolBar>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

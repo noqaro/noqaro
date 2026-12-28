@@ -1,0 +1,115 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:NotificationBalloon}" TargetType="jewel:NotificationBalloon">
+        <Setter Property="Width" Value="348" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Background" Value="{DynamicResource JewelPopupBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelPopupBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusPopup}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:NotificationBalloon">
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        BoxShadow="{DynamicResource JewelPopupShadow}"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Panel Grid.Column="0"
+                               Width="16"
+                               Height="16"
+                               VerticalAlignment="Top"
+                               Margin="0,1,0,0">
+                            <jewel:Icon Key="{TemplateBinding SeverityIconKey}"
+                                        IconSize="16"
+                                        IsVisible="{TemplateBinding IsOngoing, Converter={x:Static BoolConverters.Not}}" />
+                            <jewel:CircularProgressSpinner SizeVariant="Small"
+                                                           IsActive="{TemplateBinding IsOngoing}"
+                                                           IsVisible="{TemplateBinding IsOngoing}" />
+                        </Panel>
+
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                <TextBlock Grid.Column="0"
+                                           Text="{TemplateBinding Title}"
+                                           FontWeight="SemiBold"
+                                           FontSize="{DynamicResource JewelFontSizeRegular}"
+                                           Foreground="{DynamicResource JewelTextNormalBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxLines="1"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                                <TextBlock Grid.Column="1"
+                                           Text="{TemplateBinding ProgressText}"
+                                           FontSize="{DynamicResource JewelFontSizeSmall}"
+                                           FontFeatures="+tnum"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource JewelTextInfoBrush}"
+                                           IsVisible="{TemplateBinding ProgressText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                                <jewel:IconActionButton Grid.Column="2"
+                                                        Icon="{x:Static jewel:AllIconsKeys+General.CloseSmall}"
+                                                        IconSize="16"
+                                                        Width="20"
+                                                        Height="20"
+                                                        Padding="2"
+                                                        VerticalAlignment="Top"
+                                                        Command="{TemplateBinding DismissCommand}"
+                                                        CommandParameter="{TemplateBinding DismissCommandParameter}"
+                                                        IsVisible="{TemplateBinding DismissCommand, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </Grid>
+
+                            <TextBlock Text="{TemplateBinding Message}"
+                                       FontSize="{DynamicResource JewelFontSizeRegular}"
+                                       Foreground="{DynamicResource JewelTextNormalBrush}"
+                                       TextWrapping="Wrap"
+                                       MaxLines="2"
+                                       TextTrimming="CharacterEllipsis"
+                                       IsVisible="{TemplateBinding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                            <Grid ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="8"
+                                  Margin="0,2,0,0"
+                                  IsVisible="{TemplateBinding ShowProgressRow}">
+                                <ProgressBar Grid.Column="0"
+                                             Height="4"
+                                             Minimum="0"
+                                             Maximum="100"
+                                             VerticalAlignment="Center"
+                                             IsIndeterminate="{TemplateBinding HasDeterminateProgress, Converter={x:Static BoolConverters.Not}}"
+                                             Value="{TemplateBinding ProgressValue}" />
+
+                                <jewel:IconActionButton Grid.Column="1"
+                                                        Icon="{x:Static jewel:AllIconsKeys+Progress.Stop}"
+                                                        IconSize="16"
+                                                        Width="20"
+                                                        Height="20"
+                                                        Padding="2"
+                                                        VerticalAlignment="Center"
+                                                        ToolTip.Tip="{TemplateBinding CancelToolTip}"
+                                                        Command="{TemplateBinding CancelCommand}"
+                                                        CommandParameter="{TemplateBinding CancelCommandParameter}"
+                                                        IsVisible="{TemplateBinding CancelCommand, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </Grid>
+
+                            <ContentPresenter Content="{TemplateBinding ActionsContent}"
+                                              IsVisible="{TemplateBinding ActionsContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                              Margin="0,2,0,0" />
+
+                            <TextBlock Text="{TemplateBinding SourceText}"
+                                       FontSize="{DynamicResource JewelFontSizeSmall}"
+                                       FontFeatures="+tnum"
+                                       Foreground="{DynamicResource JewelTextInfoBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       IsVisible="{TemplateBinding SourceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

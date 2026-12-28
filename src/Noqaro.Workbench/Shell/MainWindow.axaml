@@ -1,0 +1,461 @@
+<jewel:DecoratedWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:accounts="using:Noqaro.Workbench.Features.Accounts"
+                       xmlns:chrome="using:Noqaro.Workbench.Shell.Chrome"
+                       xmlns:jewel="https://noqaro.com/jewel"
+                       xmlns:icons="using:Noqaro.Jewel.Icons"
+                       xmlns:dock="using:Noqaro.Workbench.Shell.Docking"
+                       xmlns:editors="using:Noqaro.Workbench.Editors"
+                       xmlns:notif="using:Noqaro.Workbench.Shell.Notifications"
+                       xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+                       xmlns:shell="using:Noqaro.Workbench.Shell"
+                       xmlns:tools="using:Noqaro.Workbench.Shell.ToolWindows"
+                       x:Class="Noqaro.Workbench.Shell.MainWindow"
+                       x:DataType="shell:MainViewModel"
+                       IsTitleVisible="False"
+                       TitleBarMode="DarkHeader"
+                       TitleBarHeight="40"
+                       TitleBarGradientStartColor="#2EDE2910"
+                       Width="1280"
+                       Height="800"
+                       MinWidth="640"
+                       MinHeight="480"
+                       WindowStartupLocation="CenterScreen">
+  <jewel:DecoratedWindow.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Noqaro.Workbench/Shell/Docking/Themes/JewelDock.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </jewel:DecoratedWindow.Resources>
+
+  <jewel:DecoratedWindow.Styles>
+    <Style Selector="TextBlock.crumb-segment">
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextInfoBrush}" />
+    </Style>
+    <Style Selector="Button.status-bar:pointerover TextBlock.crumb-segment">
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+    </Style>
+    <Style Selector="TextBlock.crumb-segment.crumb-leaf">
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="jewel|IconActionButton.gear-restart">
+      <Setter Property="BadgeBrush" Value="{DynamicResource JewelBannerWarningBorderBrush}" />
+    </Style>
+    <Style Selector="jewel|IconActionButton.gear-fault">
+      <Setter Property="BadgeBrush" Value="{DynamicResource JewelOutlineFocusedErrorBrush}" />
+    </Style>
+  </jewel:DecoratedWindow.Styles>
+
+  <jewel:DecoratedWindow.TitleBarLeftContent>
+    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+      <chrome:NoqaroBrandMark Variant="Icon"
+                              Width="18"
+                              Height="18"
+                              Margin="4,0,2,0"
+                              VerticalAlignment="Center" />
+
+      <jewel:CompactMenu ToolTipHeader="{sdk:Localize menu-app-tooltip}"
+                         AutomationProperties.Name="{sdk:Localize menu-app-tooltip}">
+        <MenuItem Header="{sdk:Localize menu-file}">
+          <MenuItem Header="{sdk:Localize menu-file-new-file}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/document.new-untitled'}" />
+          <MenuItem Header="{sdk:Localize menu-file-open-file}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/document.open'}" />
+          <Separator />
+          <MenuItem Header="{sdk:Localize menu-file-manage-workspaces}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.manage'}" />
+          <MenuItem Header="{sdk:Localize menu-file-import-workspace}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.import-manifest'}" />
+          <Separator />
+          <MenuItem Header="{sdk:Localize menu-file-mount-folder}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.mount-folder'}" />
+          <MenuItem Header="{sdk:Localize menu-file-export-workspace}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.export-manifest'}" />
+          <MenuItem Header="{sdk:Localize menu-file-close-workspace}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.close'}" />
+          <Separator />
+          <MenuItem Header="{sdk:Localize menu-file-save}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/document.save'}" />
+          <MenuItem Header="{sdk:Localize menu-file-save-as}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/document.save-as'}" />
+        </MenuItem>
+        <MenuItem Header="{sdk:Localize menu-view}">
+          <MenuItem Header="{sdk:Localize menu-view-search-everywhere}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/search-everywhere'}" />
+          <MenuItem Header="{sdk:Localize menu-view-command-palette}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/command-palette'}" />
+          <Separator />
+          <MenuItem Header="{sdk:Localize menu-view-toggle-left-sidebar}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/view.toggle-left-sidebar'}" />
+          <MenuItem Header="{sdk:Localize menu-view-toggle-bottom-panel}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/view.toggle-bottom-panel'}" />
+          <MenuItem Header="{sdk:Localize menu-view-toggle-right-sidebar}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/view.toggle-right-sidebar'}" />
+        </MenuItem>
+        <MenuItem Header="{sdk:Localize menu-help}">
+          <MenuItem Header="{sdk:Localize menu-help-contributions}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/contributions.open'}" />
+          <MenuItem Header="{sdk:Localize menu-help-services}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/services.open'}" />
+          <Separator />
+          <MenuItem Header="{sdk:Localize menu-about}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/about.open'}" />
+        </MenuItem>
+      </jewel:CompactMenu>
+
+      <DropDownButton MaxWidth="200"
+                      VerticalAlignment="Center"
+                      AutomationProperties.Name="{sdk:Localize shell-workspace-menu-name}"
+                      Classes="undecorated"
+                      Content="{Binding WorkspaceSummary}"
+                      ToolTip.Tip="{sdk:Localize shell-workspace-menu-tooltip}">
+        <DropDownButton.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedLeft"
+                      VerticalOffset="2"
+                      Opening="OnMenuFlyoutOpening">
+            <MenuItem Header="{sdk:Localize menu-file-manage-workspaces}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.manage'}" />
+            <MenuItem Header="{sdk:Localize menu-file-import-workspace}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.import-manifest'}" />
+            <Separator />
+            <MenuItem Header="{sdk:Localize menu-file-mount-folder}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.mount-folder'}" />
+            <MenuItem Header="{sdk:Localize menu-file-export-workspace}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.export-manifest'}" />
+            <Separator />
+            <MenuItem Header="{sdk:Localize menu-file-close-workspace}" Command="{chrome:WorkbenchCommand 'noqaro.workbench/workspace.close'}" />
+          </MenuFlyout>
+        </DropDownButton.Flyout>
+      </DropDownButton>
+    </StackPanel>
+  </jewel:DecoratedWindow.TitleBarLeftContent>
+
+  <jewel:DecoratedWindow.TitleBarRightContent>
+    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+      <Button x:Name="NotificationPillButton"
+              Classes="action main-toolbar"
+              VerticalAlignment="Center"
+              AutomationProperties.Name="{sdk:Localize tool-notifications}"
+              ToolTip.Tip="{sdk:Localize tool-notifications}"
+              Command="{Binding Notifications.TogglePopoverCommand}">
+        <Panel>
+          <Grid RowDefinitions="*,Auto"
+                IsVisible="{Binding Notifications.HasOngoingActivity}">
+            <StackPanel Grid.Row="0"
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        Margin="2,1,2,3"
+                        VerticalAlignment="Center">
+              <jewel:CircularProgressSpinner SizeVariant="Small"
+                                             IsActive="{Binding Notifications.HasOngoingActivity}" />
+              <TextBlock Text="{Binding Notifications.PillTitleText}"
+                         Classes="small"
+                         FontWeight="Medium"
+                         MaxWidth="168"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+              <Border Padding="4,0"
+                      CornerRadius="3"
+                      Background="{DynamicResource JewelBadgeGraySecondaryBackgroundBrush}"
+                      VerticalAlignment="Center"
+                      IsVisible="{Binding Notifications.HasPillExtraCount}">
+                <TextBlock Text="{Binding Notifications.PillExtraCountText}"
+                           Classes="small info"
+                           FontFeatures="+tnum" />
+              </Border>
+              <TextBlock Text="{Binding Notifications.PillStatusText}"
+                         Classes="small info"
+                         FontFeatures="+tnum"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding Notifications.HasPillStatusText}" />
+              <Panel Width="16" Height="16" Margin="2,0,0,0" VerticalAlignment="Center">
+                <jewel:Icon Key="{x:Static icons:AllIconsKeys+Toolwindows.Notifications}"
+                            IconSize="16" />
+                <Border Width="8"
+                        Height="8"
+                        CornerRadius="4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,-1,-1,0"
+                        Background="{DynamicResource JewelBadgeBackgroundBrush}"
+                        BorderBrush="{DynamicResource JewelTitleBarBackgroundBrush}"
+                        BorderThickness="1.5"
+                        IsVisible="{Binding Notifications.HasNormalIndicator}" />
+                <Border Width="8"
+                        Height="8"
+                        CornerRadius="4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,-1,-1,0"
+                        Background="{DynamicResource JewelOutlineFocusedErrorBrush}"
+                        BorderBrush="{DynamicResource JewelTitleBarBackgroundBrush}"
+                        BorderThickness="1.5"
+                        IsVisible="{Binding Notifications.HasImportantIndicator}" />
+              </Panel>
+            </StackPanel>
+
+            <ProgressBar Grid.Row="1"
+                         Height="2"
+                         Minimum="0"
+                         Maximum="100"
+                         IsIndeterminate="{Binding !Notifications.HasPillDeterminateProgress}"
+                         Value="{Binding Notifications.PillProgressPercent}" />
+          </Grid>
+
+          <Panel Width="20"
+                 Height="20"
+                 VerticalAlignment="Center"
+                 HorizontalAlignment="Center"
+                 IsVisible="{Binding !Notifications.HasOngoingActivity}">
+            <jewel:Icon Key="{x:Static icons:AllIconsKeys+Toolwindows.Notifications}"
+                        IconSize="{DynamicResource JewelChromeIconSize}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+            <Border Width="8"
+                    Height="8"
+                    CornerRadius="4"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource JewelBadgeBackgroundBrush}"
+                    BorderBrush="{DynamicResource JewelTitleBarBackgroundBrush}"
+                    BorderThickness="1.5"
+                    IsVisible="{Binding Notifications.HasNormalIndicator}" />
+            <Border Width="8"
+                    Height="8"
+                    CornerRadius="4"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Background="{DynamicResource JewelOutlineFocusedErrorBrush}"
+                    BorderBrush="{DynamicResource JewelTitleBarBackgroundBrush}"
+                    BorderThickness="1.5"
+                    IsVisible="{Binding Notifications.HasImportantIndicator}" />
+          </Panel>
+        </Panel>
+      </Button>
+
+      <jewel:ToolBar Classes="main-toolbar">
+        <jewel:ToggleIconActionButton AutomationProperties.Name="{sdk:Localize shell-toggle-left-sidebar-tooltip}"
+                                      Command="{chrome:WorkbenchCommand 'noqaro.workbench/view.toggle-left-sidebar'}"
+                                      IsChecked="{Binding ToolWindows.IsLeftPaneVisible, Mode=OneWay}"
+                                      Icon="{x:Static icons:AllIconsKeys+Actions.MoveToLeft}"
+                                      ToolTip.Tip="{sdk:Localize shell-toggle-left-sidebar-tooltip}" />
+        <jewel:ToggleIconActionButton AutomationProperties.Name="{sdk:Localize shell-toggle-bottom-panel-tooltip}"
+                                      Command="{chrome:WorkbenchCommand 'noqaro.workbench/view.toggle-bottom-panel'}"
+                                      IsChecked="{Binding ToolWindows.IsBottomPaneVisible, Mode=OneWay}"
+                                      Icon="{x:Static icons:AllIconsKeys+Actions.MoveToBottomLeft}"
+                                      ToolTip.Tip="{sdk:Localize shell-toggle-bottom-panel-tooltip}" />
+        <jewel:ToggleIconActionButton AutomationProperties.Name="{sdk:Localize shell-toggle-right-sidebar-tooltip}"
+                                      Command="{chrome:WorkbenchCommand 'noqaro.workbench/view.toggle-right-sidebar'}"
+                                      IsChecked="{Binding ToolWindows.IsRightPaneVisible, Mode=OneWay}"
+                                      IsVisible="{Binding ToolWindows.HasRightStripe}"
+                                      Icon="{x:Static icons:AllIconsKeys+Actions.MoveToRightTop}"
+                                      ToolTip.Tip="{sdk:Localize shell-toggle-right-sidebar-tooltip}" />
+        <jewel:ToolBarSeparator />
+        <jewel:IconActionButton x:Name="SearchPaletteButton"
+                                AutomationProperties.Name="{sdk:Localize shell-search-commands-tooltip}"
+                                Command="{chrome:WorkbenchCommand 'noqaro.workbench/search-everywhere'}"
+                                Icon="{x:Static icons:AllIconsKeys+General.Search}"
+                                ToolTip.Tip="{sdk:Localize shell-search-commands-tooltip}" />
+        <jewel:IconActionButton AutomationProperties.Name="{sdk:Localize command-kb-open}"
+                                Command="{chrome:WorkbenchCommand 'noqaro.workbench/kb.open'}"
+                                Icon="{x:Static icons:AllIconsKeys+General.Learn}"
+                                ToolTip.Tip="{sdk:Localize command-kb-open}" />
+        <jewel:IconActionButton x:Name="SettingsGearButton"
+                                Classes.gear-restart="{Binding HasPendingExtensionRestart}"
+                                Classes.gear-fault="{Binding HasFaultedExtensionIndicator}"
+                                AutomationProperties.Name="{sdk:Localize menu-gear-tooltip}"
+                                Icon="{x:Static icons:AllIconsKeys+General.Settings}"
+                                ToolTip.Tip="{sdk:Localize menu-gear-tooltip}">
+          <jewel:IconActionButton.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight"
+                        VerticalOffset="2"
+                        Opening="OnMenuFlyoutOpening">
+              <MenuItem x:Name="GearSettingsMenuItem"
+                        Header="{sdk:Localize menu-gear-settings}"
+                        InputGesture="Ctrl+OemComma"
+                        Command="{chrome:WorkbenchCommand 'noqaro.workbench/settings.open'}">
+                <MenuItem.Icon>
+                  <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.Settings}" IconSize="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="GearExtensionsMenuItem"
+                        Command="{chrome:WorkbenchCommand 'noqaro.workbench/extensions.open'}">
+                <MenuItem.Header>
+                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{sdk:Localize menu-gear-extensions}" VerticalAlignment="Center" />
+                    <jewel:Badge Classes="gray-secondary square"
+                                 Text="{sdk:Localize extensions-badge-restart}"
+                                 IsVisible="{Binding HasPendingExtensionRestart}"
+                                 VerticalAlignment="Center" />
+                    <jewel:Badge Classes="gray-secondary square"
+                                 Text="{sdk:Localize extensions-badge-unavailable}"
+                                 IsVisible="{Binding HasFaultedExtensionIndicator}"
+                                 VerticalAlignment="Center" />
+                  </StackPanel>
+                </MenuItem.Header>
+              </MenuItem>
+              <Separator />
+              <MenuItem x:Name="GearKeymapMenuItem"
+                        Header="{sdk:Localize menu-gear-keymap}"
+                        Command="{chrome:WorkbenchCommand 'noqaro.workbench/keymap.open'}" />
+            </MenuFlyout>
+          </jewel:IconActionButton.Flyout>
+        </jewel:IconActionButton>
+      </jewel:ToolBar>
+
+      <Button x:Name="AccountButton"
+              Classes="action main-toolbar"
+              VerticalAlignment="Center"
+              IsVisible="{Binding Accounts.HasProviders}"
+              AutomationProperties.Name="{sdk:Localize accounts-tooltip}"
+              ToolTip.Tip="{Binding Accounts.TriggerTooltip}"
+              Command="{Binding Accounts.TogglePopupCommand}">
+        <Panel Width="22" Height="22">
+          <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.User}"
+                      IconSize="{DynamicResource JewelChromeIconSize}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      IsVisible="{Binding !Accounts.IsSignedIn}" />
+          <Panel IsVisible="{Binding Accounts.IsSignedIn}">
+            <Border Width="22"
+                    Height="22"
+                    CornerRadius="11"
+                    Background="{DynamicResource JewelAccentBrush}">
+              <TextBlock Text="{Binding Accounts.AvatarInitials}"
+                         FontSize="10"
+                         FontWeight="SemiBold"
+                         Foreground="White"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </Border>
+            <Border Width="7"
+                    Height="7"
+                    CornerRadius="3.5"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Background="#3FB950"
+                    BorderBrush="{DynamicResource JewelTitleBarBackgroundBrush}"
+                    BorderThickness="1.5" />
+          </Panel>
+        </Panel>
+      </Button>
+    </StackPanel>
+  </jewel:DecoratedWindow.TitleBarRightContent>
+
+  <jewel:DecoratedWindow.WatermarkContent>
+    <chrome:WorkbenchBackgroundLayer x:Name="BackgroundLayer"
+                                     FileSystems="{Binding FileSystems}"
+                                     Settings="{Binding BackgroundSettings}" />
+  </jewel:DecoratedWindow.WatermarkContent>
+
+  <Grid RowDefinitions="*,Auto">
+    <Popup x:Name="WaylandNotificationsPopupHost"
+           PlacementTarget="{Binding #Dock}"
+           Placement="AnchorAndGravity"
+           PlacementAnchor="TopRight"
+           PlacementGravity="BottomLeft"
+           PlacementConstraintAdjustment="None"
+           HorizontalOffset="-6"
+           VerticalOffset="6"
+           IsLightDismissEnabled="True" />
+
+    <Popup x:Name="AccountsPopupHost"
+           PlacementTarget="{Binding #Dock}"
+           Placement="AnchorAndGravity"
+           PlacementAnchor="TopRight"
+           PlacementGravity="BottomLeft"
+           PlacementConstraintAdjustment="None"
+           HorizontalOffset="-6"
+           VerticalOffset="6"
+           IsLightDismissEnabled="True"
+           IsOpen="{Binding Accounts.IsPopupOpen, Mode=TwoWay}">
+      <jewel:JewelPopup x:Name="AccountsPopup"
+                        Padding="0"
+                        Title="{sdk:Localize accounts-popup-title}"
+                        CloseOnOutsideClick="False"
+                        IsOpen="{Binding Accounts.IsPopupOpen, Mode=TwoWay}">
+        <accounts:AccountPopupView DataContext="{Binding Accounts}" />
+      </jewel:JewelPopup>
+    </Popup>
+
+    <Popup x:Name="ToastPopupHost"
+           PlacementTarget="{Binding #Dock}"
+           Placement="AnchorAndGravity"
+           PlacementAnchor="BottomRight"
+           PlacementGravity="TopLeft"
+           PlacementConstraintAdjustment="None"
+           HorizontalOffset="-8"
+           VerticalOffset="-8"
+           IsLightDismissEnabled="False"
+           Topmost="False"
+           IsOpen="{Binding Notifications.ShowFloatingToasts, Mode=OneWay}">
+      <notif:ToastHost DataContext="{Binding Notifications}" />
+    </Popup>
+    <dock:JewelDock x:Name="Dock"
+                        Grid.Row="0"
+                        ShowStripeLabels="{Binding ShowStripeLabels}"
+                        tools:ToolWindowDockAdapter.Source="{Binding ToolWindows}">
+      <editors:DocumentTabs x:Name="DocumentTabs" DataContext="{Binding DocumentTabs}" />
+    </dock:JewelDock>
+
+    <Border Grid.Row="1"
+            Height="{DynamicResource JewelStatusBarHeight}"
+            Padding="8,0,10,0"
+            Background="{DynamicResource JewelPanelBackgroundBrush}"
+            BorderBrush="{DynamicResource JewelDividerBrush}"
+            BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <ScrollViewer x:Name="StatusBarBreadcrumbScroll"
+                      Grid.Column="0"
+                      VerticalAlignment="Center"
+                      HorizontalScrollBarVisibility="Hidden"
+                      VerticalScrollBarVisibility="Disabled"
+                      PointerWheelChanged="OnBreadcrumbWheelChanged"
+                      IsVisible="{Binding StatusBar.HasBreadcrumbs}">
+          <ItemsControl x:Name="StatusBarBreadcrumbs"
+                        ItemsSource="{Binding StatusBar.BreadcrumbSegments}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="chrome:BreadcrumbSegment">
+                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                  <Button Classes="action status-bar"
+                          AutomationProperties.Name="{Binding Name}"
+                          Click="OnBreadcrumbSegmentClick"
+                          Focusable="False">
+                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                      <jewel:Icon IconSize="13"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding ShowIcon}"
+                                  shell:WorkbenchIcons.Source="{Binding Icon}" />
+                      <TextBlock Classes="small crumb-segment"
+                                 Classes.crumb-leaf="{Binding IsLast}"
+                                 VerticalAlignment="Center"
+                                 Text="{Binding Name}" />
+                    </StackPanel>
+                  </Button>
+                  <jewel:Icon IsVisible="{Binding !IsLast}"
+                              Key="{x:Static icons:AllIconsKeys+General.ChevronRight}"
+                              IconSize="11"
+                              Margin="1,0"
+                              Opacity="0.65"
+                              VerticalAlignment="Center"
+                              IsHitTestVisible="False" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding StatusBar.ShowFileStatus}">
+          <Button Classes="action status-bar"
+                  AutomationProperties.Name="{sdk:Localize editor-toolbar-open-with-name}"
+                  Command="{Binding StatusBar.OpenActiveDocumentWithCommand}"
+                  Focusable="False"
+                  ToolTip.Tip="{sdk:Localize editor-toolbar-open-with-tooltip}">
+            <TextBlock VerticalAlignment="Center"
+                       Classes="small crumb-segment"
+                       Text="{Binding StatusBar.EditorStatusLabel}" />
+          </Button>
+          <Border VerticalAlignment="Center"
+                  IsVisible="{Binding StatusBar.IsEditorReadOnly}"
+                  Background="{DynamicResource JewelLayer2BackgroundBrush}"
+                  BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                  BorderThickness="1"
+                  CornerRadius="4"
+                  Padding="6,1">
+            <TextBlock Classes="small" Text="{sdk:Localize shell-status-read-only}" />
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</jewel:DecoratedWindow>

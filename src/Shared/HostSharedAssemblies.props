@@ -1,0 +1,111 @@
+<Project>
+  <!-- Single source of truth for exact assembly simple names and host AssemblyVersions shared between the Noqaro host and extension ALCs. -->
+  <ItemGroup>
+    <!-- Noqaro shared libraries -->
+    <NoqaroHostSharedAssembly Include="Noqaro.Extensibility" AssemblyVersion="$(NoqaroVersion).0" />
+    <NoqaroHostSharedAssembly Include="Noqaro.Resvg" AssemblyVersion="$(NoqaroVersion).0" />
+    <NoqaroHostSharedAssembly Include="Noqaro.Resvg.Avalonia" AssemblyVersion="$(NoqaroVersion).0" />
+    <NoqaroHostSharedAssembly Include="Noqaro.Jewel" AssemblyVersion="$(NoqaroVersion).0" />
+    <NoqaroHostSharedAssembly Include="Noqaro.Controls.Markdown" AssemblyVersion="$(NoqaroVersion).0" />
+    <NoqaroHostSharedAssembly Include="Noqaro.Text" AssemblyVersion="$(NoqaroVersion).0" />
+    <NoqaroHostSharedAssembly Include="Noqaro.Controls.Editor" AssemblyVersion="$(NoqaroVersion).0" />
+
+    <!-- Avalonia & graphics -->
+    <NoqaroHostSharedAssembly Include="Avalonia" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Base" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Controls" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.DesignerSupport" AssemblyVersion="0.7.0.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Desktop" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Dialogs" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.FreeDesktop" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.FreeDesktop.AtSpi" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.HarfBuzz" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Markup" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Markup.Xaml" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Metal" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.MicroCom" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Native" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.OpenGL" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Remote.Protocol" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Skia" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Vulkan" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Win32" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Win32.Automation" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.X11" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="SkiaSharp" AssemblyVersion="3.119.0.0" />
+    <NoqaroHostSharedAssembly Include="HarfBuzzSharp" AssemblyVersion="1.0.0.0" />
+    <NoqaroHostSharedAssembly Include="MicroCom.Runtime" AssemblyVersion="0.11.7.0" />
+    <NoqaroHostSharedAssembly Include="Tmds.DBus.Protocol" AssemblyVersion="0.94.1.0" />
+
+    <!-- Reactive, MVVM, Markdown, VFS & cross-extension RPC -->
+    <NoqaroHostSharedAssembly Include="CommunityToolkit.Mvvm" AssemblyVersion="8.4.0.0" />
+    <NoqaroHostSharedAssembly Include="R3" AssemblyVersion="1.3.1.0" />
+    <NoqaroHostSharedAssembly Include="R3.Avalonia" AssemblyVersion="1.3.1.0" />
+    <NoqaroHostSharedAssembly Include="Markdig" AssemblyVersion="1.8.0.0" />
+    <NoqaroHostSharedAssembly Include="Zio" AssemblyVersion="0.25.0.0" />
+    <NoqaroHostSharedAssembly Include="StreamJsonRpc" AssemblyVersion="2.26.0.0" />
+    <NoqaroHostSharedAssembly Include="Nerdbank.MessagePack" AssemblyVersion="1.5.0.0" />
+    <NoqaroHostSharedAssembly Include="Nerdbank.Streams" AssemblyVersion="2.14.0.0" />
+    <NoqaroHostSharedAssembly Include="PolyType" AssemblyVersion="2.0.0.0" />
+    <NoqaroHostSharedAssembly Include="Microsoft.VisualStudio.Validation" AssemblyVersion="17.13.0.0" />
+    <NoqaroHostSharedAssembly Include="Microsoft.VisualStudio.Threading" AssemblyVersion="18.7.0.0" />
+
+    <!-- Microsoft.Extensions contracts outside the .NET 11 shared framework -->
+    <NoqaroHostSharedAssembly Include="Microsoft.Extensions.Options.DataAnnotations" AssemblyVersion="11.0.0.0" />
+  </ItemGroup>
+
+  <Target Name="GenerateHostSharedAssemblies" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_HostSharedAssembliesFile>$(IntermediateOutputPath)HostSharedAssemblies.g.cs</_HostSharedAssembliesFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <_AssemblyEntries Include="@(NoqaroHostSharedAssembly->'                new(&quot;%(Identity)&quot;, global::System.Version.Parse(&quot;%(AssemblyVersion)&quot;))')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_AssemblyArray>@(_AssemblyEntries, ',&#x0A;')</_AssemblyArray>
+      <_HostSharedCode>// &lt;auto-generated /&gt;
+#nullable enable
+
+namespace Noqaro%3B
+
+internal static class HostSharedAssemblies
+{
+    public const string SdkVersion = "$(NoqaroVersion)"%3B
+
+    private static readonly global::System.Collections.Frozen.FrozenDictionary&lt;string, global::System.Version&gt; s_assemblies =
+        global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(
+            new global::System.Collections.Generic.KeyValuePair&lt;string, global::System.Version&gt;[]
+            {
+$(_AssemblyArray)
+            },
+            global::System.StringComparer.OrdinalIgnoreCase)%3B
+
+    public static bool IsHostSharedAssembly(string? simpleName) =&gt;
+        simpleName is not null &amp;&amp; s_assemblies.ContainsKey(simpleName)%3B
+
+    public static bool TryGetHostAssemblyVersion(
+        string? simpleName,
+        [global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out global::System.Version? version)
+    {
+        if (simpleName is not null &amp;&amp; s_assemblies.TryGetValue(simpleName, out var found))
+        {
+            version = found%3B
+            return true%3B
+        }
+
+        version = null%3B
+        return false%3B
+    }
+}
+</_HostSharedCode>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_HostSharedAssembliesFile)"
+                      Lines="$(_HostSharedCode)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_HostSharedAssembliesFile)" />
+      <FileWrites Include="$(_HostSharedAssembliesFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

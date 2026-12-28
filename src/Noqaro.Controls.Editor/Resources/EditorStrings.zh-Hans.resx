@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SearchToggleReplaceTooltip" xml:space="preserve">
+    <value>展开 / 收起替换栏 (Ctrl+H)</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>查找</value>
+  </data>
+  <data name="SearchMatchCaseTooltip" xml:space="preserve">
+    <value>区分大小写</value>
+  </data>
+  <data name="SearchWholeWordTooltip" xml:space="preserve">
+    <value>全字匹配</value>
+  </data>
+  <data name="SearchRegexTooltip" xml:space="preserve">
+    <value>非回溯正则表达式</value>
+  </data>
+  <data name="SearchInSelectionTooltip" xml:space="preserve">
+    <value>在选区内查找</value>
+  </data>
+  <data name="SearchPreviousTooltip" xml:space="preserve">
+    <value>上一个匹配 (Shift+Enter)</value>
+  </data>
+  <data name="SearchNextTooltip" xml:space="preserve">
+    <value>下一个匹配 (Enter)</value>
+  </data>
+  <data name="SearchCloseTooltip" xml:space="preserve">
+    <value>关闭查找栏 (Esc)</value>
+  </data>
+  <data name="ReplacePlaceholder" xml:space="preserve">
+    <value>替换为</value>
+  </data>
+  <data name="ReplacePreserveCaseTooltip" xml:space="preserve">
+    <value>保留大小写格式</value>
+  </data>
+  <data name="ReplaceOneButton" xml:space="preserve">
+    <value>替换</value>
+  </data>
+  <data name="ReplaceOneTooltip" xml:space="preserve">
+    <value>替换当前匹配 (Enter)</value>
+  </data>
+  <data name="ReplaceAllButton" xml:space="preserve">
+    <value>全部替换</value>
+  </data>
+  <data name="ReplaceAllTooltip" xml:space="preserve">
+    <value>替换全部匹配</value>
+  </data>
+  <data name="SearchInvalidRegex" xml:space="preserve">
+    <value>无效正则</value>
+  </data>
+  <data name="SearchNoResults" xml:space="preserve">
+    <value>无结果</value>
+  </data>
+  <data name="SearchMatchCount" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="SearchRegexTimeout" xml:space="preserve">
+    <value>正则表达式匹配超时</value>
+  </data>
+  <data name="CompletionOverloadCount" xml:space="preserve">
+    <value>共 {0} 个重载</value>
+  </data>
+  <data name="CompletionFilterKind" xml:space="preserve">
+    <value>筛选 {0}</value>
+  </data>
+  <data name="CompletionQuickDocTooltip" xml:space="preserve">
+    <value>显示 / 隐藏快速文档 (Ctrl+Q)</value>
+  </data>
+  <data name="RenameConfirmTooltip" xml:space="preserve">
+    <value>确认重命名 (Enter)</value>
+  </data>
+  <data name="RenameCancelTooltip" xml:space="preserve">
+    <value>取消 (Esc)</value>
+  </data>
+  <data name="ContextMenuCut" xml:space="preserve">
+    <value>剪切</value>
+  </data>
+  <data name="ContextMenuCopy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="ContextMenuPaste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="ContextMenuSelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="DiffNextHunkTooltip" xml:space="preserve">
+    <value>下一处差异</value>
+  </data>
+  <data name="DiffPrevHunkTooltip" xml:space="preserve">
+    <value>上一处差异</value>
+  </data>
+  <data name="DiffRevertHunkTooltip" xml:space="preserve">
+    <value>回滚当前差异块</value>
+  </data>
+  <data name="DiffAcceptHunkTooltip" xml:space="preserve">
+    <value>将当前差异块应用至基线</value>
+  </data>
+  <data name="DiffSideBySideTooltip" xml:space="preserve">
+    <value>并排对比视图</value>
+  </data>
+  <data name="DiffInlineTooltip" xml:space="preserve">
+    <value>内联统一视图</value>
+  </data>
+  <data name="DiffIgnoreWhitespaceTooltip" xml:space="preserve">
+    <value>忽略首尾空白差异</value>
+  </data>
+  <data name="DiffHunkSummary" xml:space="preserve">
+    <value>{0} 处差异 (+{1} / -{2})</value>
+  </data>
+</root>

@@ -1,0 +1,68 @@
+<Project>
+  <PropertyGroup>
+    <_NoqaroPackagedTasksAssembly>$(MSBuildThisFileDirectory)..\tasks\net11.0\Noqaro.Extensibility.Build.dll</_NoqaroPackagedTasksAssembly>
+    <_NoqaroUsePackagedTasks>false</_NoqaroUsePackagedTasks>
+    <_NoqaroUsePackagedTasks Condition="Exists('$(_NoqaroPackagedTasksAssembly)')">true</_NoqaroUsePackagedTasks>
+    <_NoqaroPackagingTasksAssembly Condition="'$(_NoqaroUsePackagedTasks)' == 'true'">$(_NoqaroPackagedTasksAssembly)</_NoqaroPackagingTasksAssembly>
+    <_NoqaroPackagingTasksAssembly Condition="'$(_NoqaroUsePackagedTasks)' != 'true'">$(MSBuildThisFileDirectory)..\bin\$(Configuration)\net11.0\Noqaro.Extensibility.Build.dll</_NoqaroPackagingTasksAssembly>
+  </PropertyGroup>
+
+  <UsingTask TaskName="Noqaro.Packaging.Tasks.PackNoqaroExtensionTask"
+             AssemblyFile="$(_NoqaroPackagingTasksAssembly)"
+             Runtime="NET"
+             Architecture="*"
+             Condition="'$(_NoqaroUsePackagedTasks)' == 'true'" />
+  <UsingTask TaskName="Noqaro.Packaging.Tasks.ValidateNoqaroSharedAssembliesTask"
+             AssemblyFile="$(_NoqaroPackagingTasksAssembly)"
+             Runtime="NET"
+             Architecture="*"
+             Condition="'$(_NoqaroUsePackagedTasks)' == 'true'" />
+
+  <!-- Run out-of-proc via .NET TaskHostFactory during in-repo builds so persistent MSBuild nodes never lock Noqaro.Extensibility.Build.dll -->
+  <UsingTask TaskName="Noqaro.Packaging.Tasks.PackNoqaroExtensionTask"
+             AssemblyFile="$(_NoqaroPackagingTasksAssembly)"
+             TaskFactory="TaskHostFactory"
+             Runtime="NET"
+             Architecture="*"
+             Condition="'$(_NoqaroUsePackagedTasks)' != 'true'" />
+  <UsingTask TaskName="Noqaro.Packaging.Tasks.ValidateNoqaroSharedAssembliesTask"
+             AssemblyFile="$(_NoqaroPackagingTasksAssembly)"
+             TaskFactory="TaskHostFactory"
+             Runtime="NET"
+             Architecture="*"
+             Condition="'$(_NoqaroUsePackagedTasks)' != 'true'" />
+
+  <Target Name="ValidateNoqaroSharedAssemblies"
+          AfterTargets="ResolveAssemblyReferences"
+          Condition="'$(OutputType)' != 'Exe' and '$(OutputType)' != 'WinExe' and '$(ValidateNoqaroSharedAssemblies)' != 'false' and Exists('$(_NoqaroPackagingTasksAssembly)')">
+    <ValidateNoqaroSharedAssembliesTask
+        ReferencePaths="@(ReferencePath)"
+        ExplicitPackageReferences="@(PackageReference)"
+        ProjectFilePath="$(MSBuildProjectFullPath)" />
+  </Target>
+
+  <Target Name="PackNoqaroExtension"
+          AfterTargets="Build"
+          Condition="'$(OutputType)' != 'Exe' and '$(OutputType)' != 'WinExe' and '$(WriteNoqaroExtensionManifest)' != 'false' and Exists('$(_NoqaroPackagingTasksAssembly)')">
+    <PackNoqaroExtensionTask
+        BuildOutputDirectory="$(TargetDir)"
+        EntryAssemblyPath="$(TargetPath)"
+        ProjectDirectory="$(MSBuildProjectDirectory)"
+        SdkRange="$(NoqaroSdkRange)"
+        RuntimeIdentifier="$(RuntimeIdentifier)"
+        OutputPackagePath="$(NoqaroPackageOutputPath)"
+        CreatePackage="$([System.String]::Equals('$(PackNoqaroExtension)', 'true', System.StringComparison.OrdinalIgnoreCase))" />
+  </Target>
+
+  <Target Name="PackNoqaroExtensionOnPack"
+          AfterTargets="Pack"
+          Condition="'$(PackNoqaroExtensionOnPack)' == 'true' and Exists('$(_NoqaroPackagingTasksAssembly)')">
+    <PackNoqaroExtensionTask
+        BuildOutputDirectory="$(TargetDir)"
+        EntryAssemblyPath="$(TargetPath)"
+        ProjectDirectory="$(MSBuildProjectDirectory)"
+        SdkRange="$(NoqaroSdkRange)"
+        RuntimeIdentifier="$(RuntimeIdentifier)"
+        OutputPackagePath="$(NoqaroPackageOutputPath)" />
+  </Target>
+</Project>

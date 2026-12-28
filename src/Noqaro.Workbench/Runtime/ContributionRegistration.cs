@@ -1,0 +1,791 @@
+using System.Collections.Immutable;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+
+using Noqaro.Workbench.Documents;
+using Noqaro.Workbench.Settings;
+using Noqaro.Workbench.Shell.Threading;
+using Noqaro.Workbench.Workspace;
+using Noqaro.Extensibility;
+using Noqaro.Extensibility.Modules;
+using Noqaro.Workbench.FileSystem;
+using Noqaro.Workbench.Storage;
+
+namespace Noqaro.Workbench.Extensibility;
+
+public sealed record DocumentRegistrationMetadata(
+    string DisplayName,
+    Type DocumentType,
+    Type FormatType,
+    Type ContentType,
+    string Source = "Host",
+    bool CanCreateNew = false);
+
+public sealed class ContributionSetCollector
+{
+    private readonly Dictionary<ExtensionId, OwnerBucket> _buckets = [];
+
+    public void AddCommand(ExtensionId owner, CommandContributionItem item) => Bucket(owner).Commands.Add(item);
+    public void AddToolWindow(ExtensionId owner, ToolWindowContributionItem item) => Bucket(owner).ToolWindows.Add(item);
+    public void AddViewTab(ExtensionId owner, ViewTabContributionItem item) => Bucket(owner).ViewTabs.Add(item);
+    public void AddContextualToolWindow(ExtensionId owner, ContextualToolWindowContributionItem item) => Bucket(owner).ContextualToolWindows.Add(item);
+    public void AddSetting(ExtensionId owner, SettingContributionItem item) => Bucket(owner).Settings.Add(item);
+    public void AddSettingsPage(ExtensionId owner, SettingsPageContributionItem item) => Bucket(owner).SettingsPages.Add(item);
+    public void AddDocument(ExtensionId owner, DocumentContributionItem item) => Bucket(owner).Documents.Add(item);
+    public void AddAssociation(ExtensionId owner, EditorAssociationDescriptor item) => Bucket(owner).Associations.Add(item);
+    public void AddEditor(ExtensionId owner, EditorContributionItem item) => Bucket(owner).Editors.Add(item);
+    public void AddFileSystem(ExtensionId owner, FileSystemContributionItem item) => Bucket(owner).FileSystems.Add(item);
+    public void AddAccountProvider(ExtensionId owner, AccountProviderContributionItem item) => Bucket(owner).AccountProviders.Add(item);
+    public void AddDiagnostic(ExtensionId owner, ContributionDiagnosticEntry item) => Bucket(owner).Diagnostics.Add(item);
+    public UriHandlerContributionItem? GetUriHandler(ExtensionId owner) => Bucket(owner).UriHandler;
+    public void SetUriHandler(ExtensionId owner, UriHandlerContributionItem item) => Bucket(owner).UriHandler = item;
+
+    public ImmutableArray<ExtensionContributionSet> BuildAll() =>
+    [
+        .. _buckets.Select(kv => BuildSet(kv.Key, kv.Value))
+    ];
+
+    public ExtensionContributionSet BuildForOwner(ExtensionId owner) =>
+        _buckets.TryGetValue(owner, out var bucket)
+            ? BuildSet(owner, bucket)
+            : ExtensionContributionSet.Empty(owner);
+
+    private static ExtensionContributionSet BuildSet(ExtensionId owner, OwnerBucket b) =>
+        new(
+            owner,
+            [.. b.Commands],
+            [.. b.ToolWindows],
+            [.. b.Settings],
+            [.. b.SettingsPages],
+            [.. b.Documents],
+            [.. b.Associations],
+            [.. b.Editors],
+            [.. b.Diagnostics],
+            [.. b.FileSystems],
+            b.UriHandler,
+            [.. b.ViewTabs],
+            [.. b.AccountProviders],
+            [.. b.ContextualToolWindows]);
+
+    private OwnerBucket Bucket(ExtensionId owner)
+    {
+        if (!_buckets.TryGetValue(owner, out var bucket))
+        {
+            bucket = new OwnerBucket();
+            _buckets[owner] = bucket;
+        }
+
+        return bucket;
+    }
+
+    private sealed class OwnerBucket
+    {
+        public List<CommandContributionItem> Commands { get; } = [];
+        public List<ToolWindowContributionItem> ToolWindows { get; } = [];
+        public List<ViewTabContributionItem> ViewTabs { get; } = [];
+        public List<ContextualToolWindowContributionItem> ContextualToolWindows { get; } = [];
+        public List<SettingContributionItem> Settings { get; } = [];
+        public List<SettingsPageContributionItem> SettingsPages { get; } = [];
+        public List<DocumentContributionItem> Documents { get; } = [];
+        public List<EditorAssociationDescriptor> Associations { get; } = [];
+        public List<EditorContributionItem> Editors { get; } = [];
+        public List<FileSystemContributionItem> FileSystems { get; } = [];
+        public List<AccountProviderContributionItem> AccountProviders { get; } = [];
+        public List<ContributionDiagnosticEntry> Diagnostics { get; } = [];
+        public UriHandlerContributionItem? UriHandler { get; set; }
+    }
+}
+
+public static class ContributionRegistration
+{
+    private sealed record ModuleCacheEntry(LoadedExtensionModule? Module);
+    private static readonly ConditionalWeakTable<Assembly, ModuleCacheEntry> ModuleCache = new();
+
+    public static ExtensionId ResolveOwnerId(Assembly assembly) =>
+        TryGetModule(assembly) is { } module ? module.Manifest.Id : HostContract.WorkbenchOwner;
+
+    public static LoadedExtensionModule? TryGetModule(Assembly assembly) =>
+        ModuleCache.GetValue(assembly, static asm =>
+            new ModuleCacheEntry(ExtensionModuleLoader.TryBuild(asm))).Module;
+
+    public static object ActivateContribution(
+        IServiceProvider services,
+        Type implementationType,
+        Func<IServiceProvider, object> factory) =>
+        services.GetService(implementationType) ?? factory(services);
+
+    public static ExtensionContributions ExtractContributedIds(IEnumerable<Assembly> assemblies)
+    {
+        var commands = ImmutableArray.CreateBuilder<CommandDescriptor>();
+        var toolWindows = ImmutableArray.CreateBuilder<ToolWindowEntry>();
+        var viewTabs = ImmutableArray.CreateBuilder<ViewTabEntry>();
+        var contextualToolWindows = ImmutableArray.CreateBuilder<ContextualToolWindowEntry>();
+        var editors = ImmutableArray.CreateBuilder<EditorEntry>();
+        var documents = ImmutableArray.CreateBuilder<DocumentEntry>();
+        var associations = ImmutableArray.CreateBuilder<DocumentAssociationEntry>();
+        var fileSystems = ImmutableArray.CreateBuilder<FileSystemEntry>();
+        var settings = ImmutableArray.CreateBuilder<SettingDeclaration>();
+        var pages = ImmutableArray.CreateBuilder<SettingsPageEntry>();
+        var accountProviders = ImmutableArray.CreateBuilder<AccountProviderEntry>();
+        var brokeredServices = ImmutableArray.CreateBuilder<BrokeredServiceEntry>();
+        var hasUriHandler = false;
+
+        foreach (var assembly in assemblies)
+        {
+            if (TryGetModule(assembly) is not { } module)
+                continue;
+
+            var c = module.Contributions;
+            commands.AddRange(c.Commands);
+            toolWindows.AddRange(c.ToolWindows);
+            viewTabs.AddRange(c.ViewTabs);
+            contextualToolWindows.AddRange(c.ContextualToolWindows);
+            editors.AddRange(c.Editors);
+            documents.AddRange(c.Documents);
+            associations.AddRange(c.Associations);
+            fileSystems.AddRange(c.FileSystems);
+            settings.AddRange(c.Settings);
+            pages.AddRange(c.SettingsPages);
+            accountProviders.AddRange(c.AccountProviders);
+            brokeredServices.AddRange(c.BrokeredServices);
+            hasUriHandler |= c.HasUriHandler;
+        }
+
+        return new ExtensionContributions(
+            [.. commands.DistinctBy(entry => entry.Id)],
+            [.. toolWindows.DistinctBy(entry => entry.Id)],
+            [.. editors.DistinctBy(entry => entry.Id)],
+            [.. documents.DistinctBy(entry => entry.Id)],
+            [.. associations.Distinct()],
+            [.. fileSystems.DistinctBy(entry => entry.Scheme)],
+            [.. settings.DistinctBy(setting => setting.Id)],
+            [.. pages.DistinctBy(entry => entry.Id)],
+            hasUriHandler,
+            ViewTabs: [.. viewTabs.DistinctBy(entry => entry.Id)],
+            AccountProviders: [.. accountProviders.DistinctBy(entry => entry.Id)],
+            ContextualToolWindows: [.. contextualToolWindows.DistinctBy(entry => entry.Id)],
+            BrokeredServices: [.. brokeredServices.DistinctBy(entry => entry.Id)]);
+    }
+
+    public static void AddContributions(
+        IServiceCollection services,
+        IEnumerable<Assembly> assemblies,
+        Assembly builtInAssembly,
+        string uriScheme)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(uriScheme);
+        var collector = new ContributionSetCollector();
+        var commandIds = new HashSet<CommandId>();
+        var editorIds = new HashSet<EditorId>();
+        var toolWindowIds = new HashSet<ToolWindowId>();
+        var viewTabIds = new HashSet<ViewTabId>();
+        var contextualToolWindowIds = new HashSet<ContextualToolWindowId>();
+        var accountProviderIds = new HashSet<AccountProviderId>();
+
+        var modules = assemblies
+            .Select(asm => (Assembly: asm, Module: TryGetModule(asm)))
+            .Where(x => x.Module is not null)
+            .Select(x => (x.Assembly, Module: x.Module!))
+            .ToArray();
+
+        foreach (var (assembly, module) in modules)
+        {
+            module.Configure(services);
+            var moduleDocuments = new Dictionary<DocumentModelId, DocumentRegistrationMetadata>();
+            RegisterModuleDocuments(collector, assembly, module, sp => sp, builtInAssembly, moduleDocuments);
+            RegisterModuleNonDocuments(
+                collector,
+                assembly,
+                module,
+                sp => sp,
+                builtInAssembly,
+                moduleDocuments,
+                commandIds,
+                editorIds,
+                toolWindowIds,
+                viewTabIds,
+                contextualToolWindowIds,
+                accountProviderIds,
+                uriScheme);
+        }
+
+        var initialSets = collector.BuildAll();
+        services.AddSingleton(sp =>
+        {
+            var registry = new ContributionRegistry(sp);
+            registry.MountAll(initialSets);
+            return registry;
+        });
+        services.AddSingleton<SettingsCatalog>();
+        services.AddSingleton<ContributionCatalog>();
+    }
+
+    public static ExtensionContributionSet BuildExtensionContributionSet(
+        Assembly assembly,
+        LoadedExtensionModule module,
+        IServiceProvider extensionServices,
+        ContributionSnapshot existingSnapshot,
+        Assembly builtInAssembly,
+        string uriScheme)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(uriScheme);
+        var collector = new ContributionSetCollector();
+        // Document models are scoped strictly to the declaring extension; never expose other extensions' models.
+        var documents = new Dictionary<DocumentModelId, DocumentRegistrationMetadata>();
+
+        var commandIds = new HashSet<CommandId>(existingSnapshot.CommandsById.Keys);
+        var editorIds = new HashSet<EditorId>(existingSnapshot.EditorsById.Keys);
+        var toolWindowIds = new HashSet<ToolWindowId>(existingSnapshot.ToolWindowsById.Keys);
+        var viewTabIds = new HashSet<ViewTabId>(existingSnapshot.ViewTabsById.Keys);
+        var contextualToolWindowIds = new HashSet<ContextualToolWindowId>(existingSnapshot.ContextualToolWindowsById.Keys);
+        var accountProviderIds = new HashSet<AccountProviderId>(existingSnapshot.AccountProvidersById.Keys);
+
+        Func<IServiceProvider, IServiceProvider> useExtensionProvider = _ => extensionServices;
+        RegisterModuleDocuments(collector, assembly, module, useExtensionProvider, builtInAssembly, documents);
+        RegisterModuleNonDocuments(
+            collector,
+            assembly,
+            module,
+            useExtensionProvider,
+            builtInAssembly,
+            documents,
+            commandIds,
+            editorIds,
+            toolWindowIds,
+            viewTabIds,
+            contextualToolWindowIds,
+            accountProviderIds,
+            uriScheme);
+
+        return collector.BuildForOwner(module.Manifest.Id);
+    }
+
+    private static void RegisterModuleDocuments(
+        ContributionSetCollector collector,
+        Assembly assembly,
+        LoadedExtensionModule module,
+        Func<IServiceProvider, IServiceProvider> selectContributionProvider,
+        Assembly builtInAssembly,
+        Dictionary<DocumentModelId, DocumentRegistrationMetadata> documents)
+    {
+        var manifest = module.Manifest;
+        var ownerId = manifest.Id;
+        var source = assembly == builtInAssembly ? "Host" : manifest.DisplayName;
+
+        foreach (var doc in module.Documents)
+        {
+            var canCreateNew = doc.Adapter.CanCreateNew;
+            var registration = new DocumentRegistrationMetadata(
+                doc.DisplayName,
+                doc.DocumentType,
+                doc.FormatType,
+                doc.ContentType,
+                source,
+                canCreateNew);
+            if (!documents.TryAdd(doc.Id, registration))
+                throw new InvalidOperationException($"Duplicate document model '{doc.Id}'.");
+
+            var descriptor = new DocumentModelDescriptor(doc.Id, doc.DisplayName, source, canCreateNew);
+
+            DocumentSessionFactory CreateSessionFactory(IServiceProvider hostServices)
+            {
+                var extProvider = selectContributionProvider(hostServices);
+                var storage = hostServices.GetRequiredService<VfsResourceStorage>();
+                var accessPolicy = hostServices.GetService<WorkspaceAccessPolicy>();
+                var ui = hostServices.GetService<IUiDispatcher>();
+                return new DocumentSessionFactory(
+                    doc.Adapter,
+                    extProvider,
+                    storage,
+                    doc.DisplayName,
+                    accessPolicy,
+                    ui);
+            }
+
+            collector.AddDocument(ownerId, new DocumentContributionItem(
+                descriptor,
+                doc.DocumentType,
+                doc.FormatType,
+                doc.ContentType,
+                doc.Adapter,
+                CreateSessionFactory));
+
+            collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+                ContributionKind.Document,
+                doc.Id.Value,
+                doc.DisplayName,
+                [doc.Id.Value],
+                assembly,
+                builtInAssembly,
+                doc.DocumentType.FullName ?? doc.DocumentType.Name,
+                $"IDocument<{ContributionCatalog.FormatTypeName(doc.ContentType)}>",
+                [
+                    new ContributionDetailProperty("Model ID", doc.Id.Value),
+                    new ContributionDetailProperty("Display Name", doc.DisplayName),
+                    new ContributionDetailProperty("Document Type", ContributionCatalog.FormatTypeName(doc.DocumentType)),
+                    new ContributionDetailProperty("Format Type", ContributionCatalog.FormatTypeName(doc.FormatType)),
+                    new ContributionDetailProperty("Content Type", ContributionCatalog.FormatTypeName(doc.ContentType))
+                ]));
+        }
+    }
+
+    private static void RegisterModuleNonDocuments(
+        ContributionSetCollector collector,
+        Assembly assembly,
+        LoadedExtensionModule module,
+        Func<IServiceProvider, IServiceProvider> selectContributionProvider,
+        Assembly builtInAssembly,
+        Dictionary<DocumentModelId, DocumentRegistrationMetadata> documents,
+        HashSet<CommandId> commandIds,
+        HashSet<EditorId> editorIds,
+        HashSet<ToolWindowId> toolWindowIds,
+        HashSet<ViewTabId> viewTabIds,
+        HashSet<ContextualToolWindowId> contextualToolWindowIds,
+        HashSet<AccountProviderId> accountProviderIds,
+        string uriScheme)
+    {
+        var manifest = module.Manifest;
+        var ownerId = manifest.Id;
+        var implName = $"{assembly.GetName().Name ?? "Host"} (Module Export)";
+
+        foreach (var definition in module.Settings)
+        {
+            var settingOwner = definition.Id.Owner;
+            collector.AddSetting(settingOwner, new SettingContributionItem(definition));
+
+            var valueType = definition.GetType().GetGenericArguments()[0];
+            collector.AddDiagnostic(settingOwner, ContributionCatalog.Create(
+                ContributionKind.Setting,
+                definition.Id.Value,
+                definition.Id.LocalName,
+                [ContributionCatalog.FormatTypeName(valueType)],
+                assembly,
+                builtInAssembly,
+                implName,
+                $"Setting<{ContributionCatalog.FormatTypeName(valueType)}>",
+                [
+                    new ContributionDetailProperty("Setting ID", definition.Id.Value),
+                    new ContributionDetailProperty("Value Type", ContributionCatalog.FormatTypeName(valueType)),
+                    new ContributionDetailProperty("Default Value", definition.UntypedDefaultValue.ToString() ?? "null")
+                ]));
+        }
+
+        foreach (var p in module.SettingsPages)
+        {
+            var page = new SettingsPageEntry(p.Id, p.Title.Trim(), p.Description.Trim(), p.Layout, p.Order);
+            Func<IServiceProvider, ISettingsPageContext, ViewActivation> factory =
+                (sp, context) => p.Factory(selectContributionProvider(sp), context);
+            var item = new SettingsPageContributionItem(page, p.ViewModelType, ViewFactory: factory);
+
+            collector.AddSettingsPage(p.Id.Owner, item);
+            collector.AddDiagnostic(p.Id.Owner, ContributionCatalog.Create(
+                ContributionKind.SettingsPage,
+                page.Id.Value,
+                page.Title,
+                [page.Description],
+                assembly,
+                builtInAssembly,
+                p.ViewModelType.FullName ?? p.ViewModelType.Name,
+                p.ViewType.Name,
+                [
+                    new ContributionDetailProperty("Page ID", page.Id.Value),
+                    new ContributionDetailProperty("Title", page.Title),
+                    new ContributionDetailProperty("Description", page.Description)
+                ]));
+        }
+
+        foreach (var cmd in module.Commands)
+        {
+            RegisterCommand(collector, ownerId, assembly, cmd, selectContributionProvider, commandIds, builtInAssembly);
+        }
+
+        var source = assembly == builtInAssembly ? "Host" : manifest.DisplayName;
+        foreach (var ed in module.Editors)
+        {
+            RegisterEditor(collector, ownerId, assembly, ed, documents, editorIds, selectContributionProvider, builtInAssembly);
+
+            foreach (var pattern in ed.FileAssociations)
+            {
+                if (string.IsNullOrWhiteSpace(pattern))
+                    throw new InvalidOperationException($"Invalid empty file association pattern on '{ed.SessionType.FullName}'.");
+
+                collector.AddAssociation(ownerId, new EditorAssociationDescriptor(ed.Id, pattern, source));
+                collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+                    ContributionKind.DocumentAssociation,
+                    $"{pattern} -> {ed.Id.Value}",
+                    pattern,
+                    [ed.Id.Value],
+                    assembly,
+                    builtInAssembly,
+                    ed.SessionType.FullName ?? ed.SessionType.Name,
+                    "FileAssociation",
+                    [
+                        new ContributionDetailProperty("Pattern", pattern),
+                        new ContributionDetailProperty("Editor", ed.Id.Value),
+                        new ContributionDetailProperty("Display Name", ed.DisplayName)
+                    ]));
+            }
+        }
+
+        foreach (var tw in module.ToolWindows)
+        {
+            Func<IServiceProvider, ViewActivation> factory = sp => tw.Factory(selectContributionProvider(sp));
+            RegisterToolWindow(collector, ownerId, assembly, tw, toolWindowIds, factory, builtInAssembly);
+        }
+
+        foreach (var vt in module.ViewTabs)
+        {
+            if (!viewTabIds.Add(vt.Id))
+                throw new InvalidOperationException($"Duplicate view tab ID '{vt.Id}'.");
+
+            var entry = new ViewTabEntry(vt.Id, vt.Title, vt.Icon);
+            collector.AddViewTab(ownerId, new ViewTabContributionItem(
+                entry,
+                vt.ViewModelType,
+                (sp, context) => vt.Factory(selectContributionProvider(sp), context)));
+
+            collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+                ContributionKind.ViewTab,
+                vt.Id.Value,
+                vt.Title,
+                [$"virtual:/{vt.Id.Value}"],
+                assembly,
+                builtInAssembly,
+                vt.ViewModelType.FullName ?? vt.ViewModelType.Name,
+                vt.ViewType.Name,
+                [
+                    new ContributionDetailProperty("Id", vt.Id.Value),
+                    new ContributionDetailProperty("Title", vt.Title),
+                    new ContributionDetailProperty("Icon", vt.Icon.ToDisplayString())
+                ]));
+        }
+
+        foreach (var tab in module.ContextualToolWindows)
+        {
+            if (!typeof(IContextualToolWindow).IsAssignableFrom(tab.ViewModelType))
+                throw new InvalidOperationException($"'{tab.ViewModelType.FullName}' must implement {nameof(IContextualToolWindow)}.");
+
+            if (!contextualToolWindowIds.Add(tab.Id))
+                throw new InvalidOperationException($"Duplicate contextual tool window ID '{tab.Id}'.");
+
+            var entry = new ContextualToolWindowEntry(tab.Id, tab.Title, tab.Icon, tab.Order);
+            collector.AddContextualToolWindow(ownerId, new ContextualToolWindowContributionItem(
+                entry,
+                ownerId,
+                tab.ViewModelType,
+                sp => tab.ViewModelFactory(selectContributionProvider(sp)),
+                (sp, vm) => tab.ViewFactory(selectContributionProvider(sp), vm)));
+
+            collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+                ContributionKind.ContextualToolWindow,
+                tab.Id.Value,
+                tab.Title,
+                ["Contextual", "Right"],
+                assembly,
+                builtInAssembly,
+                tab.ViewModelType.FullName ?? tab.ViewModelType.Name,
+                tab.ViewType.Name,
+                [
+                    new ContributionDetailProperty("Id", tab.Id.Value),
+                    new ContributionDetailProperty("Title", tab.Title),
+                    new ContributionDetailProperty("Icon", tab.Icon.ToDisplayString()),
+                    new ContributionDetailProperty("Order", tab.Order.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                ]));
+        }
+
+        var perModuleFileSystemSchemes = new HashSet<ResourceScheme>();
+        foreach (var fs in module.FileSystems)
+        {
+            if (!typeof(Zio.IFileSystemAsync).IsAssignableFrom(fs.Type))
+                throw new InvalidOperationException($"'{fs.Type.FullName}' must implement {nameof(Zio.IFileSystemAsync)}.");
+
+            if (assembly != builtInAssembly && fs.Scheme.IsReserved)
+                throw new InvalidOperationException($"Resource scheme '{fs.Scheme}' is reserved by the host.");
+
+            if (!perModuleFileSystemSchemes.Add(fs.Scheme))
+                throw new InvalidOperationException($"Duplicate file system scheme '{fs.Scheme}' in extension '{ownerId}'.");
+
+            var qualifiedFsName = IdentifierGrammar.Qualify(ownerId.Value, fs.DisplayName);
+            var entry = new FileSystemEntry(fs.Scheme, qualifiedFsName, fs.Icon);
+            collector.AddFileSystem(ownerId, new FileSystemContributionItem(
+                entry,
+                ownerId,
+                (sp, ct) => fs.Factory(selectContributionProvider(sp), ct)));
+
+            collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+                ContributionKind.FileSystem,
+                fs.Scheme.Value,
+                fs.DisplayName,
+                [$"{fs.Scheme.Value}://"],
+                assembly,
+                builtInAssembly,
+                fs.Type.FullName ?? fs.Type.Name,
+                nameof(Zio.IFileSystemAsync),
+                [
+                    new ContributionDetailProperty("Scheme", fs.Scheme.Value),
+                    new ContributionDetailProperty("Display Name", fs.DisplayName),
+                    new ContributionDetailProperty("Icon", fs.Icon.ToDisplayString())
+                ]));
+        }
+
+        foreach (var uh in module.UriHandlers)
+        {
+            if (!typeof(IUriHandler).IsAssignableFrom(uh.Type))
+                throw new InvalidOperationException($"'{uh.Type.FullName}' must implement {nameof(IUriHandler)}.");
+
+            if (collector.GetUriHandler(ownerId) is not null)
+                throw new InvalidOperationException($"Extension '{ownerId}' may register at most one {nameof(IUriHandler)}.");
+
+            collector.SetUriHandler(ownerId, new UriHandlerContributionItem(
+                ownerId,
+                sp => (IUriHandler)ActivateContribution(selectContributionProvider(sp), uh.Type, uh.Factory)));
+
+            collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+                ContributionKind.UriHandler,
+                ownerId.Value,
+                $"{ownerId.Value} URI Handler",
+                [$"{uriScheme}://ext/{ownerId.Value}/..."],
+                assembly,
+                builtInAssembly,
+                uh.Type.FullName ?? uh.Type.Name,
+                nameof(IUriHandler),
+                [
+                    new ContributionDetailProperty("Extension", ownerId.Value),
+                    new ContributionDetailProperty("Route", $"{uriScheme}://ext/{ownerId.Value}/..."),
+                    new ContributionDetailProperty("Token Required", "Yes (ephemeral)")
+                ]));
+        }
+
+        foreach (var ap in module.AccountProviders)
+        {
+            if (!typeof(IAccountProvider).IsAssignableFrom(ap.Type))
+                throw new InvalidOperationException($"'{ap.Type.FullName}' must implement {nameof(IAccountProvider)}.");
+
+            if (!accountProviderIds.Add(ap.Id))
+                throw new InvalidOperationException($"Duplicate account provider ID '{ap.Id}'.");
+
+            var entry = new AccountProviderEntry(ap.Id, ap.DisplayName, ap.SupportsMultipleAccounts, ap.Icon);
+            collector.AddAccountProvider(ownerId, new AccountProviderContributionItem(
+                entry,
+                ownerId,
+                sp => (IAccountProvider)ActivateContribution(selectContributionProvider(sp), ap.Type, ap.Factory)));
+
+            collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+                ContributionKind.AccountProvider,
+                ap.Id.Value,
+                ap.DisplayName,
+                [ap.SupportsMultipleAccounts ? "Multi-Account" : "Single Account"],
+                assembly,
+                builtInAssembly,
+                ap.Type.FullName ?? ap.Type.Name,
+                nameof(IAccountProvider),
+                [
+                    new ContributionDetailProperty("Provider ID", ap.Id.Value),
+                    new ContributionDetailProperty("Display Name", ap.DisplayName),
+                    new ContributionDetailProperty("Multiple Accounts", ap.SupportsMultipleAccounts ? "Yes" : "No"),
+                    new ContributionDetailProperty("Icon", ap.Icon.ToDisplayString())
+                ]));
+        }
+
+        foreach (var rpc in module.ProfferedRpcServices)
+        {
+            var descriptor = Noqaro.Workbench.Runtime.BrokeredContractIntrospector.BuildDescriptor(
+                rpc.Moniker,
+                rpc.Description,
+                rpc.ContractShape);
+            var props = new List<ContributionDetailProperty>
+            {
+                new("Service ID", descriptor.Id.Value),
+                new("Service Version", descriptor.Version.ToString()),
+                new("Methods", string.Join(", ", descriptor.Methods.Select(static m => m.Name)))
+            };
+            if (!string.IsNullOrWhiteSpace(descriptor.Description))
+                props.Add(new ContributionDetailProperty("Description", descriptor.Description));
+
+            collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+                ContributionKind.BrokeredService,
+                descriptor.Id.Value,
+                descriptor.Id.LocalName,
+                [$"v{descriptor.Version}", $"{descriptor.Methods.Length} methods"],
+                assembly,
+                builtInAssembly,
+                rpc.ServiceType.FullName ?? rpc.ServiceType.Name,
+                ContributionCatalog.FormatTypeName(rpc.ContractShape.Type),
+                props));
+        }
+    }
+
+    private static void RegisterEditor(
+        ContributionSetCollector collector,
+        ExtensionId ownerId,
+        Assembly assembly,
+        EditorRegistration editor,
+        IReadOnlyDictionary<DocumentModelId, DocumentRegistrationMetadata> documents,
+        HashSet<EditorId> editorIds,
+        Func<IServiceProvider, IServiceProvider> selectContributionProvider,
+        Assembly builtInAssembly)
+    {
+        if (!editorIds.Add(editor.Id))
+            throw new InvalidOperationException($"Duplicate editor ID '{editor.Id}'.");
+
+        if (!typeof(IEditorSession).IsAssignableFrom(editor.SessionType))
+            throw new InvalidOperationException($"'{editor.SessionType.FullName}' must implement {nameof(IEditorSession)}.");
+
+        if (!documents.TryGetValue(editor.ModelId, out var document) ||
+            (editor.ExpectedDocumentType is not null && editor.ExpectedDocumentType != document.DocumentType))
+        {
+            throw new InvalidOperationException($"Editor '{editor.Id}' does not match document model '{editor.ModelId}' in extension '{ownerId}'.");
+        }
+
+        var descriptor = new EditorDescriptor(
+            editor.ModelId,
+            editor.Id,
+            document.DisplayName,
+            editor.DisplayName,
+            editor.SupportsConcurrentEditors,
+            editor.Icon,
+            document.Source,
+            document.CanCreateNew);
+
+        collector.AddEditor(ownerId, new EditorContributionItem(
+            descriptor,
+            editor.SessionType,
+            SessionFactory: editor.SessionFactory,
+            ServiceProviderSelector: selectContributionProvider,
+            OpenInvoker: (docs, editors, resource, ct) => EditorOpenHelper.OpenAsync(descriptor, docs, editors, resource, ct)));
+
+        collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+            ContributionKind.Editor,
+            editor.Id.Value,
+            editor.DisplayName,
+            [editor.ModelId.Value],
+            assembly,
+            builtInAssembly,
+            editor.SessionType.FullName ?? editor.SessionType.Name,
+            nameof(IEditorSession),
+            [
+                new ContributionDetailProperty("Editor ID", editor.Id.Value),
+                new ContributionDetailProperty("Display Name", editor.DisplayName),
+                new ContributionDetailProperty("Document Model", editor.ModelId.Value),
+                new ContributionDetailProperty("Document", document.DisplayName),
+                new ContributionDetailProperty("Icon", editor.Icon.ToDisplayString()),
+                new ContributionDetailProperty("Concurrent Editors", editor.SupportsConcurrentEditors ? "Yes" : "No")
+            ]));
+    }
+
+    private static void RegisterToolWindow(
+        ContributionSetCollector collector,
+        ExtensionId ownerId,
+        Assembly assembly,
+        ToolWindowRegistration toolWindow,
+        HashSet<ToolWindowId> toolWindowIds,
+        Func<IServiceProvider, ViewActivation> factory,
+        Assembly builtInAssembly)
+    {
+        if (!Enum.IsDefined(toolWindow.Location))
+            throw new InvalidOperationException($"Invalid tool window contribution on '{toolWindow.ViewModelType.FullName}'.");
+
+        if (!toolWindowIds.Add(toolWindow.Id))
+            throw new InvalidOperationException($"Duplicate tool window ID '{toolWindow.Id}'.");
+
+        var entry = new ToolWindowEntry(
+            toolWindow.Id,
+            toolWindow.Title,
+            toolWindow.Location,
+            toolWindow.Icon,
+            toolWindow.Order,
+            toolWindow.IsVisibleByDefault,
+            toolWindow.Description);
+
+        collector.AddToolWindow(ownerId, new ToolWindowContributionItem(entry, toolWindow.ViewModelType, ViewFactory: factory));
+
+        var detailProps = new List<ContributionDetailProperty>
+        {
+            new("Tool Window ID", toolWindow.Id.Value),
+            new("Title", toolWindow.Title),
+            new("Location", toolWindow.Location.ToString()),
+            new("Order", toolWindow.Order.ToString()),
+            new("Visible by Default", toolWindow.IsVisibleByDefault ? "Yes" : "No"),
+            new("Icon", toolWindow.Icon.ToDisplayString())
+        };
+        if (!string.IsNullOrWhiteSpace(toolWindow.Description))
+            detailProps.Insert(2, new ContributionDetailProperty("Description", toolWindow.Description));
+
+        collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+            ContributionKind.ToolWindow,
+            toolWindow.Id.Value,
+            toolWindow.Title,
+            [toolWindow.Location.ToString(), $"#{toolWindow.Order}"],
+            assembly,
+            builtInAssembly,
+            toolWindow.ViewModelType.FullName ?? toolWindow.ViewModelType.Name,
+            toolWindow.ViewType.Name,
+            [.. detailProps]));
+    }
+
+    private static void RegisterCommand(
+        ContributionSetCollector collector,
+        ExtensionId ownerId,
+        Assembly assembly,
+        CommandRegistration cmd,
+        Func<IServiceProvider, IServiceProvider> selectContributionProvider,
+        HashSet<CommandId> ids,
+        Assembly builtInAssembly)
+    {
+        if (!ids.Add(cmd.Id))
+            throw new InvalidOperationException($"Duplicate command ID '{cmd.Id}'.");
+
+        var keyBindingsBuilder = ImmutableArray.CreateBuilder<string>(cmd.KeyBindings.Length);
+        KeySequence? defaultBinding = null;
+        foreach (var gesture in cmd.KeyBindings)
+        {
+            var seq = KeySequence.Parse(gesture);
+            if (!seq.IsValid)
+                throw new InvalidDataException($"Invalid key binding on command '{cmd.Id}' ({cmd.TargetType.FullName}).");
+
+            defaultBinding ??= seq;
+            keyBindingsBuilder.Add(seq.ToString());
+        }
+
+        var descriptor = new CommandDescriptor(
+            cmd.Id,
+            cmd.Title,
+            cmd.Description,
+            cmd.Icon,
+            cmd.Order,
+            keyBindingsBuilder.MoveToImmutable(),
+            cmd.Scope);
+
+        collector.AddCommand(ownerId, new CommandContributionItem(
+            descriptor,
+            Accessor: cmd.Accessor,
+            ServiceProviderSelector: selectContributionProvider,
+            DefaultKeyBinding: defaultBinding));
+
+        var bindingText = defaultBinding?.ToString();
+        var scopeText = cmd.Scope.Value switch
+        {
+            EditorCommandScope(var edId) => $"Editor ({edId.Value})",
+            ViewTabCommandScope(var vtId) => $"ViewTab ({vtId.Value})",
+            _ => "Workbench"
+        };
+        string[] summarySegments = [bindingText ?? string.Empty];
+
+        collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
+            ContributionKind.Command,
+            cmd.Id.Value,
+            cmd.Title,
+            summarySegments,
+            assembly,
+            builtInAssembly,
+            cmd.TargetType.FullName ?? cmd.TargetType.Name,
+            nameof(System.Windows.Input.ICommand),
+            [
+                new ContributionDetailProperty("Command ID", cmd.Id.Value),
+                new ContributionDetailProperty("Title", cmd.Title),
+                new ContributionDetailProperty("Scope", scopeText),
+                new ContributionDetailProperty("Shortcut", bindingText ?? "")
+            ]));
+    }
+}

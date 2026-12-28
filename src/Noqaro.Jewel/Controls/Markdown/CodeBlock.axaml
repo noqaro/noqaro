@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:CodeBlock}" TargetType="jewel:CodeBlock">
+        <Setter Property="Background" Value="{DynamicResource JewelMarkdownCodeBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelMarkdownCodeBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="FontFamily" Value="{DynamicResource JewelFontMono}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:CodeBlock">
+                <jewel:JewelBorder Background="{TemplateBinding Background}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="{TemplateBinding BorderThickness}"
+                                   CornerRadius="{TemplateBinding CornerRadius}"
+                                   ClipToBounds="True">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Grid.Row="0"
+                                Background="{DynamicResource JewelMarkdownCodeHeaderBackgroundBrush}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="10,3,6,3">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0"
+                                           Text="{TemplateBinding Language}"
+                                           FontSize="11"
+                                           FontWeight="Medium"
+                                           Foreground="{DynamicResource JewelTextInfoBrush}"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{TemplateBinding Language, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <Button Name="PART_CopyButton"
+                                        Grid.Column="1"
+                                        Classes="icon"
+                                        Width="22"
+                                        Height="22"
+                                        MinWidth="22"
+                                        MinHeight="22"
+                                        Padding="3"
+                                        Opacity="0.72"
+                                        ToolTip.Tip="复制代码">
+                                    <jewel:Icon Key="{TemplateBinding CopyIcon}" IconSize="15" />
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="1"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Padding="{TemplateBinding Padding}">
+                            <SelectableTextBlock Name="PART_CodeText"
+                                                 FontFamily="{TemplateBinding FontFamily}"
+                                                 FontSize="{TemplateBinding FontSize}"
+                                                 LineHeight="19" />
+                        </ScrollViewer>
+                    </Grid>
+                </jewel:JewelBorder>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Button#PART_CopyButton">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

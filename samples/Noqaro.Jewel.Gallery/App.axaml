@@ -1,0 +1,10 @@
+﻿<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             x:Class="Noqaro.Jewel.Gallery.App"
+             RequestedThemeVariant="Dark">
+    <Application.Styles>
+        <jewel:JewelTheme />
+        <jewel:JewelTreeDataGridTheme />
+    </Application.Styles>
+</Application>

@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:editors="using:Noqaro.Workbench.Editors"
+             xmlns:chrome="using:Noqaro.Workbench.Shell.Chrome"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             x:Class="Noqaro.Workbench.Editors.DocumentTabs"
+             x:DataType="editors:DocumentTabsViewModel"
+             Focusable="True"
+             Background="{DynamicResource JewelCanvasBackgroundBrush}">
+  <UserControl.Styles>
+    <Style Selector="editors|DocumentTabs jewel|ClosableTabStrip#DocumentTabStrip">
+      <Setter Property="IsActive" Value="False" />
+    </Style>
+    <Style Selector="editors|DocumentTabs.pane-focused jewel|ClosableTabStrip#DocumentTabStrip">
+      <Setter Property="IsActive" Value="True" />
+    </Style>
+    <Style Selector="editors|DocumentTabs.pane-focused.window-inactive jewel|ClosableTabStrip#DocumentTabStrip">
+      <Setter Property="IsActive" Value="False" />
+    </Style>
+    <Style Selector="jewel|ClosableTabStripItem.external">
+      <Setter Property="Background" Value="{DynamicResource JewelTabExternalBackgroundBrush}" />
+    </Style>
+    <Style Selector="jewel|ClosableTabStripItem.external:pointerover">
+      <Setter Property="Background" Value="{DynamicResource JewelTabExternalHoverBackgroundBrush}" />
+    </Style>
+    <Style Selector="jewel|ClosableTabStripItem.external:selected">
+      <Setter Property="Background" Value="{DynamicResource JewelTabExternalSelectedBackgroundBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <jewel:ClosableTabStrip x:Name="DocumentTabStrip"
+                            Grid.Row="0"
+                            Variant="Editor"
+                            ShowDivider="True"
+                            Height="{DynamicResource JewelPaneHeaderHeight}"
+                            IsVisible="{Binding HasDocuments}"
+                            ItemsSource="{Binding Documents}"
+                            SelectedItem="{Binding SelectedDocument, Mode=OneWay}"
+                            SelectionChanged="OnTabSelectionChanged"
+                            TabClosed="OnTabClosed">
+      <jewel:ClosableTabStrip.ItemContainerTheme>
+        <ControlTheme TargetType="jewel:ClosableTabStripItem"
+                      BasedOn="{StaticResource {x:Type jewel:ClosableTabStripItem}}"
+                      x:DataType="editors:WorkbenchTab">
+          <Setter Property="Height" Value="{DynamicResource JewelPaneHeaderHeight}" />
+          <Setter Property="IconKey" Value="{Binding IconKey}" />
+          <Setter Property="IsClosable" Value="True" />
+          <Setter Property="IsDirty" Value="{Binding IsDirty}" />
+          <Setter Property="Classes.external" Value="{Binding IsOutsideWorkspace}" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding Header}" />
+          <Setter Property="ToolTip.Tip" Value="{Binding ResourceAddress}" />
+        </ControlTheme>
+      </jewel:ClosableTabStrip.ItemContainerTheme>
+      <jewel:ClosableTabStrip.ItemTemplate>
+        <DataTemplate x:DataType="editors:WorkbenchTab">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock MaxWidth="180"
+                       VerticalAlignment="Center"
+                       Text="{Binding Header}"
+                       TextTrimming="CharacterEllipsis" />
+            <jewel:Badge Classes="gray-secondary square"
+                         IsVisible="{Binding IsModifiedExternally}"
+                         Text="{sdk:Localize common-external-modified}" />
+            <jewel:Badge Classes="gray-secondary square"
+                         IsVisible="{Binding IsDeletedExternally}"
+                         Text="{sdk:Localize common-external-deleted}" />
+          </StackPanel>
+        </DataTemplate>
+      </jewel:ClosableTabStrip.ItemTemplate>
+    </jewel:ClosableTabStrip>
+
+    <StackPanel Grid.Row="1">
+      <jewel:DefaultBanner Severity="Warning"
+                           Header="{sdk:Localize editor-external-modified-title}"
+                           Text="{sdk:Localize editor-external-modified-message}"
+                           IsVisible="{Binding SelectedDocument.IsModifiedExternally, FallbackValue=False}">
+        <jewel:DefaultBanner.ActionsContent>
+          <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+            <HyperlinkButton Content="{sdk:Localize editor-external-action-reload}"
+                             Command="{Binding ReloadSelectedCommand}" />
+            <HyperlinkButton Content="{sdk:Localize editor-external-action-overwrite}"
+                             Command="{Binding OverwriteSelectedCommand}" />
+            <HyperlinkButton Content="{sdk:Localize command-document-save-as}"
+                             Command="{Binding SaveSelectedAsCommand}" />
+          </StackPanel>
+        </jewel:DefaultBanner.ActionsContent>
+      </jewel:DefaultBanner>
+
+      <jewel:DefaultBanner Severity="Warning"
+                           Header="{sdk:Localize editor-external-deleted-title}"
+                           Text="{sdk:Localize editor-external-deleted-message}"
+                           IsVisible="{Binding SelectedDocument.IsDeletedExternally, FallbackValue=False}">
+        <jewel:DefaultBanner.ActionsContent>
+          <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+            <HyperlinkButton Content="{sdk:Localize editor-external-action-recreate}"
+                             Command="{Binding OverwriteSelectedCommand}" />
+            <HyperlinkButton Content="{sdk:Localize command-document-save-as}"
+                             Command="{Binding SaveSelectedAsCommand}" />
+            <HyperlinkButton Content="{sdk:Localize editor-external-action-discard-close}"
+                             Command="{Binding DiscardAndCloseSelectedCommand}" />
+          </StackPanel>
+        </jewel:DefaultBanner.ActionsContent>
+      </jewel:DefaultBanner>
+    </StackPanel>
+
+    <Panel Grid.Row="2">
+      <ItemsControl IsVisible="{Binding HasDocuments}" ItemsSource="{Binding Documents}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <Panel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="editors:WorkbenchTab">
+            <ContentControl HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch"
+                            Content="{Binding View}"
+                            IsVisible="{Binding IsSelected}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <jewel:EmptyState x:Name="EmptyState"
+                        IsVisible="{Binding !HasDocuments}"
+                        Text="{sdk:Localize editor-empty-title}"
+                        Description="{sdk:Localize editor-empty-description}"
+                        ActionText="{sdk:Localize command-document-new-untitled}"
+                        ActionCommand="{chrome:WorkbenchCommand 'noqaro.workbench/document.new-untitled'}"
+                        ShortcutHint="{Binding NewFileShortcutHint}"
+                        HelpText="{sdk:Localize editor-empty-help}"
+                        HelpCommand="{chrome:WorkbenchCommand 'noqaro.workbench/kb.open'}" />
+    </Panel>
+  </Grid>
+</UserControl>

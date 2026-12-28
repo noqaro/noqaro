@@ -1,0 +1,15 @@
+<Project>
+  <!-- Product branding configuration for the desktop executable. -->
+  <PropertyGroup>
+    <NoqaroProductSlug Condition="'$(NoqaroProductSlug)' == ''">noqaro</NoqaroProductSlug>
+    <NoqaroProductName Condition="'$(NoqaroProductName)' == ''">Noqaro</NoqaroProductName>
+    <NoqaroProductUriScheme Condition="'$(NoqaroProductUriScheme)' == ''">noqaro</NoqaroProductUriScheme>
+    <NoqaroProductWorkspaceExtension Condition="'$(NoqaroProductWorkspaceExtension)' == ''">.noqaro-ws</NoqaroProductWorkspaceExtension>
+    <NoqaroProductExecutableName Condition="'$(NoqaroProductExecutableName)' == ''">$(NoqaroProductName)</NoqaroProductExecutableName>
+    <NoqaroProductLicenseIdentifier Condition="'$(NoqaroProductLicenseIdentifier)' == ''">Apache-2.0</NoqaroProductLicenseIdentifier>
+    <NoqaroProductCopyrightNotice Condition="'$(NoqaroProductCopyrightNotice)' == ''">Copyright © 2026 realybin. Licensed under the Apache License, Version 2.0.</NoqaroProductCopyrightNotice>
+    <NoqaroProductIconPath Condition="'$(NoqaroProductIconPath)' == ''">$(MSBuildThisFileDirectory)..\assets\brand\noqaro.ico</NoqaroProductIconPath>
+    <NoqaroProductLicenseFile Condition="'$(NoqaroProductLicenseFile)' == ''">$(MSBuildThisFileDirectory)..\LICENSE</NoqaroProductLicenseFile>
+    <NoqaroProductNoticesFile Condition="'$(NoqaroProductNoticesFile)' == ''">$(MSBuildThisFileDirectory)..\NOTICE.txt</NoqaroProductNoticesFile>
+  </PropertyGroup>
+</Project>

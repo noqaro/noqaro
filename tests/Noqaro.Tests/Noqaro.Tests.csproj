@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Noqaro.Workbench.Primitives" />
+    <ProjectReference Include="../../src/Noqaro.Extensibility/Noqaro.Extensibility.csproj" />
+    <ProjectReference Include="../../src/Noqaro.Workbench/Noqaro.Workbench.csproj" />
+    <PackageReference Include="CsCheck" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Common/TestProduct.cs" Link="Common/TestProduct.cs" />
+    <Compile Include="../../src/Noqaro.Extensibility.Build/SharedAssemblyReferenceValidator.cs" Link="Shared/SharedAssemblyReferenceValidator.cs" />
+    <Compile Include="../../src/Noqaro.Extensibility.Build/ValidateNoqaroSharedAssembliesTask.cs" Link="Shared/ValidateNoqaroSharedAssembliesTask.cs" />
+    <Compile Include="../../src/Noqaro.Extensibility.Build/PackNoqaroExtensionTask.cs" Link="Shared/PackNoqaroExtensionTask.cs" />
+  </ItemGroup>
+</Project>

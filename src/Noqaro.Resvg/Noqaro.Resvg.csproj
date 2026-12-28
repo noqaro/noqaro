@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Noqaro.Resvg</PackageId>
+    <Description>SVG rendering for .NET powered by resvg.</Description>
+    <PackageTags>noqaro;svg;resvg;graphics;native</PackageTags>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <ResvgNativeVersion>0.51.0</ResvgNativeVersion>
+    <ResvgNativeSha256>3fa59dcbcd0c4e87f92c6a4aecd1a4717a11eddf7a97402899642282d57b589d</ResvgNativeSha256>
+    <ResvgNativeUrl>https://github.com/noqaro/native-assets/releases/download/resvg-v$(ResvgNativeVersion)/resvg-$(ResvgNativeVersion)-native.zip</ResvgNativeUrl>
+    <ResvgNativeAllowDownload Condition="'$(ResvgNativeAllowDownload)' == ''">true</ResvgNativeAllowDownload>
+    <_ResvgLocalAppData>$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))</_ResvgLocalAppData>
+    <ResvgNativeCacheDir Condition="'$(ResvgNativeCacheDir)' == '' And '$(_ResvgLocalAppData)' != ''">$([System.IO.Path]::Combine('$(_ResvgLocalAppData)', 'noqaro', 'cache', 'resvg', '$(ResvgNativeVersion)'))</ResvgNativeCacheDir>
+    <ResvgNativeCacheDir Condition="'$(ResvgNativeCacheDir)' == ''">$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'resvg-native', '$(ResvgNativeVersion)'))</ResvgNativeCacheDir>
+  </PropertyGroup>
+
+  <Target Name="_ResolveResvgNativePaths">
+    <PropertyGroup>
+      <_ResvgZipName>resvg-$(ResvgNativeVersion)-native.zip</_ResvgZipName>
+      <_ResvgZipPath>$([System.IO.Path]::Combine('$(ResvgNativeCacheDir)', '$(_ResvgZipName)'))</_ResvgZipPath>
+      <_ResvgTempZipName>$(_ResvgZipName).$([System.Guid]::NewGuid().ToString('N')).tmp</_ResvgTempZipName>
+      <_ResvgTempZipPath>$([System.IO.Path]::Combine('$(ResvgNativeCacheDir)', '$(_ResvgTempZipName)'))</_ResvgTempZipPath>
+      <_ResvgExtractedDir>$([System.IO.Path]::Combine('$(ResvgNativeCacheDir)', 'extracted'))</_ResvgExtractedDir>
+      <_ResvgStampFile>$([System.IO.Path]::Combine('$(ResvgNativeCacheDir)', '.stamp'))</_ResvgStampFile>
+      <_ResvgExpectedStamp>$(ResvgNativeVersion)|$(ResvgNativeSha256)</_ResvgExpectedStamp>
+      <_ResvgActualStamp Condition="Exists('$(_ResvgStampFile)')">$([System.IO.File]::ReadAllText('$(_ResvgStampFile)').Trim())</_ResvgActualStamp>
+      <_ResvgNeedsUpdate>false</_ResvgNeedsUpdate>
+      <_ResvgNeedsUpdate Condition="'$(_ResvgActualStamp)' != '$(_ResvgExpectedStamp)' Or !Exists('$(_ResvgExtractedDir)/runtimes')">true</_ResvgNeedsUpdate>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_DownloadAndExtractResvgNative"
+          Condition="'$(_ResvgNeedsUpdate)' == 'true'">
+    <Error Condition="!Exists('$(_ResvgZipPath)') And '$(ResvgNativeAllowDownload)' != 'true'"
+           Text="resvg native archive '$(_ResvgZipPath)' is missing and ResvgNativeAllowDownload is disabled." />
+
+    <MakeDir Directories="$(ResvgNativeCacheDir)" />
+
+    <DownloadFile Condition="!Exists('$(_ResvgZipPath)')"
+                  SourceUrl="$(ResvgNativeUrl)"
+                  DestinationFolder="$(ResvgNativeCacheDir)"
+                  DestinationFileName="$(_ResvgTempZipName)"
+                  Retries="3"
+                  RetryDelayMilliseconds="1000" />
+    <Move Condition="Exists('$(_ResvgTempZipPath)')"
+          SourceFiles="$(_ResvgTempZipPath)"
+          DestinationFiles="$(_ResvgZipPath)"
+          OverwriteReadOnlyFiles="true" />
+
+    <GetFileHash Files="$(_ResvgZipPath)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Hash" PropertyName="_ResvgActualSha256" />
+    </GetFileHash>
+    <PropertyGroup>
+      <_ResvgHashValid>$([System.String]::Equals('$(_ResvgActualSha256)', '$(ResvgNativeSha256)', System.StringComparison.OrdinalIgnoreCase))</_ResvgHashValid>
+    </PropertyGroup>
+
+    <Delete Condition="'$(_ResvgHashValid)' != 'true'" Files="$(_ResvgZipPath)" />
+    <Error Condition="'$(_ResvgHashValid)' != 'true'"
+           Text="SHA-256 mismatch for $(_ResvgZipName): expected '$(ResvgNativeSha256)', got '$(_ResvgActualSha256)'." />
+
+    <RemoveDir Directories="$(_ResvgExtractedDir)" />
+    <Unzip SourceFiles="$(_ResvgZipPath)" DestinationFolder="$(_ResvgExtractedDir)" OverwriteReadOnlyFiles="true" />
+    <WriteLinesToFile File="$(_ResvgStampFile)" Lines="$(_ResvgExpectedStamp)" Overwrite="true" />
+  </Target>
+
+  <Target Name="_IncludeResvgNativeAssets"
+          DependsOnTargets="_ResolveResvgNativePaths;_DownloadAndExtractResvgNative"
+          BeforeTargets="AssignTargetPaths;GetCopyToOutputDirectoryItems;_GetPackageFiles">
+    <ItemGroup>
+      <_ResvgRuntimeFiles Include="$(_ResvgExtractedDir)/runtimes/**/*" />
+      <Content Remove="@(_ResvgRuntimeFiles)" />
+      <Content Include="@(_ResvgRuntimeFiles)"
+               Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)"
+               CopyToOutputDirectory="PreserveNewest"
+               Pack="true"
+               PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+      <_ResvgLicenseFiles Include="$(_ResvgExtractedDir)/LICENSE-APACHE;$(_ResvgExtractedDir)/LICENSE-MIT" />
+      <None Remove="@(_ResvgLicenseFiles)" />
+      <None Include="@(_ResvgLicenseFiles)" Pack="true" PackagePath="" CopyToOutputDirectory="Never" />
+    </ItemGroup>
+  </Target>
+
+</Project>

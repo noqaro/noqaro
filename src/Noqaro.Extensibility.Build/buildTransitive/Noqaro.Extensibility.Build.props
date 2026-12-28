@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <_NoqaroLocaleFiles Include="Locales\**\*.ftl" Condition="Exists('Locales')" />
+    <_NoqaroLocaleFiles Include="locales\**\*.ftl" Condition="Exists('locales') and !Exists('Locales')" />
+    <AdditionalFiles Include="@(_NoqaroLocaleFiles)" NoqaroLocaleFile="true" />
+    <None Include="@(_NoqaroLocaleFiles)"
+          Link="locales\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          TargetPath="locales\%(Filename)%(Extension)" />
+
+    <_NoqaroKnowledgeFiles Include="Knowledge\**\*" Condition="Exists('Knowledge')" />
+    <None Include="@(_NoqaroKnowledgeFiles)"
+          CopyToOutputDirectory="PreserveNewest"
+          TargetPath="Knowledge\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

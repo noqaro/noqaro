@@ -1,0 +1,663 @@
+using System.Collections.Frozen;
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using Linguini.Bundle;
+using Linguini.Bundle.Builder;
+using Linguini.Bundle.Errors;
+using Linguini.Shared.Types;
+using Linguini.Shared.Types.Bundle;
+using Linguini.Syntax.Ast;
+using Linguini.Syntax.Parser;
+using Microsoft.Extensions.Logging;
+
+using Noqaro.Extensibility;
+using R3;
+
+namespace Noqaro.Workbench.Localization;
+
+public sealed class LocalizationService(
+    ISettings settings,
+    Setting<LocalePreference> languageSetting,
+    ILogger<LocalizationService> logger)
+    : ILocalization, IDisposable
+{
+    private sealed record LocalizationSnapshot(
+        LocalePreference Preference,
+        string ActiveLocale,
+        CultureInfo ActiveCulture,
+        FrozenDictionary<ExtensionId, ImmutableArray<IReadBundle>> OwnerBundles,
+        FrozenDictionary<string, ExtensionId> AssemblyOwners);
+
+    private sealed class OwnerLocaleComparer : IEqualityComparer<(ExtensionId Owner, string Locale)>
+    {
+        public static OwnerLocaleComparer Instance { get; } = new();
+
+        public bool Equals((ExtensionId Owner, string Locale) x, (ExtensionId Owner, string Locale) y) =>
+            x.Owner.Equals(y.Owner) &&
+            string.Equals(x.Locale, y.Locale, StringComparison.OrdinalIgnoreCase);
+
+        public int GetHashCode((ExtensionId Owner, string Locale) obj) =>
+            HashCode.Combine(obj.Owner, StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Locale));
+    }
+
+    private readonly Lock _gate = new();
+    private sealed class LocaleEntry(string content)
+    {
+        public string Content { get; } = content;
+        public bool IsParsed { get; set; }
+        public Resource? Parsed { get; set; }
+    }
+
+    private readonly Dictionary<ExtensionId, Dictionary<string, LocaleEntry>> _ownerResources = [];
+    private readonly Dictionary<string, ExtensionId> _assemblyOwners = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<(ExtensionId Owner, string Locale), FrozenBundle> _bundleCache = new(OwnerLocaleComparer.Instance);
+    private readonly Subject<string> _changes = new();
+    private readonly SynchronizedReactiveProperty<string> _locale = new("en");
+    private readonly SynchronizedReactiveProperty<CultureInfo> _culture = new(ResolveSpecificCulture("en"));
+
+    private LocalizationSnapshot _snapshot = new(
+        LocalePreference.System,
+        "en",
+        ResolveSpecificCulture("en"),
+        FrozenDictionary<ExtensionId, ImmutableArray<IReadBundle>>.Empty,
+        FrozenDictionary<string, ExtensionId>.Empty);
+    private LocalePreference _preference = LocalePreference.System;
+    private IDisposable? _languageSubscription;
+    private int _batchDepth;
+    private bool _batchDirty;
+    private int _disposed;
+
+    public LocalePreference Preference => Volatile.Read(ref _snapshot).Preference;
+
+    public string Current => Volatile.Read(ref _snapshot).ActiveLocale;
+
+    public ReadOnlyReactiveProperty<CultureInfo> Culture => _culture;
+
+    public ReadOnlyReactiveProperty<string> Locale => _locale;
+
+    public ImmutableArray<SupportedLanguage> SupportedLanguages => Primitives.SupportedLanguages.All;
+
+    public string this[string key] => Format(key);
+
+    public ILocalization CreateScoped(ExtensionId owner) => new ScopedLocalization(this, owner);
+
+    public void Initialize() =>
+        _languageSubscription = settings.Observe(languageSetting).Subscribe(ApplyPreference);
+
+    public IDisposable BeginBatchUpdate()
+    {
+        lock (_gate)
+            _batchDepth++;
+
+        return new BatchScope(this);
+    }
+
+    public void MountResources(
+        ExtensionId owner,
+        IReadOnlyDictionary<string, string> ftlByLocale,
+        string? assemblyName = null)
+    {
+        ArgumentNullException.ThrowIfNull(ftlByLocale);
+
+        var entriesByLocale = new Dictionary<string, LocaleEntry>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (localeCode, content) in ftlByLocale)
+        {
+            if (string.IsNullOrWhiteSpace(localeCode) || content is null)
+                continue;
+
+            entriesByLocale[localeCode.Trim()] = new LocaleEntry(content);
+        }
+
+        string? notifyTag = null;
+        lock (_gate)
+        {
+            if (!string.IsNullOrWhiteSpace(assemblyName))
+                _assemblyOwners[assemblyName.Trim()] = owner;
+
+            if (entriesByLocale.Count == 0)
+            {
+                _ownerResources.Remove(owner);
+                RemoveAssemblyMappingLocked(owner);
+            }
+            else
+            {
+                _ownerResources[owner] = entriesByLocale;
+            }
+
+            InvalidateOwnerCacheLocked(owner);
+
+            if (_batchDepth > 0)
+            {
+                _batchDirty = true;
+            }
+            else
+            {
+                notifyTag = RebuildActiveChainLocked().ToString();
+            }
+        }
+
+        if (notifyTag is not null)
+            NotifyChanged(notifyTag);
+    }
+
+    private Resource? EnsureParsedLocked(ExtensionId owner, string localeCode, LocaleEntry entry)
+    {
+        if (entry.IsParsed)
+            return entry.Parsed;
+
+        var resource = LinguiniParser.FromFragment(entry.Content, $"{owner.Value}/{localeCode}.ftl", enableExperimental: false).Parse();
+        if (resource.Errors.Count > 0)
+        {
+            foreach (var err in resource.Errors)
+                logger.LogWarning("Fluent parse error in {Owner}/{Locale}.ftl line {Row}: {Message}", owner.Value, localeCode, err.Row, err.Message);
+        }
+
+        var filtered = new List<IEntry>(resource.Entries.Count);
+        foreach (var astEntry in resource.Entries)
+        {
+            string? id = astEntry switch
+            {
+                AstMessage m => m.GetId(),
+                AstTerm t => t.GetId(),
+                _ => null
+            };
+
+            if (id is null)
+                continue;
+
+            if (!LocalizationKeyGrammar.ValidateEntryId(id, out var reason))
+            {
+                logger.LogWarning("Rejected localization entry in {Owner}/{Locale}.ftl: {Reason}", owner.Value, localeCode, reason);
+                continue;
+            }
+
+            filtered.Add(astEntry);
+        }
+
+        entry.Parsed = filtered.Count > 0 ? new Resource(filtered, []) : null;
+        entry.IsParsed = true;
+        return entry.Parsed;
+    }
+
+    public void UnmountResources(ExtensionId owner)
+    {
+        string? notifyTag = null;
+        lock (_gate)
+        {
+            var removed = _ownerResources.Remove(owner);
+            RemoveAssemblyMappingLocked(owner);
+            if (removed)
+            {
+                InvalidateOwnerCacheLocked(owner);
+                if (_batchDepth > 0)
+                {
+                    _batchDirty = true;
+                }
+                else
+                {
+                    notifyTag = RebuildActiveChainLocked().ToString();
+                }
+            }
+        }
+
+        if (notifyTag is not null)
+            NotifyChanged(notifyTag);
+    }
+
+    public string Format(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
+        TryFormat(key, args, out var result) ? result : key;
+
+    public bool TryFormat(
+        string key,
+        ReadOnlySpan<(string Name, FluentArg Value)> args,
+        [NotNullWhen(true)] out string? result)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            result = null;
+            return false;
+        }
+
+        if (IdentifierGrammar.TrySplit(key, out var ownerText, out var localKey))
+        {
+            if (ExtensionId.TryParse(ownerText, null, out var ownerId) &&
+                LocalizationKeyGrammar.IsValidLookupKey(localKey))
+            {
+                return TryFormatOwner(ownerId, localKey, args, out result);
+            }
+
+            result = null;
+            return false;
+        }
+
+        if (LocalizationKeyGrammar.IsValidLookupKey(key))
+            return TryFormatOwner(HostContract.WorkbenchOwner, key, args, out result);
+
+        result = null;
+        return false;
+    }
+
+    public bool TryFormatForAssembly(
+        string? assemblyName,
+        string key,
+        ReadOnlySpan<(string Name, FluentArg Value)> args,
+        [NotNullWhen(true)] out string? result)
+    {
+        if (!LocalizationKeyGrammar.IsValidLookupKey(key))
+        {
+            result = null;
+            return false;
+        }
+
+        var snapshot = Volatile.Read(ref _snapshot);
+        ExtensionId owner;
+        if (string.IsNullOrWhiteSpace(assemblyName))
+        {
+            owner = HostContract.WorkbenchOwner;
+        }
+        else if (!snapshot.AssemblyOwners.TryGetValue(assemblyName.Trim(), out owner))
+        {
+            result = null;
+            return false;
+        }
+
+        return TryFormatSnapshot(snapshot, owner, key, args, out result);
+    }
+
+    private bool TryFormatOwner(
+        ExtensionId owner,
+        string localKey,
+        ReadOnlySpan<(string Name, FluentArg Value)> args,
+        [NotNullWhen(true)] out string? result) =>
+        TryFormatSnapshot(Volatile.Read(ref _snapshot), owner, localKey, args, out result);
+
+    private bool TryFormatSnapshot(
+        LocalizationSnapshot snapshot,
+        ExtensionId owner,
+        string localKey,
+        ReadOnlySpan<(string Name, FluentArg Value)> args,
+        [NotNullWhen(true)] out string? result)
+    {
+        if (!snapshot.OwnerBundles.TryGetValue(owner, out var bundles) || bundles.IsDefaultOrEmpty)
+        {
+            result = null;
+            return false;
+        }
+
+        var argDict = BuildArgDictionary(args, snapshot.ActiveCulture);
+        foreach (var bundle in bundles)
+        {
+            if (bundle.TryGetAttrMessage(localKey, argDict, out var errors, out var msg))
+            {
+                LogFormatErrors(owner, localKey, errors);
+                if (msg is not null)
+                {
+                    result = msg;
+                    return true;
+                }
+            }
+        }
+
+        result = null;
+        return false;
+    }
+
+    public IDisposable Subscribe(Action<string> onNext, bool emitCurrent = true)
+    {
+        ArgumentNullException.ThrowIfNull(onNext);
+
+        var subscription = _changes.Subscribe(tag => InvokeSubscriberSafe(onNext, tag));
+        if (emitCurrent)
+            InvokeSubscriberSafe(onNext, Current);
+
+        return subscription;
+    }
+
+    public void ApplyPreference(LocalePreference preference)
+    {
+        string? notifyTag = null;
+        lock (_gate)
+        {
+            _preference = preference;
+            if (_batchDepth > 0)
+            {
+                _batchDirty = true;
+            }
+            else
+            {
+                notifyTag = RebuildActiveChainLocked().ToString();
+            }
+        }
+
+        if (notifyTag is not null)
+            NotifyChanged(notifyTag);
+    }
+
+    private void EndBatchUpdate()
+    {
+        string? notifyTag = null;
+        lock (_gate)
+        {
+            if (_batchDepth > 0)
+                _batchDepth--;
+
+            if (_batchDepth == 0 && _batchDirty)
+            {
+                _batchDirty = false;
+                notifyTag = RebuildActiveChainLocked().ToString();
+            }
+        }
+
+        if (notifyTag is not null)
+            NotifyChanged(notifyTag);
+    }
+
+    private string RebuildActiveChainLocked()
+    {
+        var requestedTag = _preference.IsSystem
+            ? CultureInfo.CurrentUICulture.Name
+            : _preference.Value;
+
+        var requestedChain = Primitives.SupportedLanguages.ResolveRequestedChain(requestedTag);
+
+        var globalAvailableTags = CollectAvailableLocalesLocked();
+        var globalOrder = ResolveLocaleChain(requestedChain, globalAvailableTags);
+        var activeLocale = globalOrder.Count > 0
+            ? globalOrder[0]
+            : requestedChain[0];
+
+        var ownerBundles = new Dictionary<ExtensionId, ImmutableArray<IReadBundle>>(_ownerResources.Count);
+        foreach (var (owner, map) in _ownerResources)
+        {
+            var ownerOrder = ResolveLocaleChain(requestedChain, map.Keys);
+            if (ownerOrder.Count == 0)
+                continue;
+
+            var builder = ImmutableArray.CreateBuilder<IReadBundle>(ownerOrder.Count);
+            foreach (var localeCode in ownerOrder)
+            {
+                if (!map.TryGetValue(localeCode, out var entry))
+                    continue;
+
+                var cacheKey = (owner, localeCode);
+                if (!_bundleCache.TryGetValue(cacheKey, out var bundle))
+                {
+                    var res = EnsureParsedLocked(owner, localeCode, entry);
+                    if (res is null)
+                        continue;
+
+                    bundle = BuildOwnerFrozenBundleLocked(owner, localeCode, res);
+                    _bundleCache[cacheKey] = bundle;
+                }
+
+                builder.Add(bundle);
+            }
+
+            if (builder.Count > 0)
+                ownerBundles[owner] = builder.ToImmutable();
+        }
+
+        Volatile.Write(
+            ref _snapshot,
+            new LocalizationSnapshot(
+                _preference,
+                activeLocale,
+                ResolveSpecificCulture(activeLocale),
+                ownerBundles.ToFrozenDictionary(),
+                _assemblyOwners.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase)));
+
+        return activeLocale;
+    }
+
+    private static List<string> ResolveLocaleChain(
+        ImmutableArray<string> requestedChain,
+        ICollection<string> availableTags)
+    {
+        var resolvedOrder = new List<string>();
+        if (availableTags.Count == 0)
+            return resolvedOrder;
+
+        var availableSet = availableTags as HashSet<string>
+            ?? new HashSet<string>(availableTags, StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var tag in requestedChain)
+        {
+            if (availableSet.Contains(tag) && seen.Add(tag))
+                resolvedOrder.Add(tag);
+        }
+
+        foreach (var tag in requestedChain)
+        {
+            string primary = GetPrimarySubtag(tag);
+            foreach (var avail in availableSet.Order(StringComparer.OrdinalIgnoreCase))
+            {
+                if (GetPrimarySubtag(avail).Equals(primary, StringComparison.OrdinalIgnoreCase) && seen.Add(avail))
+                    resolvedOrder.Add(avail);
+            }
+        }
+
+        if (availableSet.Contains(Primitives.SupportedLanguages.DefaultFallbackLocale) &&
+            seen.Add(Primitives.SupportedLanguages.DefaultFallbackLocale))
+        {
+            resolvedOrder.Add(Primitives.SupportedLanguages.DefaultFallbackLocale);
+        }
+
+        return resolvedOrder;
+    }
+
+    private static string GetPrimarySubtag(string tag)
+    {
+        int dash = tag.IndexOf('-');
+        return dash > 0 ? tag[..dash] : tag;
+    }
+
+    private HashSet<string> CollectAvailableLocalesLocked()
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var map in _ownerResources.Values)
+        {
+            foreach (var locale in map.Keys)
+                set.Add(locale);
+        }
+
+        return set;
+    }
+
+    private FrozenBundle BuildOwnerFrozenBundleLocked(ExtensionId owner, string localeCode, Resource resource)
+    {
+        var (bundle, errors) = LinguiniBuilder.Builder()
+            .Locale(ResolveSpecificBundleLocale(localeCode))
+            .AddResources([resource])
+            .SetUseIsolating(false)
+            .Build();
+
+        if (errors is { Count: > 0 })
+        {
+            foreach (var err in errors)
+                logger.LogWarning("Fluent bundle build warning for {Owner}/{Locale}: {Error}", owner.Value, localeCode, err);
+        }
+
+        return bundle.ToFrozenBundle();
+    }
+
+    private static string ResolveSpecificBundleLocale(string localeCode) =>
+        ResolveSpecificCulture(localeCode).Name;
+
+    private static CultureInfo ResolveSpecificCulture(string localeCode)
+    {
+        try
+        {
+            var culture = CultureInfo.GetCultureInfo(localeCode);
+            if (!culture.IsNeutralCulture)
+                return culture;
+
+            var specific = CultureInfo.CreateSpecificCulture(culture.Name);
+            if (!string.IsNullOrEmpty(specific.Name))
+                return specific;
+        }
+        catch (CultureNotFoundException)
+        {
+        }
+
+        var fallback = CultureInfo.GetCultureInfo(Primitives.SupportedLanguages.DefaultFallbackLocale);
+        return fallback.IsNeutralCulture ? CultureInfo.CreateSpecificCulture(fallback.Name) : fallback;
+    }
+
+    private void InvalidateOwnerCacheLocked(ExtensionId owner)
+    {
+        if (_bundleCache.Count == 0)
+            return;
+
+        List<(ExtensionId Owner, string Locale)>? toRemove = null;
+        foreach (var key in _bundleCache.Keys)
+        {
+            if (key.Owner.Equals(owner))
+            {
+                toRemove ??= [];
+                toRemove.Add(key);
+            }
+        }
+
+        if (toRemove is not null)
+        {
+            foreach (var key in toRemove)
+                _bundleCache.Remove(key);
+        }
+    }
+
+    private void RemoveAssemblyMappingLocked(ExtensionId owner)
+    {
+        List<string>? keys = null;
+        foreach (var (asm, mappedOwner) in _assemblyOwners)
+        {
+            if (mappedOwner.Equals(owner))
+            {
+                keys ??= [];
+                keys.Add(asm);
+            }
+        }
+
+        if (keys is not null)
+        {
+            foreach (var key in keys)
+                _assemblyOwners.Remove(key);
+        }
+    }
+
+    private static Dictionary<string, IFluentType>? BuildArgDictionary(
+        ReadOnlySpan<(string Name, FluentArg Value)> args,
+        CultureInfo activeCulture)
+    {
+        if (args.IsEmpty)
+            return null;
+
+        var argDict = new Dictionary<string, IFluentType>(args.Length, StringComparer.Ordinal);
+        foreach (var (name, value) in args)
+        {
+            argDict[name] = value.Kind switch
+            {
+                FluentArg.ArgKind.String => (FluentString)(value.TextValue ?? string.Empty),
+                FluentArg.ArgKind.Int64 => (FluentNumber)value.Int64Value,
+                FluentArg.ArgKind.Double => (FluentNumber)value.DoubleValue,
+                FluentArg.ArgKind.DateTimeOffset => (FluentString)value.DateTimeOffsetValue.ToLocalTime().ToString("g", activeCulture),
+                _ => FluentNone.None
+            };
+        }
+
+        return argDict;
+    }
+
+    private void LogFormatErrors(ExtensionId owner, string key, IList<FluentError>? errors)
+    {
+        if (errors is not { Count: > 0 })
+            return;
+
+        foreach (var err in errors)
+            logger.LogWarning("Fluent format error for '{Owner}/{Key}': {Error}", owner.Value, key, err);
+    }
+
+    private void NotifyChanged(string activeTag)
+    {
+        if (Volatile.Read(ref _disposed) != 0)
+            return;
+
+        var activeCulture = Volatile.Read(ref _snapshot).ActiveCulture;
+        if (Equals(_culture.CurrentValue, activeCulture))
+            _culture.ForceNotify();
+        else
+            _culture.Value = activeCulture;
+
+        if (string.Equals(_locale.CurrentValue, activeTag, StringComparison.Ordinal))
+            _locale.ForceNotify();
+        else
+            _locale.Value = activeTag;
+
+        _changes.OnNext(activeTag);
+    }
+
+    private void InvokeSubscriberSafe(Action<string> callback, string activeTag)
+    {
+        try
+        {
+            callback(activeTag);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Localization change subscriber threw an exception.");
+        }
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+
+        _languageSubscription?.Dispose();
+        _culture.Dispose();
+        _locale.Dispose();
+        _changes.Dispose();
+        lock (_gate)
+        {
+            _ownerResources.Clear();
+            _assemblyOwners.Clear();
+            _bundleCache.Clear();
+        }
+    }
+
+    private sealed class ScopedLocalization(LocalizationService parent, ExtensionId owner) : ILocalization
+    {
+        public ReadOnlyReactiveProperty<CultureInfo> Culture => parent.Culture;
+
+        public string this[string key] => Format(key);
+
+        public string Format(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
+            TryFormat(key, args, out var result) ? result : key;
+
+        public bool TryFormat(
+            string key,
+            ReadOnlySpan<(string Name, FluentArg Value)> args,
+            [NotNullWhen(true)] out string? result)
+        {
+            if (!LocalizationKeyGrammar.IsValidLookupKey(key))
+            {
+                result = null;
+                return false;
+            }
+
+            return parent.TryFormatOwner(owner, key, args, out result);
+        }
+    }
+
+    private sealed class BatchScope(LocalizationService owner) : IDisposable
+    {
+        private int _ended;
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _ended, 1) == 0)
+                owner.EndBatchUpdate();
+        }
+    }
+}

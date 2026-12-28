@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:ws="using:Noqaro.Workbench.Features.Workspace"
+             x:Class="Noqaro.Workbench.Features.Workspace.MountEditorDialog"
+             x:DataType="ws:MountEditorDialogViewModel"
+             MinWidth="500"
+             MaxWidth="560">
+  <StackPanel Spacing="14">
+    <jewel:InlineBanner Severity="Information"
+                        Text="{sdk:Localize mount-dialog-active-banner}"
+                        IsVisible="{Binding IsEditActive}" />
+
+    <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Grid.Column="0"
+                   Text="{sdk:Localize workspace-mount-source-label}"
+                   Classes="small medium" />
+        <TextBlock Grid.Column="1"
+                   Text="{sdk:Localize mount-dialog-source-hint}"
+                   Classes="small info" />
+      </Grid>
+
+      <DockPanel>
+        <Button DockPanel.Dock="Right"
+                Margin="8,0,0,0"
+                jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+Nodes.Folder}"
+                jewel:ButtonAssist.IconSize="14"
+                Content="{sdk:Localize workspace-browse}"
+                Command="{Binding BrowseCommand}"
+                IsVisible="{Binding CanBrowseSource}" />
+        <TextBox x:Name="SourceBox"
+                 Text="{Binding SourceText, Mode=TwoWay}"
+                 PlaceholderText="{sdk:Localize workspace-mount-source-placeholder}"
+                 FontFamily="{DynamicResource JewelFontMono}" />
+      </DockPanel>
+
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto"
+            ColumnSpacing="6"
+            MinHeight="24"
+            IsVisible="{Binding HasVariableSuggestion}">
+        <jewel:Icon Grid.Column="0"
+                    Key="{x:Static icons:AllIconsKeys+Inline.Variables}"
+                    IconSize="14"
+                    VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1"
+                   Text="{sdk:Localize mount-dialog-suggest-var-label}"
+                   Classes="small info"
+                   VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2"
+                   Text="{Binding SuggestedVariableExpression}"
+                   Classes="mono"
+                   Foreground="{DynamicResource JewelLinkForegroundBrush}"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis"
+                   ToolTip.Tip="{Binding SuggestedVariableExpression}" />
+        <Button Grid.Column="3"
+                Classes="slim"
+                Content="{sdk:Localize mount-dialog-suggest-var-apply}"
+                Command="{Binding ApplyVariableSuggestionCommand}"
+                VerticalAlignment="Center" />
+      </Grid>
+
+      <DockPanel MinHeight="22"
+                 IsVisible="{Binding HasStatusRow}">
+        <HyperlinkButton DockPanel.Dock="Right"
+                         Margin="8,0,0,0"
+                         Content="{sdk:Localize mount-dialog-expand-literal}"
+                         Command="{Binding ExpandToLiteralCommand}"
+                         FontSize="{DynamicResource JewelFontSizeMedium}"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding CanExpandToLiteral}" />
+        <jewel:Badge DockPanel.Dock="Right"
+                     Margin="6,0,0,0"
+                     Classes="green-secondary"
+                     Text="{sdk:Localize mount-dialog-equivalent-badge}"
+                     VerticalAlignment="Center"
+                     IsVisible="{Binding IsEquivalentTarget}" />
+        <jewel:Icon DockPanel.Dock="Left"
+                    Margin="0,0,6,0"
+                    Key="{Binding StatusIconKey}"
+                    IconSize="14"
+                    VerticalAlignment="Center" />
+        <TextBlock DockPanel.Dock="Left"
+                   Margin="0,0,6,0"
+                   Text="{Binding StatusLabel}"
+                   Classes="small info"
+                   VerticalAlignment="Center"
+                   IsVisible="{Binding HasStatusPath}" />
+        <Panel>
+          <TextBlock Text="{Binding StatusPathText}"
+                     Classes="mono muted"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding StatusPathText}"
+                     IsVisible="{Binding HasStatusPath}" />
+          <TextBlock Text="{Binding StatusLabel}"
+                     Classes="small info"
+                     VerticalAlignment="Center"
+                     TextWrapping="Wrap"
+                     IsVisible="{Binding !HasStatusPath}" />
+        </Panel>
+      </DockPanel>
+
+      <WrapPanel Orientation="Horizontal"
+                 ItemSpacing="6"
+                 LineSpacing="6"
+                 IsVisible="{Binding HasAvailableVariables}">
+        <TextBlock Text="{sdk:Localize mount-dialog-available-vars}"
+                   Classes="small info"
+                   VerticalAlignment="Center"
+                   Margin="0,0,2,0" />
+        <ItemsControl ItemsSource="{Binding AvailableVariables}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="ws:AvailableVariableChip">
+              <jewel:Chip LeadingIcon="{x:Static icons:AllIconsKeys+Inline.Variables}"
+                          Content="{Binding Token}"
+                          FontFamily="{DynamicResource JewelFontMono}"
+                          FontSize="{DynamicResource JewelFontSizeMedium}"
+                          MinHeight="24"
+                          Padding="9,2"
+                          ToolTip.Tip="{Binding Tooltip}"
+                          Command="{Binding $parent[UserControl].((ws:MountEditorDialogViewModel)DataContext).UseVariableCommand}"
+                          CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </WrapPanel>
+    </StackPanel>
+
+    <Separator Margin="0,2" />
+
+    <StackPanel Spacing="6">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+        <StackPanel Grid.Column="0" Spacing="6">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBlock Grid.Column="0"
+                       Text="{sdk:Localize workspace-mount-name-label}"
+                       Classes="small medium" />
+            <TextBlock Grid.Column="1"
+                       Text="{sdk:Localize mount-dialog-mount-hint}"
+                       Classes="small info"
+                       IsVisible="{Binding !IsEditActive}" />
+          </Grid>
+          <TextBox x:Name="MountPathBox"
+                   Text="{Binding MountPathText, Mode=TwoWay}"
+                   IsReadOnly="{Binding IsMountPathReadOnly}"
+                   PlaceholderText="{sdk:Localize workspace-mount-name-placeholder}"
+                   FontFamily="{DynamicResource JewelFontMono}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Spacing="6">
+          <TextBlock Text="{sdk:Localize mount-dialog-access-label}"
+                     Classes="small medium" />
+          <jewel:SegmentedControl SelectedIndex="{Binding AccessModeIndex, Mode=TwoWay}"
+                                  IsEnabled="{Binding CanToggleReadOnly}"
+                                  VerticalAlignment="Center">
+            <jewel:SegmentedControlItem Content="{sdk:Localize mount-dialog-access-readwrite}" />
+            <jewel:SegmentedControlItem Content="{sdk:Localize mount-dialog-access-readonly}" />
+          </jewel:SegmentedControl>
+        </StackPanel>
+      </Grid>
+
+      <TextBlock Text="{sdk:Localize mount-dialog-readonly-hint}"
+                 Classes="small info"
+                 TextWrapping="Wrap"
+                 IsVisible="{Binding IsReadOnly}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

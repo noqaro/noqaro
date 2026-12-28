@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <NoqaroVersion>0.1.0</NoqaroVersion>
+    <NoqaroManifestSchemaVersion>1</NoqaroManifestSchemaVersion>
+    <NoqaroWorkspaceSchemaVersion>1</NoqaroWorkspaceSchemaVersion>
+    <VersionPrefix>$(NoqaroVersion)</VersionPrefix>
+  </PropertyGroup>
+</Project>

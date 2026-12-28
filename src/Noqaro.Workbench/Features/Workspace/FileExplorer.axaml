@@ -1,0 +1,201 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:editors="using:Noqaro.Workbench.Editors"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             xmlns:ws="using:Noqaro.Workbench.Features.Workspace"
+             x:Class="Noqaro.Workbench.Features.Workspace.FileExplorer"
+             x:DataType="ws:FileExplorerViewModel"
+             Focusable="True">
+  <UserControl.Resources>
+    <ContextMenu x:Key="ExplorerRowContextMenu" x:DataType="ws:ExplorerNodeViewModel">
+      <MenuItem Header="{sdk:Localize common-open}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).OpenSelectedCommand}"
+                IsVisible="{Binding CanOpenFile}" />
+      <MenuItem Header="{sdk:Localize explorer-menu-open-with}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).OpenWithSelectedCommand}"
+                IsVisible="{Binding CanOpenFile}" />
+      <MenuItem Header="{sdk:Localize explorer-menu-new-file}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).NewFileCommand}"
+                IsVisible="{Binding IsWritableDirectory}" />
+      <MenuItem Header="{sdk:Localize explorer-menu-new-folder}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).NewFolderCommand}"
+                IsVisible="{Binding IsWritableDirectory}" />
+      <MenuItem Header="{sdk:Localize common-delete}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).DeleteSelectedCommand}"
+                IsVisible="{Binding CanMutateNode}" />
+      <Separator IsVisible="{Binding IsMountRoot}" />
+      <MenuItem Header="{sdk:Localize explorer-menu-connect-mount}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).ConnectMountCommand}"
+                CommandParameter="{Binding}"
+                IsVisible="{Binding CanConnectMount}" />
+      <MenuItem Header="{sdk:Localize explorer-menu-retry-mount}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).RetryMountCommand}"
+                CommandParameter="{Binding}"
+                IsVisible="{Binding CanRetryMount}" />
+      <MenuItem Header="{sdk:Localize explorer-menu-manage-workspaces}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).ManageWorkspacesCommand}"
+                IsVisible="{Binding IsMountRoot}" />
+      <MenuItem Header="{sdk:Localize explorer-menu-unmount}"
+                Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).UnmountCommand}"
+                CommandParameter="{Binding}"
+                IsVisible="{Binding IsMountRoot}" />
+    </ContextMenu>
+  </UserControl.Resources>
+
+  <Panel>
+    <DockPanel IsVisible="{Binding IsWorkspaceTab}">
+      <Border DockPanel.Dock="Top"
+              IsVisible="{Binding IsSearchOpen}"
+              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="8,4">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+          <TextBox x:Name="ExplorerSearchBox"
+                   Grid.Column="0"
+                   Classes="search"
+                   Text="{Binding FilterText}"
+                   PlaceholderText="{sdk:Localize explorer-filter-placeholder}"
+                   KeyDown="OnSearchKeyDown" />
+          <jewel:IconActionButton Grid.Column="1"
+                                  Icon="{x:Static icons:AllIconsKeys+General.CloseSmall}"
+                                  IconSize="14"
+                                  Click="OnCloseSearchClicked"
+                                  ToolTip.Tip="{sdk:Localize common-close}"
+                                  AutomationProperties.Name="{sdk:Localize common-close}" />
+        </Grid>
+      </Border>
+
+      <Grid RowDefinitions="Auto,*" Margin="6,2,6,6">
+        <jewel:InlineBanner Grid.Row="0"
+                            Margin="0,0,0,6"
+                            Severity="Warning"
+                            Header="{sdk:Localize explorer-degraded-title}"
+                            Text="{Binding DegradedMountsMessage}"
+                            IsVisible="{Binding HasDegradedMounts}">
+          <jewel:InlineBanner.ActionsContent>
+            <HyperlinkButton Content="{sdk:Localize explorer-degraded-retry-all}"
+                             Command="{Binding RetryAllDegradedCommand}" />
+          </jewel:InlineBanner.ActionsContent>
+        </jewel:InlineBanner>
+
+        <jewel:EmptyState Grid.Row="1"
+                          VerticalAlignment="Center"
+                          IsVisible="{Binding !HasWorkspace}"
+                          Description="{sdk:Localize explorer-empty}" />
+
+        <jewel:TreeDataGrid x:Name="ExplorerGrid"
+                            Grid.Row="1"
+                            ItemsSource="{Binding Roots}"
+                            SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                            SelectionMode="Row"
+                            ShowColumnHeaders="False"
+                            IsVisible="{Binding HasWorkspace}"
+                            Background="Transparent"
+                            DoubleTapped="OnTreeDoubleTapped"
+                            KeyDown="OnTreeKeyDown">
+          <jewel:TreeDataGrid.Styles>
+            <Style Selector="jewel|TreeDataGridRow">
+              <Setter Property="ContextMenu" Value="{StaticResource ExplorerRowContextMenu}" />
+            </Style>
+          </jewel:TreeDataGrid.Styles>
+          <jewel:TreeDataGridHierarchicalExpanderColumn x:DataType="ws:ExplorerNodeViewModel"
+                                                       Header="{sdk:Localize explorer-column-name}"
+                                                       Width="*"
+                                                       HorizontalContentAlignment="Stretch"
+                                                       ChildrenBinding="{Binding Children}"
+                                                       IsExpandedBinding="{Binding IsExpanded}"
+                                                       HasChildrenBinding="{Binding HasChildren}">
+            <jewel:TreeDataGridTemplateColumn HorizontalContentAlignment="Stretch"
+                                              VerticalContentAlignment="Stretch">
+              <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="ws:ExplorerNodeViewModel">
+                  <Grid ColumnDefinitions="Auto,*,Auto"
+                        ColumnSpacing="6"
+                        Background="Transparent"
+                        Opacity="{Binding RowOpacity}"
+                        ToolTip.Tip="{Binding ToolTipText}">
+                    <jewel:Icon Grid.Column="0"
+                                IconSize="14"
+                                VerticalAlignment="Center"
+                                shell:WorkbenchIcons.Source="{Binding Icon}" />
+
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Name}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                VerticalAlignment="Center">
+                      <jewel:Icon IsVisible="{Binding ShowReadOnlyIcon}"
+                                  Key="{x:Static icons:AllIconsKeys+General.Locked}"
+                                  IconSize="14"
+                                  Opacity="0.72"
+                                  VerticalAlignment="Center"
+                                  ToolTip.Tip="{sdk:Localize explorer-badge-read-only}" />
+                      <jewel:Badge Classes="gray-secondary square"
+                                   IsVisible="{Binding ShowModeTag}"
+                                   Text="{sdk:Localize explorer-badge-read-only}" />
+                      <jewel:Badge Classes="gray-secondary square"
+                                   IsVisible="{Binding ShowDegradedTag}"
+                                   Text="{Binding DegradedLabel}" />
+                      <Button Classes="slim"
+                              Content="{sdk:Localize fs-connect}"
+                              Command="{Binding $parent[UserControl].((ws:FileExplorerViewModel)DataContext).ConnectMountCommand}"
+                              CommandParameter="{Binding}"
+                              IsVisible="{Binding CanConnectMount}" />
+                      <jewel:CircularProgressSpinner SizeVariant="Small"
+                                                     IsActive="{Binding IsBusy}"
+                                                     IsVisible="{Binding IsBusy}"
+                                                     VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </jewel:TreeDataGridTemplateColumn.CellTemplate>
+            </jewel:TreeDataGridTemplateColumn>
+          </jewel:TreeDataGridHierarchicalExpanderColumn>
+        </jewel:TreeDataGrid>
+      </Grid>
+    </DockPanel>
+
+    <Panel IsVisible="{Binding IsOpenFilesTab}" Margin="6,2,6,6">
+      <jewel:EmptyState VerticalAlignment="Center"
+                        IsVisible="{Binding !HasOpenDocuments}"
+                        Description="{sdk:Localize explorer-open-files-empty}" />
+
+      <ListBox ItemsSource="{Binding OpenDocuments}"
+               SelectedItem="{Binding SelectedOpenDocument, Mode=OneWay}"
+               IsVisible="{Binding HasOpenDocuments}"
+               Background="Transparent"
+               BorderThickness="0"
+               SelectionChanged="OnOpenDocumentSelected">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="editors:DocumentTab">
+            <Grid ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="6"
+                  ToolTip.Tip="{Binding ResourceAddress}">
+              <jewel:Icon Grid.Column="0"
+                          IconSize="14"
+                          VerticalAlignment="Center"
+                          shell:WorkbenchIcons.Source="{Binding Icon}" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Header}"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+              <Ellipse Grid.Column="2"
+                       Width="6"
+                       Height="6"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding IsDirty}"
+                       Fill="{DynamicResource JewelOutlineFocusedBrush}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Panel>
+  </Panel>
+</UserControl>

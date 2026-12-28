@@ -1,0 +1,208 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             x:Class="Noqaro.Workbench.Features.Settings.VaultSettingsView"
+             x:DataType="settings:VaultSettingsViewModel">
+  <Panel>
+    <jewel:EmptyState IsVisible="{Binding IsUninitialized}"
+                      Text="{sdk:Localize security-vault-uninit-title}"
+                      Description="{sdk:Localize security-vault-uninit-description}">
+      <jewel:EmptyState.ActionsContent>
+        <Button Classes="default"
+                Content="{sdk:Localize security-vault-create-button}"
+                Command="{Binding CreateMasterPasswordCommand}" />
+      </jewel:EmptyState.ActionsContent>
+    </jewel:EmptyState>
+
+    <jewel:EmptyState IsVisible="{Binding IsLocked}"
+                      Text="{sdk:Localize security-vault-locked-title}"
+                      Description="{sdk:Localize security-vault-locked-description}">
+      <jewel:EmptyState.ActionsContent>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+          <Button Classes="default"
+                  Content="{sdk:Localize security-vault-unlock-button}"
+                  Command="{Binding UnlockCommand}" />
+          <Button Content="{sdk:Localize security-vault-reset-button}"
+                  Command="{Binding ResetVaultCommand}" />
+        </StackPanel>
+      </jewel:EmptyState.ActionsContent>
+    </jewel:EmptyState>
+
+    <StackPanel Spacing="18" IsVisible="{Binding IsUnlocked}">
+      <StackPanel Spacing="10">
+        <jewel:GroupHeader Text="{sdk:Localize security-vault-group-vault}" />
+
+        <Grid ColumnDefinitions="128,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+          <TextBlock Grid.Row="0" Grid.Column="0"
+                     Text="{sdk:Localize security-vault-label-status}"
+                     Classes="small info"
+                     VerticalAlignment="Center" />
+          <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <jewel:Badge Grid.Column="0"
+                         Classes="green-secondary square"
+                         Text="{sdk:Localize security-vault-status-unlocked}"
+                         HorizontalAlignment="Left"
+                         VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="slim"
+                      Content="{sdk:Localize security-vault-lock-button}"
+                      Command="{Binding LockCommand}" />
+              <Button Classes="slim"
+                      Content="{sdk:Localize security-vault-change-master-button}"
+                      Command="{Binding ChangeMasterPasswordCommand}" />
+              <Button Classes="slim"
+                      Content="{sdk:Localize security-vault-reset-short-button}"
+                      Command="{Binding ResetVaultCommand}" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Grid.Row="1" Grid.Column="0"
+                     Text="{sdk:Localize security-vault-label-phrase}"
+                     Classes="small info"
+                     VerticalAlignment="Center" />
+          <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Border Grid.Column="0"
+                    Background="{DynamicResource JewelLayer1BackgroundBrush}"
+                    BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8,2"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center">
+              <TextBlock Text="{Binding AntiPhishingPhrase}" Classes="small medium" />
+            </Border>
+            <Button Grid.Column="1"
+                    Classes="slim"
+                    Content="{sdk:Localize security-vault-edit-phrase-button}"
+                    Command="{Binding EditAntiPhishingPhraseCommand}" />
+          </Grid>
+
+          <TextBlock Grid.Row="2" Grid.Column="0"
+                     Text="{sdk:Localize security-vault-label-autolock}"
+                     Classes="small info"
+                     VerticalAlignment="Center" />
+          <ComboBox Grid.Row="2" Grid.Column="1"
+                    HorizontalAlignment="Left"
+                    MinWidth="180"
+                    ItemsSource="{Binding AutoLockOptions}"
+                    SelectedItem="{Binding SelectedAutoLock, Mode=TwoWay}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="settings:VaultAutoLockOption">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+      </StackPanel>
+
+      <StackPanel Spacing="10">
+        <jewel:GroupHeader Text="{sdk:Localize security-vault-group-pin}" />
+
+        <Grid ColumnDefinitions="128,*" ColumnSpacing="12" IsVisible="{Binding !IsPinConfigured}">
+          <TextBlock Grid.Column="0"
+                     Text="{sdk:Localize security-vault-label-status}"
+                     Classes="small info"
+                     VerticalAlignment="Center" />
+          <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Grid.Column="0"
+                       Text="{sdk:Localize security-vault-pin-disabled-hint}"
+                       Classes="small info"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1"
+                    Classes="slim"
+                    Content="{sdk:Localize security-vault-pin-set-button}"
+                    Command="{Binding SetOrChangePinCommand}" />
+          </Grid>
+        </Grid>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsPinConfigured}">
+          <Grid ColumnDefinitions="128,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+            <TextBlock Grid.Row="0" Grid.Column="0"
+                       Text="{sdk:Localize security-vault-label-status}"
+                       Classes="small info"
+                       VerticalAlignment="Center" />
+            <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <jewel:Badge Grid.Column="0"
+                           Classes="blue-secondary square"
+                           Text="{Binding PinModeBadgeText}"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="slim"
+                        Content="{sdk:Localize security-vault-pin-change-button}"
+                        Command="{Binding SetOrChangePinCommand}" />
+                <Button Classes="slim"
+                        Content="{sdk:Localize security-vault-pin-remove-button}"
+                        Command="{Binding RemovePinCommand}" />
+              </StackPanel>
+            </Grid>
+
+            <CheckBox Grid.Row="1" Grid.Column="1"
+                      Content="{sdk:Localize vault-pin-persist-checkbox}"
+                      IsChecked="{Binding IsPinPersistent, Mode=TwoWay}" />
+          </Grid>
+
+          <jewel:InlineBanner Severity="Warning"
+                              Text="{sdk:Localize vault-pin-persist-warning}"
+                              IsVisible="{Binding IsPinPersistent}" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <jewel:GroupHeader Text="{sdk:Localize security-vault-group-secrets}" />
+
+        <TextBlock Text="{sdk:Localize security-vault-secrets-empty}"
+                   Classes="small info"
+                   Margin="2,4"
+                   IsVisible="{Binding !HasStoredSecrets}" />
+
+        <ItemsControl ItemsSource="{Binding StoredSecrets}"
+                      IsVisible="{Binding HasStoredSecrets}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="2" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="settings:StoredSecretAuditRowViewModel">
+              <Border BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                      BorderThickness="0,0,0,1"
+                      Padding="2,8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                  <StackPanel Grid.Column="0" Spacing="3">
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4">
+                      <TextBlock Text="{Binding DisplayName}"
+                                 FontSize="13"
+                                 FontWeight="Medium"
+                                 VerticalAlignment="Center" />
+                      <jewel:Badge Classes="gray-secondary square"
+                                   Text="{Binding ExtensionDisplayName}"
+                                   VerticalAlignment="Center" />
+                      <jewel:Badge Classes="gray-secondary square"
+                                   Text="{Binding KeyName}"
+                                   FontFamily="{DynamicResource JewelFontMono}"
+                                   VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding UpdatedText}"
+                               Classes="small info" />
+                  </StackPanel>
+
+                  <jewel:IconActionButton Grid.Column="1"
+                                          Icon="{x:Static icons:AllIconsKeys+General.Delete}"
+                                          Command="{Binding DeleteCommand}"
+                                          VerticalAlignment="Center"
+                                          ToolTip.Tip="{sdk:Localize security-vault-secret-delete-tooltip}"
+                                          AutomationProperties.Name="{sdk:Localize security-vault-secret-delete-tooltip}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </Panel>
+</UserControl>

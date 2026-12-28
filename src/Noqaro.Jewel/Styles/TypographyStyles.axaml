@@ -1,0 +1,70 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector=":is(TemplatedControl)">
+        <Setter Property="FontFamily" Value="{DynamicResource JewelFontDefault}" />
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeRegular}" />
+    </Style>
+
+    <Style Selector=":is(TextBlock)">
+        <Setter Property="FontFamily" Value="{DynamicResource JewelFontDefault}" />
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeRegular}" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).h0">
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeH0}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LineHeight" Value="30" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).h1">
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeH1}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LineHeight" Value="26" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).h2">
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeH2}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="22" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).h3">
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeH3}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="20" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).h4">
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeH4}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LineHeight" Value="18" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).medium">
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeMedium}" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).small">
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeSmall}" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).mono">
+        <Setter Property="FontFamily" Value="{DynamicResource JewelFontMono}" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).info, :is(TextBlock).muted">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextInfoBrush}" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).disabled">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).warning">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextWarningBrush}" />
+    </Style>
+
+    <Style Selector=":is(TextBlock).error">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextErrorBrush}" />
+    </Style>
+</Styles>

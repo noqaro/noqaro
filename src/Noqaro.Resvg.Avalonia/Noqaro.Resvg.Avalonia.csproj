@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Noqaro.Resvg.Avalonia</PackageId>
+    <Description>Avalonia integration for Noqaro.Resvg.</Description>
+    <PackageTags>noqaro;avalonia;svg;resvg;graphics</PackageTags>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <ProjectReference Include="..\Noqaro.Resvg\Noqaro.Resvg.csproj" />
+  </ItemGroup>
+
+</Project>

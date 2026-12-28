@@ -1,0 +1,684 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:ws="using:Noqaro.Workbench.Features.Workspace"
+             x:Class="Noqaro.Workbench.Features.Workspace.WorkspacesView"
+             x:DataType="ws:WorkspacesViewModel"
+             Background="{DynamicResource JewelCanvasBackgroundBrush}">
+  <UserControl.Styles>
+    <Style Selector="Border.ws-header-row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusMedium}" />
+    </Style>
+    <Style Selector="Border.ws-header-row:pointerover">
+      <Setter Property="Background" Value="{DynamicResource JewelItemHoverBackgroundBrush}" />
+    </Style>
+
+    <Style Selector="Border.mount-row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+    </Style>
+    <Style Selector="Border.mount-row:pointerover">
+      <Setter Property="Background" Value="{DynamicResource JewelItemHoverBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.mount-row StackPanel.mount-fixed-icons">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="Border.mount-row:pointerover StackPanel.mount-fixed-icons">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="Border.inline-editable">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+      <Setter Property="Padding" Value="4,2" />
+    </Style>
+    <Style Selector="Border.inline-editable:pointerover">
+      <Setter Property="Background" Value="{DynamicResource JewelItemHoverBackgroundBrush}" />
+    </Style>
+
+    <Style Selector="Button.var-chip-btn">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+      <Setter Property="Background" Value="{DynamicResource JewelBadgeBlueSecondaryBackgroundBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource JewelLinkForegroundBrush}" />
+      <Setter Property="FontFamily" Value="{DynamicResource JewelFontMono}" />
+      <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeSmall}" />
+    </Style>
+    <Style Selector="Button.var-chip-btn:pointerover /template/ jewel|JewelBorder#PART_Border">
+      <Setter Property="Background" Value="{DynamicResource JewelDefaultButtonBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.var-chip-btn:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource JewelDefaultButtonForegroundBrush}" />
+    </Style>
+
+    <Style Selector="Button.unresolved-var-pill">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelBannerWarningBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource JewelBannerWarningBackgroundBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusBadgePill}" />
+      <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeSmall}" />
+    </Style>
+    <Style Selector="Button.unresolved-var-pill:pointerover /template/ jewel|JewelBorder#PART_Border">
+      <Setter Property="Background" Value="{DynamicResource JewelValidationWarningBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlineFocusedWarningBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,24,28,48">
+    <StackPanel MaxWidth="760"
+                HorizontalAlignment="Stretch"
+                Spacing="18">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Grid.Column="0"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    VerticalAlignment="Center">
+          <TextBox Classes="search"
+                   Width="220"
+                   VerticalAlignment="Center"
+                   Text="{Binding SearchText, Mode=TwoWay}"
+                   PlaceholderText="{sdk:Localize workspaces-search-placeholder}" />
+
+          <jewel:SegmentedControl VerticalAlignment="Center"
+                                  FontFeatures="+tnum"
+                                  SelectedIndex="{Binding SelectedSegmentIndex, Mode=TwoWay}">
+            <jewel:SegmentedControlItem Content="{Binding ActiveSegmentLabel}" />
+            <jewel:SegmentedControlItem Content="{Binding ArchivedSegmentLabel}" />
+          </jewel:SegmentedControl>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    VerticalAlignment="Center">
+          <Panel VerticalAlignment="Center">
+            <jewel:IconActionButton x:Name="GlobalVarsButton"
+                                    Icon="{x:Static icons:AllIconsKeys+Inline.Variables}"
+                                    Width="28"
+                                    Height="28"
+                                    ToolTip.Tip="{sdk:Localize workspaces-globals-header}"
+                                    AutomationProperties.Name="{sdk:Localize workspaces-globals-header}">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <StackPanel Width="400" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0"
+                                 Text="{sdk:Localize workspaces-globals-header}"
+                                 FontWeight="SemiBold" />
+                      <TextBlock Grid.Column="1"
+                                 Text="{sdk:Localize workspaces-shared-caption}"
+                                 Classes="small info"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+
+                    <TextBlock Text="{sdk:Localize workspaces-globals-empty-title}"
+                               Classes="small info"
+                               IsVisible="{Binding !HasGlobalVariables}" />
+
+                    <ItemsControl ItemsSource="{Binding GlobalVariables}"
+                                  IsVisible="{Binding HasGlobalVariables}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="6" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="ws:PathVariableFlyoutRowViewModel">
+                          <Grid ColumnDefinitions="96,*,Auto,Auto" ColumnSpacing="6">
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding Token}"
+                                       Classes="mono"
+                                       Foreground="{DynamicResource JewelLinkForegroundBrush}"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBox Grid.Column="1"
+                                     Text="{Binding EditUriText, Mode=TwoWay}"
+                                     IsReadOnly="{Binding IsInUse}"
+                                     FontFamily="{DynamicResource JewelFontMono}"
+                                     KeyDown="OnPathVarFlyoutEditKeyDown"
+                                     LostFocus="OnPathVarFlyoutEditLostFocus" />
+                            <jewel:IconActionButton Grid.Column="2"
+                                                    Focusable="False"
+                                                    Tag="{Binding #GlobalVarsButton}"
+                                                    Icon="{x:Static icons:AllIconsKeys+Inline.Browse}"
+                                                    Click="OnFlyoutRowBrowseClicked"
+                                                    IsVisible="{Binding CanModify}"
+                                                    ToolTip.Tip="{sdk:Localize workspace-browse}" />
+                            <jewel:Badge Grid.Column="3"
+                                         Classes="gray-secondary"
+                                         Text="{sdk:Localize path-var-in-use-short}"
+                                         IsVisible="{Binding IsInUse}" />
+                            <jewel:IconActionButton Grid.Column="3"
+                                                    Icon="{x:Static icons:AllIconsKeys+General.CloseSmall}"
+                                                    Command="{Binding RemoveCommand}"
+                                                    IsVisible="{Binding CanModify}"
+                                                    ToolTip.Tip="{sdk:Localize workspace-excludes-remove}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border Height="1" Background="{DynamicResource JewelSubtleSeparatorBrush}" />
+
+                    <Grid ColumnDefinitions="96,*,Auto,Auto" ColumnSpacing="6">
+                      <TextBox Grid.Column="0"
+                               Text="{Binding NewGlobalVarName, Mode=TwoWay}"
+                               PlaceholderText="Home"
+                               FontFamily="{DynamicResource JewelFontMono}" />
+                      <TextBox Grid.Column="1"
+                               Text="{Binding NewGlobalVarUri, Mode=TwoWay}"
+                               PlaceholderText="file:/..."
+                               FontFamily="{DynamicResource JewelFontMono}" />
+                      <jewel:IconActionButton Grid.Column="2"
+                                              Focusable="False"
+                                              Tag="{Binding #GlobalVarsButton}"
+                                              Icon="{x:Static icons:AllIconsKeys+Inline.Browse}"
+                                              Click="OnNewGlobalBrowseClicked"
+                                              ToolTip.Tip="{sdk:Localize workspace-browse}" />
+                      <Button Grid.Column="3"
+                              Classes="default slim"
+                              Content="{sdk:Localize workspace-excludes-add}"
+                              Command="{Binding AddGlobalVariableCommand}" />
+                    </Grid>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </jewel:IconActionButton>
+
+            <jewel:Badge Classes="blue"
+                         Text="{Binding GlobalVariableCountText}"
+                         MinWidth="14"
+                         MinHeight="14"
+                         Padding="3,0"
+                         FontSize="9.5"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Top"
+                         IsHitTestVisible="False"
+                         IsVisible="{Binding HasGlobalVariables}" />
+          </Panel>
+
+          <Button Classes="slim"
+                  Content="{sdk:Localize workspaces-new-button}"
+                  Command="{Binding NewWorkspaceCommand}" />
+          <Button Classes="default slim"
+                  Content="{sdk:Localize workspaces-import-button}"
+                  Command="{Binding ImportManifestCommand}" />
+        </StackPanel>
+      </Grid>
+
+      <jewel:InlineBanner Severity="Information"
+                          Text="{sdk:Localize workspaces-archived-banner}"
+                          IsVisible="{Binding ShowArchivedBanner}" />
+
+      <jewel:EmptyState VerticalAlignment="Center"
+                        Margin="0,36,0,0"
+                        IsVisible="{Binding !HasWorkspaces}"
+                        Text="{Binding EmptyStateTitle}"
+                        Description="{Binding EmptyStateDescription}"
+                        ActionText="{Binding EmptyStateActionText}"
+                        ActionCommand="{Binding EmptyStateActionCommand}" />
+
+      <ItemsControl ItemsSource="{Binding Workspaces}"
+                    IsVisible="{Binding HasWorkspaces}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="2" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="ws:WorkspaceGroupItemViewModel">
+            <StackPanel Spacing="3">
+              <Border Height="1"
+                      Margin="0,4,0,2"
+                      Background="{DynamicResource JewelSubtleSeparatorBrush}"
+                      IsVisible="{Binding ShowTopDivider}" />
+
+              <Border Classes="ws-header-row"
+                      Padding="4,4,8,4">
+                <Grid ColumnDefinitions="26,*,Auto" ColumnSpacing="4">
+                  <jewel:IconActionButton Grid.Column="0"
+                                          Width="24"
+                                          Height="24"
+                                          Icon="{Binding ChevronIconKey}"
+                                          Command="{Binding ToggleExpandedCommand}" />
+
+                  <StackPanel Grid.Column="1"
+                              Orientation="Horizontal"
+                              Spacing="8"
+                              VerticalAlignment="Center">
+                    <jewel:Icon IconSize="15"
+                                Key="{Binding LeadingIconKey}"
+                                Opacity="{Binding LeadingIconOpacity}"
+                                VerticalAlignment="Center" />
+
+                    <Border Classes="inline-editable"
+                            IsVisible="{Binding ShowActiveNameDisplay}"
+                            ToolTip.Tip="{sdk:Localize workspaces-dblclick-rename}"
+                            DoubleTapped="OnWorkspaceNameDoubleTapped">
+                      <TextBlock Text="{Binding Name}"
+                                 FontWeight="SemiBold"
+                                 VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis" />
+                    </Border>
+
+                    <TextBlock Text="{Binding Name}"
+                               FontWeight="SemiBold"
+                               Opacity="0.85"
+                               Margin="4,2"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding IsArchived}" />
+
+                    <TextBox Text="{Binding EditNameText, Mode=TwoWay}"
+                             MinWidth="160"
+                             IsVisible="{Binding IsEditingName}"
+                             PropertyChanged="OnInlineTextBoxPropertyChanged"
+                             KeyDown="OnWorkspaceNameEditKeyDown"
+                             LostFocus="OnWorkspaceNameEditLostFocus" />
+
+                    <jewel:Badge Classes="green-secondary"
+                                 Text="{sdk:Localize workspaces-active-badge}"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding IsActive}" />
+
+                    <Border Background="{DynamicResource JewelBannerWarningBackgroundBrush}"
+                            BorderBrush="{DynamicResource JewelBannerWarningBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource JewelCornerRadiusBadgePill}"
+                            Padding="7,1"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding HasUndefinedVariables}">
+                      <TextBlock Text="{Binding UndefinedVarBadgeText}"
+                                 Classes="small"
+                                 FontFeatures="+tnum" />
+                    </Border>
+
+                    <TextBlock Text="{Binding MountCountLabel}"
+                               Classes="small info"
+                               FontFeatures="+tnum"
+                               VerticalAlignment="Center" />
+                  </StackPanel>
+
+                  <StackPanel Grid.Column="2"
+                              Orientation="Horizontal"
+                              Spacing="8"
+                              VerticalAlignment="Center">
+                    <Button Classes="slim"
+                            MinWidth="56"
+                            Content="{sdk:Localize workspaces-close-button}"
+                            Command="{Binding CloseCommand}"
+                            IsVisible="{Binding ShowCloseButton}" />
+
+                    <Button Classes="slim"
+                            MinWidth="56"
+                            Content="{sdk:Localize workspaces-switch-button}"
+                            Command="{Binding SwitchCommand}"
+                            IsVisible="{Binding ShowSwitchButton}" />
+
+                    <Button Classes="slim"
+                            MinWidth="56"
+                            Content="{sdk:Localize workspaces-restore-button}"
+                            Command="{Binding RestoreCommand}"
+                            IsVisible="{Binding IsArchived}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                      <Panel VerticalAlignment="Center"
+                             IsVisible="{Binding CanEdit}">
+                        <jewel:IconActionButton x:Name="WorkspaceVarsButton"
+                                                Width="26"
+                                                Height="26"
+                                                Icon="{x:Static icons:AllIconsKeys+Inline.Variables}"
+                                                ToolTip.Tip="{sdk:Localize workspaces-local-vars-button-tooltip}"
+                                                AutomationProperties.Name="{sdk:Localize workspaces-local-vars-button-tooltip}">
+                          <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                              <StackPanel Width="420" Spacing="8">
+                                <StackPanel Spacing="2">
+                                  <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{sdk:Localize workspaces-local-vars-button-tooltip}"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               Classes="small info"
+                                               VerticalAlignment="Center" />
+                                  </Grid>
+                                  <TextBlock Text="{sdk:Localize workspaces-local-vars-caption}"
+                                             Classes="small info" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="6"
+                                            IsVisible="{Binding HasUndefinedVariables}">
+                                  <TextBlock Text="{sdk:Localize workspaces-undefined-vars-hint}"
+                                             Classes="small warning"
+                                             VerticalAlignment="Center" />
+                                  <ItemsControl ItemsSource="{Binding UndefinedVariables}">
+                                    <ItemsControl.ItemsPanel>
+                                      <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" />
+                                      </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                      <DataTemplate x:DataType="ws:UndefinedVariableSuggestionItem">
+                                        <Button Classes="var-chip-btn"
+                                                Content="{Binding Token}"
+                                                ToolTip.Tip="{Binding Hint}"
+                                                Command="{Binding FillCommand}" />
+                                      </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                  </ItemsControl>
+                                </StackPanel>
+
+                                <TextBlock Text="{sdk:Localize workspaces-local-vars-empty}"
+                                           Classes="small info"
+                                           IsVisible="{Binding !HasLocalVariables}" />
+
+                                <ItemsControl ItemsSource="{Binding LocalVariables}"
+                                              IsVisible="{Binding HasLocalVariables}">
+                                  <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                      <StackPanel Spacing="6" />
+                                    </ItemsPanelTemplate>
+                                  </ItemsControl.ItemsPanel>
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="ws:PathVariableFlyoutRowViewModel">
+                                      <Grid ColumnDefinitions="96,*,Auto,Auto" ColumnSpacing="6">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Token}"
+                                                   Classes="mono"
+                                                   Foreground="{DynamicResource JewelLinkForegroundBrush}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBox Grid.Column="1"
+                                                 Text="{Binding EditUriText, Mode=TwoWay}"
+                                                 IsReadOnly="{Binding IsInUse}"
+                                                 FontFamily="{DynamicResource JewelFontMono}"
+                                                 KeyDown="OnPathVarFlyoutEditKeyDown"
+                                                 LostFocus="OnPathVarFlyoutEditLostFocus" />
+                                        <jewel:IconActionButton Grid.Column="2"
+                                                                Focusable="False"
+                                                                Tag="{Binding #WorkspaceVarsButton}"
+                                                                Icon="{x:Static icons:AllIconsKeys+Inline.Browse}"
+                                                                Click="OnFlyoutRowBrowseClicked"
+                                                                IsVisible="{Binding CanModify}"
+                                                                ToolTip.Tip="{sdk:Localize workspace-browse}" />
+                                        <jewel:Badge Grid.Column="3"
+                                                     Classes="gray-secondary"
+                                                     Text="{sdk:Localize path-var-in-use-short}"
+                                                     IsVisible="{Binding IsInUse}" />
+                                        <jewel:IconActionButton Grid.Column="3"
+                                                                Icon="{x:Static icons:AllIconsKeys+General.CloseSmall}"
+                                                                Command="{Binding RemoveCommand}"
+                                                                IsVisible="{Binding CanModify}"
+                                                                ToolTip.Tip="{sdk:Localize workspace-excludes-remove}" />
+                                      </Grid>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Height="1" Background="{DynamicResource JewelSubtleSeparatorBrush}" />
+
+                                <StackPanel Spacing="6">
+                                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{sdk:Localize workspaces-var-bind-header}"
+                                               Classes="small info"
+                                               VerticalAlignment="Center"
+                                               IsVisible="{Binding !HasActiveNewVarHint}" />
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding ActiveNewVarHint}"
+                                               Classes="small info"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding ActiveNewVarHint}"
+                                               IsVisible="{Binding HasActiveNewVarHint}" />
+                                    <jewel:SegmentedControl Grid.Column="1"
+                                                            SelectedIndex="{Binding NewVarScopeIndex, Mode=TwoWay}">
+                                      <jewel:SegmentedControlItem Content="{sdk:Localize workspaces-var-scope-local}" />
+                                      <jewel:SegmentedControlItem Content="{sdk:Localize workspaces-var-scope-global}" />
+                                    </jewel:SegmentedControl>
+                                  </Grid>
+
+                                  <Grid ColumnDefinitions="96,*,Auto,Auto" ColumnSpacing="6">
+                                    <TextBox Grid.Column="0"
+                                             Text="{Binding NewLocalVarName, Mode=TwoWay}"
+                                             PlaceholderText="VAR_NAME"
+                                             FontFamily="{DynamicResource JewelFontMono}" />
+                                    <TextBox Grid.Column="1"
+                                             Text="{Binding NewLocalVarUri, Mode=TwoWay}"
+                                             PlaceholderText="{Binding NewLocalVarUriPlaceholder}"
+                                             FontFamily="{DynamicResource JewelFontMono}" />
+                                    <jewel:IconActionButton Grid.Column="2"
+                                                            Focusable="False"
+                                                            Tag="{Binding #WorkspaceVarsButton}"
+                                                            Icon="{x:Static icons:AllIconsKeys+Inline.Browse}"
+                                                            Click="OnNewLocalBrowseClicked"
+                                                            ToolTip.Tip="{sdk:Localize workspace-browse}" />
+                                    <Button Grid.Column="3"
+                                            Classes="default slim"
+                                            Content="{sdk:Localize workspace-excludes-add}"
+                                            Command="{Binding AddLocalVariableCommand}" />
+                                  </Grid>
+                                </StackPanel>
+                              </StackPanel>
+                            </Flyout>
+                          </Button.Flyout>
+                        </jewel:IconActionButton>
+
+                        <Border Width="8"
+                                Height="8"
+                                CornerRadius="4"
+                                Background="{DynamicResource JewelOutlineFocusedWarningBrush}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,1,1,0"
+                                IsHitTestVisible="False"
+                                IsVisible="{Binding ShowUnresolvedVarDot}" />
+
+                        <jewel:Badge Classes="gray-secondary"
+                                     Text="{Binding LocalVariableCountText}"
+                                     MinWidth="14"
+                                     MinHeight="14"
+                                     Padding="3,0"
+                                     FontSize="9.5"
+                                     HorizontalAlignment="Right"
+                                     VerticalAlignment="Top"
+                                     IsHitTestVisible="False"
+                                     IsVisible="{Binding HasLocalVariables}" />
+                      </Panel>
+
+                      <jewel:IconActionButton Width="26"
+                                              Height="26"
+                                              Icon="{x:Static icons:AllIconsKeys+Actions.AddDirectory}"
+                                              Command="{Binding AddMountCommand}"
+                                              IsVisible="{Binding CanEdit}"
+                                              ToolTip.Tip="{sdk:Localize workspaces-add-mount-button}" />
+
+                      <jewel:IconActionButton Width="26"
+                                              Height="26"
+                                              Icon="{x:Static icons:AllIconsKeys+General.Export}"
+                                              Command="{Binding ExportCommand}"
+                                              ToolTip.Tip="{sdk:Localize workspaces-export-button}" />
+
+                      <jewel:IconActionButton Width="26"
+                                              Height="26"
+                                              Icon="{x:Static icons:AllIconsKeys+General.MoreVertical}"
+                                              ToolTip.Tip="{sdk:Localize workspaces-more-actions}">
+                        <jewel:IconActionButton.Flyout>
+                          <MenuFlyout Placement="BottomEdgeAlignedRight" VerticalOffset="2">
+                            <MenuItem Header="{sdk:Localize workspaces-rename-button}"
+                                      Command="{Binding BeginRenameCommand}"
+                                      IsVisible="{Binding CanEdit}" />
+                            <MenuItem Header="{sdk:Localize workspaces-restore-button}"
+                                      Command="{Binding RestoreCommand}"
+                                      IsVisible="{Binding IsArchived}" />
+                            <MenuItem Header="{sdk:Localize workspaces-export-button}"
+                                      Command="{Binding ExportCommand}" />
+                            <Separator />
+                            <MenuItem Header="{sdk:Localize workspaces-archive-button}"
+                                      Command="{Binding ArchiveCommand}"
+                                      IsVisible="{Binding CanEdit}" />
+                            <MenuItem Classes="danger"
+                                      Header="{sdk:Localize workspaces-delete-button}"
+                                      Command="{Binding DeleteCommand}"
+                                      IsVisible="{Binding IsArchived}" />
+                          </MenuFlyout>
+                        </jewel:IconActionButton.Flyout>
+                      </jewel:IconActionButton>
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Border BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                      BorderThickness="1,0,0,0"
+                      Margin="16,0,8,6"
+                      Padding="12,0,0,0"
+                      IsVisible="{Binding IsExpanded}">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{sdk:Localize workspaces-no-mounts}"
+                             Classes="small info"
+                             Margin="8,4"
+                             IsVisible="{Binding !HasMounts}" />
+
+                  <ItemsControl ItemsSource="{Binding Mounts}"
+                                IsVisible="{Binding HasMounts}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="1" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="ws:WorkspaceMountItemViewModel">
+                        <Border Classes="mount-row" Padding="6,3">
+                          <Border.ContextMenu>
+                            <ContextMenu IsEnabled="{Binding IsEditable}">
+                              <MenuItem Header="{sdk:Localize mount-dialog-edit-title}"
+                                        Command="{Binding EditCommand}"
+                                        IsVisible="{Binding IsEditable}" />
+                              <Separator IsVisible="{Binding IsEditable}" />
+                              <MenuItem Classes="danger"
+                                        Header="{sdk:Localize workspaces-unmount-button}"
+                                        Command="{Binding UnmountCommand}"
+                                        IsVisible="{Binding IsEditable}" />
+                            </ContextMenu>
+                          </Border.ContextMenu>
+
+                          <Grid ColumnDefinitions="130,*,Auto" ColumnSpacing="10">
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding MountPathText}"
+                                       Classes="mono"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding MountPathText}" />
+
+                            <Panel Grid.Column="1"
+                                   VerticalAlignment="Center"
+                                   ClipToBounds="True"
+                                   ToolTip.Tip="{Binding SourceTooltipText}">
+                              <TextBlock Text="{Binding SourceText}"
+                                         Classes="mono muted"
+                                         VerticalAlignment="Center"
+                                         TextTrimming="CharacterEllipsis"
+                                         IsVisible="{Binding IsLiteralExpression}" />
+
+                              <Grid ColumnDefinitions="Auto,Auto,*"
+                                    ColumnSpacing="6"
+                                    VerticalAlignment="Center"
+                                    IsVisible="{Binding IsVariableExpression}">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding SourceText}"
+                                           Classes="mono"
+                                           Foreground="{DynamicResource JewelLinkForegroundBrush}"
+                                           MaxWidth="240"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Column="1"
+                                           Text="→"
+                                           Classes="muted"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding IsResolved}" />
+
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding ResolvedUriText}"
+                                           Classes="mono muted"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           IsVisible="{Binding IsResolved}" />
+
+                                <Button Grid.Column="2"
+                                        Classes="unresolved-var-pill"
+                                        Content="{Binding UndefinedVarLinkText}"
+                                        ToolTip.Tip="{Binding UndefinedVarTooltipText}"
+                                        Click="OnUndefinedVarClicked"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        IsVisible="{Binding IsUnresolvedEditable}" />
+
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding UndefinedVarLinkText}"
+                                           Classes="small warning"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           IsVisible="{Binding IsUnresolvedReadOnly}" />
+                              </Grid>
+                            </Panel>
+
+                            <StackPanel Grid.Column="2"
+                                        Orientation="Horizontal"
+                                        Spacing="6"
+                                        VerticalAlignment="Center">
+                              <jewel:Badge Classes="gray-secondary"
+                                           Text="{sdk:Localize workspaces-global-badge}"
+                                           IsVisible="{Binding IsGlobalVariable}" />
+                              <jewel:Badge Classes="gray-secondary"
+                                           Text="{sdk:Localize workspaces-readonly-badge}"
+                                           IsVisible="{Binding IsReadOnly}" />
+
+                              <StackPanel Classes="mount-fixed-icons"
+                                          Orientation="Horizontal"
+                                          Spacing="2"
+                                          VerticalAlignment="Center"
+                                          IsVisible="{Binding IsEditable}">
+                                <jewel:IconActionButton Width="24"
+                                                        Height="24"
+                                                        Icon="{x:Static icons:AllIconsKeys+General.Edit}"
+                                                        Command="{Binding EditCommand}"
+                                                        ToolTip.Tip="{sdk:Localize mount-dialog-edit-title}" />
+
+                                <jewel:IconActionButton Width="24"
+                                                        Height="24"
+                                                        Icon="{x:Static icons:AllIconsKeys+General.CloseSmall}"
+                                                        Command="{Binding UnmountCommand}"
+                                                        ToolTip.Tip="{sdk:Localize workspaces-unmount-button}" />
+                              </StackPanel>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

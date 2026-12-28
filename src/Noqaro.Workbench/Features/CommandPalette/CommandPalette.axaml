@@ -1,0 +1,243 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:palette="using:Noqaro.Workbench.Features.CommandPalette"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             x:Class="Noqaro.Workbench.Features.CommandPalette.CommandPalette"
+             x:DataType="palette:CommandPaletteViewModel">
+  <UserControl.Styles>
+    <Style Selector="ListBox#ResultsList ListBoxItem">
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="ListBox#ResultsList ListBoxItem jewel|IconActionButton.palette-pin">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="ListBox#ResultsList ListBoxItem:pointerover jewel|IconActionButton.palette-pin, ListBox#ResultsList ListBoxItem:selected jewel|IconActionButton.palette-pin, ListBox#ResultsList ListBoxItem jewel|IconActionButton.palette-pin.pinned">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+  </UserControl.Styles>
+
+  <jewel:PopupContainer Width="620"
+                        MaxHeight="480">
+      <jewel:PopupContainer.AdContent>
+        <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <jewel:Kbd Keys="↑↓" Classes="compact" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding HintNavigateLabel}" Classes="small info" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <jewel:Kbd Keys="Enter" Classes="compact" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding HintExecuteLabel}" Classes="small info" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <jewel:Kbd Keys="Tab" Classes="compact" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding HintSwitchScopeLabel}" Classes="small info" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <jewel:Kbd Keys="Alt+↓" Classes="compact" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding HintHistoryLabel}" Classes="small info" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+      </jewel:PopupContainer.AdContent>
+      <Grid RowDefinitions="Auto,Auto,*">
+        <Border Grid.Row="0"
+                Padding="12,10,12,8"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="0,0,0,1">
+          <StackPanel Spacing="8">
+            <TextBox x:Name="SearchBox"
+                     Classes="search undecorated"
+                     FontSize="{DynamicResource JewelFontSizeH4}"
+                     Padding="2,4"
+                     Text="{Binding SearchText}"
+                     PlaceholderText="{Binding PlaceholderText}"
+                     VerticalContentAlignment="Center">
+              <TextBox.InnerLeftContent>
+                <jewel:Chip Content="{Binding PrefixChipText}"
+                            IsDeletable="True"
+                            Deleted="OnPrefixChipDeleted"
+                            IsVisible="{Binding HasPrefixLock}"
+                            MinHeight="22"
+                            Padding="8,1"
+                            Focusable="False"
+                            VerticalAlignment="Center" />
+              </TextBox.InnerLeftContent>
+              <TextBox.InnerRightContent>
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <jewel:CircularProgressSpinner SizeVariant="Small"
+                                                 IsActive="{Binding IsLoadingFiles}"
+                                                 IsVisible="{Binding IsLoadingFiles}"
+                                                 VerticalAlignment="Center" />
+                  <jewel:Badge Classes="blue-secondary"
+                               Text="{Binding ResultCountText}"
+                               IsVisible="{Binding HasItems}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+              </TextBox.InnerRightContent>
+            </TextBox>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <ItemsControl Grid.Column="0"
+                            ItemsSource="{Binding ScopeChips}"
+                            VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="palette:PaletteScopeChipViewModel">
+                    <jewel:RadioChip LeadingIcon="{Binding IconKey}"
+                                     IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                     MinHeight="24"
+                                     Padding="10,2"
+                                     Focusable="False">
+                      <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Label}"
+                                   Classes="medium"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding CountText}"
+                                   Classes="small info"
+                                   FontFeatures="+tnum"
+                                   VerticalAlignment="Center" />
+                      </StackPanel>
+                    </jewel:RadioChip>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="4"
+                          VerticalAlignment="Center">
+                <jewel:ToggleChip LeadingIcon="{x:Static icons:AllIconsKeys+General.Show}"
+                                  Content="{Binding ShowDisabledLabel}"
+                                  IsChecked="{Binding ShowDisabledCommands, Mode=TwoWay}"
+                                  IsVisible="{Binding CanToggleDisabled}"
+                                  MinHeight="24"
+                                  Padding="10,2"
+                                  Focusable="False" />
+                <jewel:IconActionButton x:Name="TipsButton"
+                                        Icon="{x:Static icons:AllIconsKeys+General.Help}"
+                                        ToolTip.Tip="{Binding TipTooltipText}"
+                                        Click="OnTipsButtonClick"
+                                        Focusable="False" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <jewel:EmptyState Grid.Row="1"
+                          Description="{Binding EmptyText}"
+                          ActionText="{Binding EmptyActionText}"
+                          ActionCommand="{Binding EmptyActionCommand}"
+                          IsVisible="{Binding !HasItems}"
+                          Margin="16,28" />
+
+        <Border Grid.Row="1"
+                Padding="12,6"
+                Background="{DynamicResource JewelBannerWarningBackgroundBrush}"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="0,0,0,1"
+                ToolTip.Tip="{Binding NoticeTooltip}"
+                IsVisible="{Binding ShowInlineNotice}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <jewel:Icon Grid.Column="0"
+                        Key="{x:Static icons:AllIconsKeys+Status.Warning}"
+                        IconSize="14"
+                        VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding NoticeMessage}"
+                       Classes="small"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="2"
+                    Classes="slim"
+                    VerticalAlignment="Center"
+                    Focusable="False"
+                    IsVisible="{Binding NoticeActionCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Content="{Binding NoticeActionLabel}"
+                    Command="{Binding NoticeActionCommand}" />
+          </Grid>
+        </Border>
+
+        <ListBox x:Name="ResultsList"
+                 Grid.Row="2"
+                 MaxHeight="350"
+                 Padding="6,4"
+                 BorderThickness="0"
+                 Background="Transparent"
+                 ItemsSource="{Binding Items}"
+                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                 IsVisible="{Binding HasItems}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 PointerReleased="OnResultsPointerReleased"
+                 DoubleTapped="OnListDoubleTapped">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="palette:PaletteEntry">
+              <Grid ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="10"
+                    Opacity="{Binding RowOpacity}"
+                    ToolTip.Tip="{Binding TooltipText}">
+                <jewel:Icon Grid.Column="0"
+                            IconSize="16"
+                            VerticalAlignment="Center"
+                            shell:WorkbenchIcons.Source="{Binding Icon}" />
+
+                <StackPanel Grid.Column="1"
+                            Spacing="2"
+                            VerticalAlignment="Center">
+                  <jewel:SpeedSearchHighlightText SourceText="{Binding Title}"
+                                                  HighlightQuery="{Binding HighlightQuery}"
+                                                  FontWeight="Medium"
+                                                  TextTrimming="CharacterEllipsis" />
+                  <jewel:SpeedSearchHighlightText SourceText="{Binding Subtitle}"
+                                                  HighlightQuery="{Binding HighlightQuery}"
+                                                  Classes="small info"
+                                                  TextTrimming="CharacterEllipsis"
+                                                  IsVisible="{Binding HasSubtitle}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            VerticalAlignment="Center">
+                  <jewel:IconActionButton Classes="palette-pin"
+                                          Classes.pinned="{Binding IsPinned}"
+                                          Icon="{Binding PinIcon}"
+                                          IconSize="14"
+                                          Width="22"
+                                          Height="22"
+                                          MinWidth="22"
+                                          MinHeight="22"
+                                          Padding="3"
+                                          Focusable="False"
+                                          ToolTip.Tip="{Binding PinTooltip}"
+                                          Click="OnPinButtonClick" />
+                  <jewel:Badge Classes="gray-secondary square"
+                               Text="{Binding DisabledBadgeText}"
+                               IsVisible="{Binding !IsEnabled}"
+                               VerticalAlignment="Center" />
+                  <jewel:Badge Classes="gray-secondary square"
+                               Text="{Binding MetaBadgeText}"
+                               IsVisible="{Binding HasMetaBadge}"
+                               VerticalAlignment="Center" />
+                  <jewel:Badge Text="{Binding KindLabel}"
+                               Classes.blue-secondary="{Binding IsCommandKind}"
+                               Classes.green-secondary="{Binding IsFileKind}"
+                               Classes.purple-secondary="{Binding IsToolKind}"
+                               VerticalAlignment="Center" />
+                  <jewel:Kbd Keys="{Binding ShortcutGesture}"
+                             Classes="compact"
+                             VerticalAlignment="Center"
+                             IsVisible="{Binding HasShortcut}" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+  </jewel:PopupContainer>
+</UserControl>

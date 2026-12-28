@@ -1,0 +1,61 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:Kbd}" TargetType="jewel:Kbd">
+        <Setter Property="Background" Value="{DynamicResource JewelKbdBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelKbdBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelKbdForegroundBrush}" />
+        <Setter Property="SeparatorBrush" Value="{DynamicResource JewelKbdSeparatorBrush}" />
+        <Setter Property="KeyBoxShadow" Value="{DynamicResource JewelKbdBoxShadow}" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="FontFamily" Value="{DynamicResource JewelFontMono}" />
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeMedium}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="KeyMinWidth" Value="22" />
+        <Setter Property="KeyMinHeight" Value="22" />
+        <Setter Property="KeySpacing" Value="4" />
+        <Setter Property="ChordSpacing" Value="8" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+
+        <Style Selector="^.compact">
+            <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeSmall}" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="5,1" />
+            <Setter Property="KeyMinWidth" Value="18" />
+            <Setter Property="KeyMinHeight" Value="18" />
+            <Setter Property="KeySpacing" Value="3" />
+            <Setter Property="ChordSpacing" Value="6" />
+        </Style>
+
+        <Style Selector="^.subtle">
+            <Setter Property="Background" Value="{DynamicResource JewelKbdSubtleBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="KeyBoxShadow" Value="0 0 0 0 Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource JewelKbdSubtleForegroundBrush}" />
+        </Style>
+
+        <Style Selector="^.tour">
+            <Setter Property="Background" Value="#5910214A" />
+            <Setter Property="BorderBrush" Value="#52FFFFFF" />
+            <Setter Property="KeyBoxShadow" Value="0 1.5 0 0 #3DFFFFFF" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+        </Style>
+
+        <Style Selector="^.sans">
+            <Setter Property="FontFamily" Value="{DynamicResource JewelFontDefault}" />
+        </Style>
+
+        <Style Selector="^:empty">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

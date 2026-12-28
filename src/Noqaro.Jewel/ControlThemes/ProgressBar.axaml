@@ -1,0 +1,94 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:prim="using:Noqaro.Jewel.Primitives">
+    <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource JewelProgressFillBrush}" />
+        <Setter Property="Background" Value="{DynamicResource JewelProgressTrackBrush}" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ProgressBar">
+                <Border Name="ProgressBarRoot"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        MinWidth="{TemplateBinding MinWidth}"
+                        MinHeight="{TemplateBinding MinHeight}"
+                        ClipToBounds="True">
+                    <Panel>
+                        <Border Name="PART_Indicator"
+                                Background="{TemplateBinding Foreground}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Panel Name="IndeterminateRoot"
+                               IsVisible="False"
+                               ClipToBounds="True">
+                            <Border Name="IndeterminateProgressBarIndicator"
+                                    prim:VisualTreePseudoClass.IsEnabled="True"
+                                    Background="{DynamicResource JewelProgressIndeterminateBrush}" />
+                        </Panel>
+                        <TextBlock Name="PART_ProgressText"
+                                   IsVisible="{TemplateBinding ShowProgressText}"
+                                   FontSize="{DynamicResource JewelFontSizeSmall}"
+                                   Foreground="{DynamicResource JewelTextNormalBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:horizontal">
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="MinHeight" Value="4" />
+        </Style>
+        <Style Selector="^:horizontal /template/ Border#PART_Indicator">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+
+        <Style Selector="^:vertical">
+            <Setter Property="MinWidth" Value="4" />
+            <Setter Property="MinHeight" Value="120" />
+        </Style>
+        <Style Selector="^:vertical /template/ Border#PART_Indicator">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+        </Style>
+
+        <Style Selector="^:indeterminate /template/ Border#PART_Indicator">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:indeterminate /template/ Panel#IndeterminateRoot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- 140px mirrored gradient scrolling 280px per 800ms linear cycle -->
+        <Style Selector="^:horizontal:indeterminate /template/ Border#IndeterminateProgressBarIndicator:in-visual-tree">
+            <Setter Property="Margin" Value="-280,0,0,0" />
+            <Style.Animations>
+                <Animation IterationCount="Infinite" Duration="0:0:0.8" Easing="LinearEasing">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="TranslateTransform.X" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="TranslateTransform.X" Value="280" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <Style Selector="^:vertical:indeterminate /template/ Border#IndeterminateProgressBarIndicator:in-visual-tree">
+            <Setter Property="Margin" Value="0,0,0,-280" />
+            <Setter Property="Background" Value="{DynamicResource JewelProgressIndeterminateVerticalBrush}" />
+            <Style.Animations>
+                <Animation IterationCount="Infinite" Duration="0:0:0.8" Easing="LinearEasing">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="TranslateTransform.Y" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="TranslateTransform.Y" Value="-280" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

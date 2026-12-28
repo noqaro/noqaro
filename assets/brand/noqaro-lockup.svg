@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 48" fill="none">
+  <g transform="translate(2, 4) scale(0.625)">
+    <path d="M6 6H36V21L18 11V44H58V58H6V6Z" fill="#111111"/>
+    <path d="M41 6H58V40H22V18L41 28.5V6Z" fill="#DE2910"/>
+  </g>
+  <g transform="translate(56, 6)">
+    <path d="M4 4H11L25 22V4H31V32H24L10 14V32H4V4Z" fill="#111111"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M41 4H68V32H41V4ZM47 10V26H62V10H47Z" fill="#111111"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M78 4H105V32H78V4ZM84 10V26H99V10H84Z" fill="#111111"/>
+    <path d="M92 20H98.5L107 32H100.5L92 20Z" fill="#DE2910"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M126 4H133L144 32H137.5L135 25H124L121.5 32H115L126 4ZM129.5 11.5L126 20H133L129.5 11.5Z" fill="#111111"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M154 4H180V21H172.5L181 32H173.8L166 21H160V32H154V4ZM160 10V15.5H174V10H160Z" fill="#111111"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M191 4H218V32H191V4ZM197 10V26H212V10H197Z" fill="#111111"/>
+  </g>
+</svg>

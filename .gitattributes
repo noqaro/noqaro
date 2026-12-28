@@ -1,0 +1,15 @@
+# Normalize EOL for all files that Git considers text files
+* text=auto eol=lf
+# Except for Windows-only / Visual Studio files
+*.bat eol=crlf
+*.sln eol=crlf
+*.slnx eol=crlf
+*.csproj eol=crlf
+
+# Binary assets
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.png binary
+*.ico binary

@@ -1,0 +1,11 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:editor="https://noqaro.com/editor"
+             x:Class="Noqaro.Editor.Gallery.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <jewel:JewelTheme />
+    <editor:EditorTheme />
+  </Application.Styles>
+</Application>

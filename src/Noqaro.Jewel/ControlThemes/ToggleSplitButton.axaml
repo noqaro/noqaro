@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type ToggleSplitButton}"
+                  TargetType="ToggleSplitButton"
+                  BasedOn="{StaticResource {x:Type SplitButton}}">
+        <Style Selector="^:checked /template/ jewel|JewelBorder#PART_OuterBorder">
+            <Setter Property="Background" Value="{DynamicResource JewelIconButtonBackgroundSelectedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+        <Style Selector="^:checked:disabled /template/ jewel|JewelBorder#PART_OuterBorder">
+            <Setter Property="Background" Value="{DynamicResource JewelOutlinedButtonBackgroundDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelOutlinedButtonBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.default:checked:disabled /template/ jewel|JewelBorder#PART_OuterBorder">
+            <Setter Property="Background" Value="{DynamicResource JewelDefaultButtonBackgroundDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelDefaultButtonBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

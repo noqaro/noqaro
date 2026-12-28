@@ -1,0 +1,110 @@
+.dotnet: &dotnet
+  docker:
+    image: mcr.microsoft.com/dotnet/sdk:11.0
+    volumes:
+      - /root/.nuget/packages:copy-on-write
+      - /root/.local/share/noqaro/cache:copy-on-write
+  env:
+    CI: "true"
+    DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    DOTNET_NOLOGO: "1"
+
+main:
+  pull_request:
+    - name: ci-verify
+      <<: *dotnet
+      stages:
+        - name: build-and-test
+          script: |
+            set -eu
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends libfontconfig1 squashfs-tools
+            dotnet build Noqaro.slnx -c Release -p:TreatWarningsAsErrors=true
+            dotnet test Noqaro.slnx -c Release --no-build --verbosity minimal
+
+  push:
+    - name: deploy-docs
+      <<: *dotnet
+      ifModify:
+        - "docs/sdk/**"
+        - "src/Noqaro.Extensibility/**"
+        - "assets/brand/**"
+        - ".config/dotnet-tools.json"
+        - ".cnb.yml"
+      imports:
+        - https://cnb.cool/realybin/secrets/-/blob/main/env.docs.prod.yml
+      stages:
+        - name: build-docs
+          script: |
+            set -eu
+            dotnet build src/Noqaro.Extensibility/Noqaro.Extensibility.csproj -c Release -p:TreatWarningsAsErrors=true
+            dotnet tool restore
+            dotnet docfx docs/sdk/docfx.json --warningsAsErrors
+
+            rm -rf _publish
+            mkdir -p _publish/sdk
+            cp -r docs/sdk/_site/. _publish/sdk/
+            printf '%s\n' \
+              '<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/sdk/"><link rel="canonical" href="/sdk/"><title>Noqaro Docs</title></head><body><p>Redirecting to <a href="/sdk/">Noqaro SDK Docs</a>...</p></body></html>' \
+              > _publish/index.html
+            printf '%s\n' \
+              '{"name":"noqaro-docs","compatibility_date":"2026-12-01","workers_dev":false,"preview_urls":false,"assets":{"directory":"./_publish"}}' \
+              > _wrangler.json
+
+        - name: deploy-cloudflare
+          image: node:22-slim
+          script: |
+            set -eu
+            : "${CLOUDFLARE_API_TOKEN:?missing}" "${CLOUDFLARE_ACCOUNT_ID:?missing}"
+            npx --yes wrangler deploy --config _wrangler.json
+
+"v*":
+  tag_push:
+    - name: release
+      <<: *dotnet
+      imports:
+        - https://cnb.cool/realybin/secrets/-/blob/main/env.nuget.prod.yml
+      stages:
+        - name: build-and-test
+          script: |
+            set -eu
+            : "${REGISTRIES_NOQARO_NUGET:?missing}"
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends libfontconfig1 squashfs-tools
+            dotnet build Noqaro.slnx -c Release -p:TreatWarningsAsErrors=true
+            dotnet test Noqaro.slnx -c Release --no-build --verbosity minimal
+
+        - name: pack-and-push-nuget
+          script: |
+            set -eu
+            TAG_VERSION="${CNB_BRANCH#v}"
+            SUFFIX_ARG=""
+            case "$TAG_VERSION" in *-*) SUFFIX_ARG="--version-suffix ${TAG_VERSION#*-}" ;; esac
+
+            rm -rf artifacts/nuget
+            # shellcheck disable=SC2086
+            dotnet pack src/Noqaro.Sdk/Noqaro.Sdk.csproj -c Release -o artifacts/nuget $SUFFIX_ARG
+
+            TMP_CONFIG="$(mktemp)"
+            trap 'rm -f "$TMP_CONFIG"' EXIT
+            printf '<configuration><packageSources><clear /></packageSources></configuration>\n' > "$TMP_CONFIG"
+            dotnet nuget add source "https://nuget.cnb.cool/noqaro/nuget/-/packages/v3/index.json" \
+              --name noqaro-cnb --username cnb --password "$REGISTRIES_NOQARO_NUGET" \
+              --store-password-in-clear-text --configfile "$TMP_CONFIG"
+            dotnet nuget push "artifacts/nuget/*.nupkg" \
+              --source noqaro-cnb --api-key "$REGISTRIES_NOQARO_NUGET" \
+              --configfile "$TMP_CONFIG" --skip-duplicate
+
+        - name: pack-desktop
+          script: bash scripts/pack-desktop.sh "${CNB_BRANCH#v}"
+
+        - name: create-git-release
+          type: git:release
+          options:
+            tag: $CNB_BRANCH
+
+        - name: upload-release-attachments
+          image: cnbcool/attachments:latest
+          settings:
+            attachments:
+              - "artifacts/release/*.exe"
+              - "artifacts/release/*.zip"
+              - "artifacts/release/*.AppImage"

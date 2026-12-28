@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:term="using:Noqaro.Workbench.Features.Terminal"
+             xmlns:terminal="using:SvcSystems.UI.Terminal"
+             x:Class="Noqaro.Workbench.Features.Terminal.TerminalSurfaceView"
+             x:DataType="term:TerminalSessionViewModel">
+  <DockPanel>
+    <jewel:InlineBanner DockPanel.Dock="Top"
+                        IsVisible="{Binding IsExited}"
+                        Severity="Information"
+                        Text="{Binding ExitedBannerText}"
+                        CornerRadius="0"
+                        BorderThickness="0,0,0,1">
+      <jewel:InlineBanner.ActionsContent>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <HyperlinkButton Content="{sdk:Localize terminal-restart}"
+                           Command="{Binding RestartCommand}" />
+          <HyperlinkButton Content="{sdk:Localize terminal-close-tab}"
+                           Command="{Binding RequestCloseCommand}" />
+        </StackPanel>
+      </jewel:InlineBanner.ActionsContent>
+    </jewel:InlineBanner>
+
+    <Panel x:Name="ViewportPanel">
+      <terminal:TerminalControl x:Name="TerminalHost"
+                                Model="{Binding Model}"
+                                FontSize="{Binding FontSize}"
+                                Margin="8,4,2,4">
+        <terminal:TerminalControl.ContextMenu>
+          <ContextMenu x:Name="TerminalContextMenu">
+            <MenuItem Header="{sdk:Localize terminal-menu-copy}"
+                      Click="OnCopyClick" />
+            <MenuItem Header="{sdk:Localize terminal-menu-paste}"
+                      Click="OnPasteClick" />
+            <MenuItem Header="{sdk:Localize terminal-menu-select-all}"
+                      Click="OnSelectAllClick" />
+            <Separator />
+            <MenuItem Header="{sdk:Localize terminal-action-search}"
+                      Command="{Binding OpenSearchCommand}" />
+            <MenuItem Header="{sdk:Localize terminal-action-clear}"
+                      Command="{Binding ClearCommand}" />
+            <Separator />
+            <MenuItem Header="{sdk:Localize terminal-action-restart}"
+                      Command="{Binding RestartCommand}" />
+            <MenuItem Header="{sdk:Localize terminal-close-tab}"
+                      Command="{Binding RequestCloseCommand}" />
+          </ContextMenu>
+        </terminal:TerminalControl.ContextMenu>
+      </terminal:TerminalControl>
+
+      <Border x:Name="SearchBar"
+              IsVisible="{Binding IsSearchOpen}"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Top"
+              Margin="0,8,14,0"
+              Padding="6,4"
+              CornerRadius="6"
+              Background="{DynamicResource JewelPanelBackgroundBrush}"
+              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+              BorderThickness="1"
+              BoxShadow="{DynamicResource JewelPopupShadow}">
+        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <TextBox x:Name="SearchInput"
+                   Classes="search"
+                   Width="180"
+                   Text="{Binding SearchQuery, Mode=TwoWay}"
+                   PlaceholderText="{sdk:Localize terminal-search-placeholder}"
+                   KeyDown="OnSearchInputKeyDown" />
+          <TextBlock Text="{Binding SearchMatchText}"
+                     Classes="small info"
+                     FontFeatures="+tnum"
+                     MinWidth="34"
+                     TextAlignment="Center"
+                     VerticalAlignment="Center" />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.ChevronUp}"
+                                  Command="{Binding PreviousSearchMatchCommand}"
+                                  ToolTip.Tip="{sdk:Localize terminal-search-prev}" />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.ChevronDown}"
+                                  Command="{Binding NextSearchMatchCommand}"
+                                  ToolTip.Tip="{sdk:Localize terminal-search-next}" />
+          <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Close}"
+                                  Command="{Binding CloseSearchCommand}"
+                                  ToolTip.Tip="{sdk:Localize terminal-search-close}" />
+        </StackPanel>
+      </Border>
+    </Panel>
+  </DockPanel>
+</UserControl>

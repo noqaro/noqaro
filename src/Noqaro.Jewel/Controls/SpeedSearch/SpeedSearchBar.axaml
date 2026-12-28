@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <StaticResource x:Key="JewelSpeedSearchBarBorderBrush" ResourceKey="JewelDividerBrush" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <StaticResource x:Key="JewelSpeedSearchBarBorderBrush" ResourceKey="JewelSubtleSeparatorBrush" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <ControlTheme x:Key="{x:Type jewel:SpeedSearchBar}" TargetType="jewel:SpeedSearchBar">
+        <Setter Property="Background" Value="{DynamicResource JewelSpeedSearchBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelSpeedSearchBarBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinWidth" Value="140" />
+        <Setter Property="FontSize" Value="{DynamicResource JewelFontSizeRegular}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:SpeedSearchBar">
+                <jewel:JewelBorder Name="PART_Border"
+                                   Background="{TemplateBinding Background}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="{TemplateBinding BorderThickness}"
+                                   CornerRadius="{TemplateBinding CornerRadius}"
+                                   MinWidth="{TemplateBinding MinWidth}"
+                                   Padding="{TemplateBinding Padding}"
+                                   BoxShadow="{DynamicResource JewelTooltipShadow}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <jewel:Icon Key="{x:Static jewel:AllIconsKeys+General.Search}"
+                                    IconSize="16"
+                                    VerticalAlignment="Center" />
+                        <TextBlock Name="PART_QueryText"
+                                   Text="{TemplateBinding SearchText}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </jewel:JewelBorder>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:no-match">
+            <Setter Property="Foreground" Value="{DynamicResource JewelSpeedSearchErrorForegroundBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

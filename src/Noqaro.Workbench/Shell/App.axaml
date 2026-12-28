@@ -1,0 +1,15 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:editor="https://noqaro.com/editor"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:terminal="using:SvcSystems.UI.Terminal"
+             x:Class="Noqaro.Workbench.App"
+             RequestedThemeVariant="Default">
+    <Application.Styles>
+        <jewel:JewelTheme />
+        <jewel:JewelTreeDataGridTheme />
+        <editor:EditorTheme />
+        <terminal:TerminalTheme />
+        <StyleInclude Source="avares://Noqaro.Workbench/Features/Terminal/TerminalJewelTheme.axaml" />
+    </Application.Styles>
+</Application>

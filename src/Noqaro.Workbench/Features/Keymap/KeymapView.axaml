@@ -1,0 +1,584 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:keymap="using:Noqaro.Workbench.Features.Keymap"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             x:Class="Noqaro.Workbench.Features.Keymap.KeymapView"
+             x:DataType="keymap:KeymapViewModel"
+             Background="{DynamicResource JewelCanvasBackgroundBrush}"
+             Focusable="True">
+  <UserControl.Styles>
+    <Style Selector="Button.scope-focus-btn">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Grid.group-cell:pointerover Button.scope-focus-btn">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.group-title">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.unbound-source">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+
+    <Style Selector="jewel|JewelBorder.recorder-card">
+      <Setter Property="Background" Value="{DynamicResource JewelLayer2BackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelInputBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="OutlineThickness" Value="0" />
+    </Style>
+    <Style Selector="jewel|JewelBorder.recorder-card.recording">
+      <Setter Property="OutlineThickness" Value="{DynamicResource JewelOutlineWidth}" />
+      <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+    </Style>
+    <Style Selector="jewel|JewelBorder.recorder-card.recording-error">
+      <Setter Property="OutlineThickness" Value="{DynamicResource JewelOutlineWidth}" />
+      <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedErrorBrush}" />
+    </Style>
+
+    <Style Selector="Button.peer-card">
+      <Setter Property="Background" Value="{DynamicResource JewelLayer2BackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelSubtleSeparatorBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.peer-card:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource JewelHoverBackgroundBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <jewel:ToolBar DockPanel.Dock="Left" Orientation="Vertical">
+      <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.ExpandAll}"
+                              Command="{Binding ExpandAllCommand}"
+                              ToolTip.Tip="{sdk:Localize shortcuts-expand-all}" />
+      <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.CollapseAll}"
+                              Command="{Binding CollapseAllCommand}"
+                              ToolTip.Tip="{sdk:Localize shortcuts-collapse-all}" />
+      <jewel:ToolBarSeparator />
+      <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Undo}"
+                              Command="{Binding ResetAllCommand}"
+                              IsEnabled="{Binding HasModifiedBindings}"
+                              ToolTip.Tip="{sdk:Localize keymap-reset-all-tooltip}" />
+      <jewel:ToolBarSeparator />
+      <jewel:ToggleIconActionButton Icon="{x:Static icons:AllIconsKeys+Toolwindows.Documentation}"
+                                    IsChecked="{Binding IsInspectorVisible, Mode=TwoWay}"
+                                    ToolTip.Tip="{sdk:Localize keymap-toggle-inspector-tooltip}" />
+    </jewel:ToolBar>
+
+    <jewel:SplitLayout Orientation="Horizontal"
+                       SplitFraction="0.63"
+                       MinFirstSize="360"
+                       MinSecondSize="300"
+                       IsSecondVisible="{Binding IsInspectorVisible}">
+      <jewel:SplitLayout.First>
+        <Grid RowDefinitions="40,*">
+          <Border Grid.Row="0"
+                  Padding="8,0"
+                  Background="{DynamicResource JewelPanelBackgroundBrush}"
+                  BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                  BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" VerticalAlignment="Center">
+              <TextBox Grid.Column="0"
+                       Classes="search clearButton"
+                       Text="{Binding FilterText, Mode=TwoWay}"
+                       PlaceholderText="{sdk:Localize shortcuts-filter-placeholder}"
+                       VerticalAlignment="Center" />
+
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="4"
+                          VerticalAlignment="Center"
+                          IsVisible="{Binding HasKeyFilter}">
+                <jewel:Kbd Classes="compact"
+                           Keys="{Binding KeyFilterChipText}"
+                           VerticalAlignment="Center" />
+                <Button Classes="slim"
+                        Content="{Binding KeyFilterModeLabel}"
+                        Command="{Binding ToggleFilterKeyPrefixModeCommand}"
+                        IsVisible="{Binding CanToggleFilterKeyPrefixMode}"
+                        VerticalAlignment="Center" />
+                <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.CloseSmall}"
+                                        Width="22"
+                                        Height="22"
+                                        Command="{Binding ClearKeyFilterCommand}"
+                                        ToolTip.Tip="{sdk:Localize common-clear}" />
+              </StackPanel>
+
+              <ToggleButton Grid.Column="2"
+                            Classes="slim"
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding IsRecordingFilterKeys, Mode=TwoWay}"
+                            ToolTip.Tip="{sdk:Localize shortcuts-record-filter-tooltip}"
+                            AutomationProperties.Name="{sdk:Localize shortcuts-record-filter-tooltip}">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.Keyboard}"
+                              IconSize="13"
+                              VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding KeyFilterButtonLabel}" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+
+              <Panel Grid.Column="3" VerticalAlignment="Center">
+                <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Filter}"
+                                        ToolTip.Tip="{sdk:Localize keymap-filter-tooltip}"
+                                        AutomationProperties.Name="{sdk:Localize keymap-filter-tooltip}">
+                  <jewel:IconActionButton.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="2">
+                      <StackPanel Spacing="6" MinWidth="220" MaxWidth="280">
+                        <TextBlock Text="{sdk:Localize keymap-filter-section-status}"
+                                   Classes="small info"
+                                   FontWeight="SemiBold" />
+                        <ItemsControl ItemsSource="{Binding StatusFilterChoices}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="keymap:KeymapStatusFilterChoiceViewModel">
+                              <RadioButton GroupName="KeymapStatusFilter"
+                                           Content="{Binding Label}"
+                                           IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                           Command="{Binding SelectCommand}"
+                                           Margin="0,1" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Separator Margin="0,2" />
+
+                        <TextBlock Text="{sdk:Localize keymap-filter-section-scope}"
+                                   Classes="small info"
+                                   FontWeight="SemiBold" />
+                        <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                          <ItemsControl ItemsSource="{Binding ScopeFilterChoices}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="keymap:KeymapScopeFilterChoiceViewModel">
+                                <StackPanel Spacing="2">
+                                  <TextBlock Text="{Binding GroupHeader}"
+                                             Classes="small info"
+                                             Margin="0,4,0,1"
+                                             IsVisible="{Binding ShowGroupHeader}" />
+                                  <RadioButton GroupName="KeymapScopeFilter"
+                                               IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                               Command="{Binding SelectCommand}"
+                                               HorizontalContentAlignment="Stretch"
+                                               Margin="0,1">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                      <jewel:Icon Grid.Column="0"
+                                                  IconSize="13"
+                                                  shell:WorkbenchIcons.Source="{Binding Icon}"
+                                                  VerticalAlignment="Center" />
+                                      <TextBlock Grid.Column="1"
+                                                 Text="{Binding Title}"
+                                                 TextTrimming="CharacterEllipsis"
+                                                 VerticalAlignment="Center" />
+                                      <TextBlock Grid.Column="2"
+                                                 Text="{Binding DetailText}"
+                                                 Classes="small info"
+                                                 FontFeatures="+tnum"
+                                                 IsVisible="{Binding HasDetail}"
+                                                 VerticalAlignment="Center" />
+                                    </Grid>
+                                  </RadioButton>
+                                </StackPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </ScrollViewer>
+
+                        <Separator Margin="0,2" IsVisible="{Binding HasActiveFilters}" />
+
+                        <Button Classes="slim"
+                                HorizontalAlignment="Stretch"
+                                Content="{sdk:Localize shortcuts-clear-filters}"
+                                Command="{Binding ClearFiltersCommand}"
+                                IsVisible="{Binding HasActiveFilters}" />
+                      </StackPanel>
+                    </Flyout>
+                  </jewel:IconActionButton.Flyout>
+                </jewel:IconActionButton>
+
+                <jewel:Badge Classes="blue"
+                             Text="{Binding ActivePopoverFilterCountText}"
+                             IsVisible="{Binding HasPopoverFilters}"
+                             IsHitTestVisible="False"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Top"
+                             Margin="0,-3,-3,0" />
+              </Panel>
+            </Grid>
+          </Border>
+
+          <Panel Grid.Row="1">
+            <jewel:EmptyState VerticalAlignment="Center"
+                              IsVisible="{Binding IsEmpty}"
+                              Text="{sdk:Localize shortcuts-empty-title}"
+                              Description="{sdk:Localize shortcuts-empty-description}"
+                              ActionText="{sdk:Localize shortcuts-clear-filters}"
+                              ActionCommand="{Binding ClearFiltersCommand}" />
+
+            <jewel:TreeDataGrid x:Name="KeymapGrid"
+                                ItemsSource="{Binding RootNodes}"
+                                SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                                SelectionMode="Row"
+                                CanUserResizeColumns="True"
+                                CanUserSortColumns="False"
+                                jewel:SpeedSearch.IsEnabled="True"
+                                IsVisible="{Binding HasRows}"
+                                DoubleTapped="OnGridDoubleTapped">
+              <jewel:TreeDataGrid.ContextMenu>
+                <ContextMenu IsEnabled="{Binding HasSelection}">
+                  <MenuItem Header="{Binding ChangeButtonLabel}"
+                            Command="{Binding ToggleChangeCommand}" />
+                  <MenuItem Header="{sdk:Localize common-clear}"
+                            Command="{Binding ClearSelectedCommand}"
+                            IsEnabled="{Binding CanClearSelected}" />
+                  <MenuItem Header="{sdk:Localize shortcuts-menu-reset-default}"
+                            Command="{Binding ResetSelectedCommand}"
+                            IsEnabled="{Binding CanResetSelected}" />
+                  <Separator />
+                  <MenuItem Header="{sdk:Localize shortcuts-action-copy-id}"
+                            Command="{Binding CopySelectedIdCommand}"
+                            IsEnabled="{Binding CanCopySelectedId}" />
+                </ContextMenu>
+              </jewel:TreeDataGrid.ContextMenu>
+
+              <jewel:TreeDataGridHierarchicalExpanderColumn x:DataType="keymap:KeyBindingRowViewModel"
+                                                            Header="{sdk:Localize shortcuts-column-command}"
+                                                            Width="2.1*"
+                                                            ChildrenBinding="{Binding Children}"
+                                                            HasChildrenBinding="{Binding IsGroup}"
+                                                            IsExpandedBinding="{Binding IsExpanded}">
+                <jewel:TreeDataGridTemplateColumn>
+                  <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="keymap:KeyBindingRowViewModel">
+                      <Grid Classes="group-cell"
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="8"
+                            VerticalAlignment="Center"
+                            ToolTip.Tip="{Binding TooltipText}">
+                        <StackPanel Grid.Column="0"
+                                    Orientation="Horizontal"
+                                    Spacing="6"
+                                    VerticalAlignment="Center">
+                          <jewel:Icon IconSize="14"
+                                      shell:WorkbenchIcons.Source="{Binding Icon}"
+                                      VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Title}"
+                                     Classes.group-title="{Binding IsGroup}"
+                                     VerticalAlignment="Center"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding OriginSubtitle}"
+                                     Classes="small info"
+                                     IsVisible="{Binding HasOriginSubtitle}"
+                                     VerticalAlignment="Center"
+                                     TextTrimming="CharacterEllipsis" />
+                          <Border IsVisible="{Binding IsGroup}"
+                                  VerticalAlignment="Center"
+                                  Background="{DynamicResource JewelLayer2BackgroundBrush}"
+                                  BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                                  BorderThickness="1"
+                                  CornerRadius="4"
+                                  Padding="5,0">
+                            <TextBlock Classes="small info"
+                                       FontFeatures="+tnum"
+                                       Text="{Binding CountText}" />
+                          </Border>
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                                Classes="slim scope-focus-btn"
+                                Content="{Binding FocusActionLabel}"
+                                Command="{Binding ToggleScopeFocusCommand}"
+                                IsVisible="{Binding IsGroup}"
+                                VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </jewel:TreeDataGridTemplateColumn.CellTemplate>
+                </jewel:TreeDataGridTemplateColumn>
+              </jewel:TreeDataGridHierarchicalExpanderColumn>
+
+              <jewel:TreeDataGridTemplateColumn Header="{sdk:Localize shortcuts-column-keybinding}" Width="1.35*">
+                <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="keymap:KeyBindingRowViewModel">
+                    <Panel VerticalAlignment="Center" IsVisible="{Binding IsLeaf}">
+                      <jewel:Badge Classes="blue-secondary square"
+                                   Text="{Binding RecordingPrompt}"
+                                   IsVisible="{Binding IsRecording}" />
+
+                      <StackPanel Orientation="Horizontal"
+                                  Spacing="6"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding ShowBadge}">
+                        <jewel:Kbd Classes="compact"
+                                   Keys="{Binding Gesture}"
+                                   VerticalAlignment="Center" />
+                        <jewel:Badge Classes="gray-secondary square"
+                                     Text="{Binding SharedBadgeText}"
+                                     ToolTip.Tip="{Binding SharedTooltipText}"
+                                     IsVisible="{Binding IsSharedAcrossScopes}"
+                                     VerticalAlignment="Center" />
+                      </StackPanel>
+
+                      <TextBlock Text="—"
+                                 Classes="small info"
+                                 Opacity="0.55"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding ShowUnbound}" />
+                    </Panel>
+                  </DataTemplate>
+                </jewel:TreeDataGridTemplateColumn.CellTemplate>
+              </jewel:TreeDataGridTemplateColumn>
+
+              <jewel:TreeDataGridTemplateColumn Header="{sdk:Localize shortcuts-column-source}" Width="92">
+                <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="keymap:KeyBindingRowViewModel">
+                    <Panel VerticalAlignment="Center" IsVisible="{Binding IsLeaf}">
+                      <jewel:Badge Classes="blue-secondary square"
+                                   Text="{Binding SourceLabel}"
+                                   IsVisible="{Binding IsModified}"
+                                   VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding SourceLabel}"
+                                 Classes="small info"
+                                 Classes.unbound-source="{Binding !HasGesture}"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding ShowPlainSource}" />
+                    </Panel>
+                  </DataTemplate>
+                </jewel:TreeDataGridTemplateColumn.CellTemplate>
+              </jewel:TreeDataGridTemplateColumn>
+            </jewel:TreeDataGrid>
+          </Panel>
+        </Grid>
+      </jewel:SplitLayout.First>
+
+      <jewel:SplitLayout.Second>
+        <Border Background="{DynamicResource JewelPanelBackgroundBrush}">
+          <Panel>
+            <StackPanel Spacing="10"
+                        Margin="16,20"
+                        IsVisible="{Binding !HasSelection}">
+              <StackPanel Orientation="Horizontal"
+                          Spacing="8"
+                          IsVisible="{Binding HasGroupSelection}">
+                <jewel:Icon IconSize="16"
+                            shell:WorkbenchIcons.Source="{Binding SelectedIcon}"
+                            VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectedTitle}"
+                           Classes="h3"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <jewel:Badge Classes="gray-secondary square"
+                             Text="{Binding SelectedGroupCountText}"
+                             VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Text="{Binding SelectedGroupOrigin}"
+                         Classes="small info"
+                         IsVisible="{Binding HasSelectedGroupOrigin}" />
+              <TextBlock Text="{sdk:Localize keymap-no-selection-description}"
+                         Classes="info"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Grid RowDefinitions="40,*" IsVisible="{Binding HasSelection}">
+              <Border Grid.Row="0"
+                      Padding="12,0"
+                      BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                      BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <StackPanel Grid.Column="0"
+                              Orientation="Horizontal"
+                              Spacing="6"
+                              VerticalAlignment="Center"
+                              ClipToBounds="True">
+                    <jewel:Icon IconSize="14"
+                                shell:WorkbenchIcons.Source="{Binding SelectedIcon}"
+                                VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding SelectedTitle}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+
+                  <StackPanel Grid.Column="1"
+                              Orientation="Horizontal"
+                              Spacing="2"
+                              VerticalAlignment="Center">
+                    <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Undo}"
+                                            Command="{Binding ResetSelectedCommand}"
+                                            IsEnabled="{Binding CanResetSelected}"
+                                            ToolTip.Tip="{sdk:Localize shortcuts-action-reset-tooltip}" />
+                    <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Delete}"
+                                            Command="{Binding ClearSelectedCommand}"
+                                            IsEnabled="{Binding CanClearSelected}"
+                                            ToolTip.Tip="{sdk:Localize shortcuts-action-clear-tooltip}" />
+                    <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Copy}"
+                                            Command="{Binding CopySelectedIdCommand}"
+                                            IsEnabled="{Binding CanCopySelectedId}"
+                                            ToolTip.Tip="{sdk:Localize shortcuts-action-copy-id}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <ScrollViewer Grid.Row="1"
+                            VerticalScrollBarVisibility="Auto"
+                            Padding="14,12">
+                <StackPanel Spacing="12">
+                  <WrapPanel ItemSpacing="6" LineSpacing="6">
+                    <jewel:Badge Classes="gray-secondary square"
+                                 Text="{Binding SelectedScopeTitle}" />
+                    <jewel:Badge Classes="blue-secondary square"
+                                 Text="{Binding SelectedSourceLabel}"
+                                 IsVisible="{Binding SelectedIsModified}" />
+                    <jewel:Badge Classes="gray-secondary square"
+                                 Text="{Binding SelectedSourceLabel}"
+                                 IsVisible="{Binding !SelectedIsModified}" />
+                    <TextBlock Text="{Binding SelectedDefaultHint}"
+                               Classes="small info"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding ShowSelectedDefaultHint}" />
+                  </WrapPanel>
+
+                  <TextBlock Text="{Binding SelectedDescription}"
+                             Classes="info"
+                             TextWrapping="Wrap"
+                             IsVisible="{Binding HasSelectedDescription}" />
+
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0"
+                               Text="{sdk:Localize shortcuts-column-identifier}"
+                               Classes="small info"
+                               VerticalAlignment="Center" />
+                    <SelectableTextBlock Grid.Column="1"
+                                         Text="{Binding SelectedIdText}"
+                                         Classes="small mono"
+                                         VerticalAlignment="Center"
+                                         TextWrapping="Wrap" />
+                  </Grid>
+
+                  <jewel:GroupHeader Text="{sdk:Localize keymap-section-binding}" />
+
+                  <jewel:JewelBorder Classes="recorder-card"
+                                     Classes.recording="{Binding ShowRecordingFocusOutline}"
+                                     Classes.recording-error="{Binding ShowRecordingErrorOutline}">
+                    <Panel>
+                      <Grid ColumnDefinitions="*,Auto"
+                            ColumnSpacing="8"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding !IsRecordingBinding}">
+                        <Panel Grid.Column="0" VerticalAlignment="Center">
+                          <jewel:Kbd Keys="{Binding SelectedGesture}"
+                                     IsVisible="{Binding SelectedHasGesture}"
+                                     VerticalAlignment="Center" />
+                          <TextBlock Text="{sdk:Localize shortcuts-source-unbound}"
+                                     Classes="info"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding !SelectedHasGesture}" />
+                        </Panel>
+
+                        <Button Grid.Column="1"
+                                Classes="default slim"
+                                Content="{sdk:Localize keymap-action-record}"
+                                Command="{Binding ToggleChangeCommand}"
+                                jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Keyboard}"
+                                jewel:ButtonAssist.IconSize="13"
+                                VerticalAlignment="Center" />
+                      </Grid>
+
+                      <StackPanel Spacing="10"
+                                  IsVisible="{Binding IsRecordingBinding}">
+                        <Panel MinHeight="26" VerticalAlignment="Center">
+                          <TextBlock Text="{sdk:Localize shortcuts-recording-placeholder}"
+                                     Classes="info"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding !HasPendingChord}" />
+
+                          <WrapPanel ItemSpacing="4"
+                                     LineSpacing="4"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding HasPendingChord}">
+                            <jewel:Kbd Keys="{Binding PendingChordGesture}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{sdk:Localize keymap-recording-second-chord-placeholder}"
+                                       Classes="small info"
+                                       VerticalAlignment="Center" />
+                          </WrapPanel>
+                        </Panel>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <TextBlock Grid.Column="0"
+                                     Text="{Binding RecordingHint}"
+                                     Classes="small info"
+                                     TextWrapping="Wrap"
+                                     VerticalAlignment="Center" />
+
+                          <StackPanel Grid.Column="1"
+                                      Orientation="Horizontal"
+                                      Spacing="6"
+                                      VerticalAlignment="Center">
+                            <Button Classes="default slim"
+                                    Content="{sdk:Localize common-save}"
+                                    Command="{Binding SavePendingChordCommand}"
+                                    IsVisible="{Binding HasPendingChord}" />
+                            <Button Classes="slim"
+                                    Content="{sdk:Localize common-cancel}"
+                                    Command="{Binding CancelRecordingCommand}" />
+                          </StackPanel>
+                        </Grid>
+                      </StackPanel>
+                    </Panel>
+                  </jewel:JewelBorder>
+
+                  <jewel:InlineBanner Severity="Error"
+                                      Text="{Binding ErrorMessage}"
+                                      IsVisible="{Binding HasError}" />
+
+                  <jewel:InlineBanner Severity="Information"
+                                      Text="{Binding CoexistenceInfoMessage}"
+                                      IsVisible="{Binding HasCoexistenceInfo}" />
+
+                  <StackPanel Spacing="8" IsVisible="{Binding HasSameKeyPeers}">
+                    <jewel:GroupHeader Text="{sdk:Localize keymap-section-same-key}" />
+
+                    <ItemsControl ItemsSource="{Binding SameKeyPeers}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="keymap:SameKeyPeerViewModel">
+                          <Button Classes="peer-card"
+                                  Command="{Binding NavigateCommand}"
+                                  Margin="0,0,0,6">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                              <jewel:Icon Grid.Column="0"
+                                          IconSize="14"
+                                          shell:WorkbenchIcons.Source="{Binding Icon}"
+                                          VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding CommandTitle}"
+                                           FontWeight="Medium"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding ScopeTitle}"
+                                           Classes="small info"
+                                           TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                              <jewel:Badge Grid.Column="2"
+                                           Classes="gray-secondary square"
+                                           Text="{Binding RelationLabel}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </Panel>
+        </Border>
+      </jewel:SplitLayout.Second>
+    </jewel:SplitLayout>
+  </DockPanel>
+</UserControl>

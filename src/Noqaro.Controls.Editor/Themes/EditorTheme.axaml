@@ -1,0 +1,464 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:jewel="https://noqaro.com/jewel"
+        xmlns:editor="https://noqaro.com/editor"
+        x:Class="Noqaro.Controls.Editor.Themes.EditorTheme">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#1E1F22" />
+          <SolidColorBrush x:Key="EditorForegroundBrush" Color="#BCBEC4" />
+          <SolidColorBrush x:Key="EditorBorderBrush" Color="#2B2D30" />
+          <SolidColorBrush x:Key="EditorGutterBackgroundBrush" Color="#1E1F22" />
+          <SolidColorBrush x:Key="EditorGutterBorderBrush" Color="#2B2D30" />
+          <SolidColorBrush x:Key="EditorGutterForegroundBrush" Color="#5A5D63" />
+          <SolidColorBrush x:Key="EditorGutterActiveForegroundBrush" Color="#CED0D6" />
+          <SolidColorBrush x:Key="EditorActiveLineBackgroundBrush" Color="#26282E" />
+          <SolidColorBrush x:Key="EditorSelectionBackgroundBrush" Color="#662E55A3" />
+          <SolidColorBrush x:Key="EditorSelectionUnfocusedBackgroundBrush" Color="#40393B40" />
+          <SolidColorBrush x:Key="EditorCaretBrush" Color="#CED0D6" />
+          <SolidColorBrush x:Key="EditorIndentGuideBrush" Color="#2E3035" />
+          <SolidColorBrush x:Key="EditorActiveIndentGuideBrush" Color="#626775" />
+          <SolidColorBrush x:Key="EditorRulerBrush" Color="#2B2E36" />
+          <SolidColorBrush x:Key="EditorWhitespaceBrush" Color="#4C5058" />
+          <SolidColorBrush x:Key="EditorInlayBackgroundBrush" Color="#2B2D30" />
+          <SolidColorBrush x:Key="EditorInlayForegroundBrush" Color="#868A91" />
+          <SolidColorBrush x:Key="EditorCodeLensForegroundBrush" Color="#7A7E85" />
+          <SolidColorBrush x:Key="EditorCodeLensHoverForegroundBrush" Color="#56A8F5" />
+          <SolidColorBrush x:Key="EditorFoldBadgeBackgroundBrush" Color="#31343B" />
+          <SolidColorBrush x:Key="EditorFoldBadgeForegroundBrush" Color="#9DA0A8" />
+          <SolidColorBrush x:Key="EditorGhostTextForegroundBrush" Color="#6F737A" />
+          <SolidColorBrush x:Key="EditorCompositionUnderlineBrush" Color="#56A8F5" />
+          <SolidColorBrush x:Key="EditorErrorSquiggleBrush" Color="#F75464" />
+          <SolidColorBrush x:Key="EditorWarningSquiggleBrush" Color="#E0B245" />
+          <SolidColorBrush x:Key="EditorInfoSquiggleBrush" Color="#56A8F5" />
+          <SolidColorBrush x:Key="EditorHintSquiggleBrush" Color="#6F737A" />
+          <SolidColorBrush x:Key="EditorBracketMatchBackgroundBrush" Color="#334B6EAF" />
+          <SolidColorBrush x:Key="EditorBracketMatchBorderBrush" Color="#548AF7" />
+          <SolidColorBrush x:Key="EditorSearchMatchBackgroundBrush" Color="#48E0B245" />
+          <SolidColorBrush x:Key="EditorActiveSearchMatchBackgroundBrush" Color="#80E0B245" />
+          <SolidColorBrush x:Key="EditorActiveSearchMatchBorderBrush" Color="#DCE0B245" />
+          <SolidColorBrush x:Key="EditorTabstopBackgroundBrush" Color="#2C56A8F5" />
+          <SolidColorBrush x:Key="EditorTabstopBorderBrush" Color="#B456A8F5" />
+          <SolidColorBrush x:Key="EditorDocumentHighlightReadBrush" Color="#333574F0" />
+          <SolidColorBrush x:Key="EditorDocumentHighlightWriteBrush" Color="#3D499C54" />
+          <SolidColorBrush x:Key="EditorStickyHeaderBackgroundBrush" Color="#232529" />
+          <SolidColorBrush x:Key="EditorStickyHeaderBorderBrush" Color="#32353C" />
+          <SolidColorBrush x:Key="EditorOverviewViewportBrush" Color="#26CED0D6" />
+          <SolidColorBrush x:Key="EditorDiffAddedLineBackgroundBrush" Color="#38296B3D" />
+          <SolidColorBrush x:Key="EditorDiffDeletedLineBackgroundBrush" Color="#38802C36" />
+          <SolidColorBrush x:Key="EditorDiffAddedWordBackgroundBrush" Color="#66388E52" />
+          <SolidColorBrush x:Key="EditorDiffDeletedWordBackgroundBrush" Color="#66B5404D" />
+          <SolidColorBrush x:Key="EditorDiffDiagonalHatchBrush" Color="#31343B" />
+          <SolidColorBrush x:Key="EditorRainbowBracket1Brush" Color="#E5C07B" />
+          <SolidColorBrush x:Key="EditorRainbowBracket2Brush" Color="#C678DD" />
+          <SolidColorBrush x:Key="EditorRainbowBracket3Brush" Color="#56A8F5" />
+          <SolidColorBrush x:Key="EditorRainbowBracket4Brush" Color="#56B6C2" />
+          <SolidColorBrush x:Key="EditorSyntaxKeywordBrush" Color="#CF8E6D" />
+          <SolidColorBrush x:Key="EditorSyntaxControlKeywordBrush" Color="#D886E8" />
+          <SolidColorBrush x:Key="EditorSyntaxTypeBrush" Color="#56B6C2" />
+          <SolidColorBrush x:Key="EditorSyntaxFunctionBrush" Color="#56A8F5" />
+          <SolidColorBrush x:Key="EditorSyntaxVariableBrush" Color="#BCBEC4" />
+          <SolidColorBrush x:Key="EditorSyntaxParameterBrush" Color="#E5C07B" />
+          <SolidColorBrush x:Key="EditorSyntaxPropertyBrush" Color="#C77DBB" />
+          <SolidColorBrush x:Key="EditorSyntaxStringBrush" Color="#6AAB73" />
+          <SolidColorBrush x:Key="EditorSyntaxNumberBrush" Color="#2AACB8" />
+          <SolidColorBrush x:Key="EditorSyntaxCommentBrush" Color="#7A7E85" />
+          <SolidColorBrush x:Key="EditorSyntaxOperatorBrush" Color="#BCBEC4" />
+          <SolidColorBrush x:Key="EditorSyntaxPunctuationBrush" Color="#9DA0A8" />
+          <SolidColorBrush x:Key="EditorSyntaxAttributeBrush" Color="#B3AE60" />
+          <SolidColorBrush x:Key="EditorSearchMatchBrush" Color="#619955" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="EditorForegroundBrush" Color="#080808" />
+          <SolidColorBrush x:Key="EditorBorderBrush" Color="#EBECF0" />
+          <SolidColorBrush x:Key="EditorGutterBackgroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="EditorGutterBorderBrush" Color="#EBECF0" />
+          <SolidColorBrush x:Key="EditorGutterForegroundBrush" Color="#AEB3C2" />
+          <SolidColorBrush x:Key="EditorGutterActiveForegroundBrush" Color="#080808" />
+          <SolidColorBrush x:Key="EditorActiveLineBackgroundBrush" Color="#F5F7FA" />
+          <SolidColorBrush x:Key="EditorSelectionBackgroundBrush" Color="#55A6D2FF" />
+          <SolidColorBrush x:Key="EditorSelectionUnfocusedBackgroundBrush" Color="#44D4D8E0" />
+          <SolidColorBrush x:Key="EditorCaretBrush" Color="#080808" />
+          <SolidColorBrush x:Key="EditorIndentGuideBrush" Color="#EBECF0" />
+          <SolidColorBrush x:Key="EditorActiveIndentGuideBrush" Color="#969DB0" />
+          <SolidColorBrush x:Key="EditorRulerBrush" Color="#ECEEF3" />
+          <SolidColorBrush x:Key="EditorWhitespaceBrush" Color="#BFC4D0" />
+          <SolidColorBrush x:Key="EditorInlayBackgroundBrush" Color="#EBECF0" />
+          <SolidColorBrush x:Key="EditorInlayForegroundBrush" Color="#6C707E" />
+          <SolidColorBrush x:Key="EditorCodeLensForegroundBrush" Color="#6C707E" />
+          <SolidColorBrush x:Key="EditorCodeLensHoverForegroundBrush" Color="#3574F0" />
+          <SolidColorBrush x:Key="EditorFoldBadgeBackgroundBrush" Color="#E6E8EE" />
+          <SolidColorBrush x:Key="EditorFoldBadgeForegroundBrush" Color="#5A5D6B" />
+          <SolidColorBrush x:Key="EditorGhostTextForegroundBrush" Color="#9DA0A8" />
+          <SolidColorBrush x:Key="EditorCompositionUnderlineBrush" Color="#3574F0" />
+          <SolidColorBrush x:Key="EditorErrorSquiggleBrush" Color="#E53935" />
+          <SolidColorBrush x:Key="EditorWarningSquiggleBrush" Color="#D9822B" />
+          <SolidColorBrush x:Key="EditorInfoSquiggleBrush" Color="#3574F0" />
+          <SolidColorBrush x:Key="EditorHintSquiggleBrush" Color="#8C8C8C" />
+          <SolidColorBrush x:Key="EditorBracketMatchBackgroundBrush" Color="#3393D9D9" />
+          <SolidColorBrush x:Key="EditorBracketMatchBorderBrush" Color="#3574F0" />
+          <SolidColorBrush x:Key="EditorSearchMatchBackgroundBrush" Color="#40FFCC33" />
+          <SolidColorBrush x:Key="EditorActiveSearchMatchBackgroundBrush" Color="#78FFB800" />
+          <SolidColorBrush x:Key="EditorActiveSearchMatchBorderBrush" Color="#D8D9822B" />
+          <SolidColorBrush x:Key="EditorTabstopBackgroundBrush" Color="#243574F0" />
+          <SolidColorBrush x:Key="EditorTabstopBorderBrush" Color="#A83574F0" />
+          <SolidColorBrush x:Key="EditorDocumentHighlightReadBrush" Color="#2A3574F0" />
+          <SolidColorBrush x:Key="EditorDocumentHighlightWriteBrush" Color="#2E369650" />
+          <SolidColorBrush x:Key="EditorStickyHeaderBackgroundBrush" Color="#F8F9FC" />
+          <SolidColorBrush x:Key="EditorStickyHeaderBorderBrush" Color="#DCE0E8" />
+          <SolidColorBrush x:Key="EditorOverviewViewportBrush" Color="#22383A42" />
+          <SolidColorBrush x:Key="EditorDiffAddedLineBackgroundBrush" Color="#44A8E6B8" />
+          <SolidColorBrush x:Key="EditorDiffDeletedLineBackgroundBrush" Color="#44F7B7BE" />
+          <SolidColorBrush x:Key="EditorDiffAddedWordBackgroundBrush" Color="#6670D28B" />
+          <SolidColorBrush x:Key="EditorDiffDeletedWordBackgroundBrush" Color="#66F0828E" />
+          <SolidColorBrush x:Key="EditorDiffDiagonalHatchBrush" Color="#DCE0E8" />
+          <SolidColorBrush x:Key="EditorRainbowBracket1Brush" Color="#986801" />
+          <SolidColorBrush x:Key="EditorRainbowBracket2Brush" Color="#A626A4" />
+          <SolidColorBrush x:Key="EditorRainbowBracket3Brush" Color="#2065D1" />
+          <SolidColorBrush x:Key="EditorRainbowBracket4Brush" Color="#0184BC" />
+          <SolidColorBrush x:Key="EditorSyntaxKeywordBrush" Color="#0033B3" />
+          <SolidColorBrush x:Key="EditorSyntaxControlKeywordBrush" Color="#871094" />
+          <SolidColorBrush x:Key="EditorSyntaxTypeBrush" Color="#00627A" />
+          <SolidColorBrush x:Key="EditorSyntaxFunctionBrush" Color="#00627A" />
+          <SolidColorBrush x:Key="EditorSyntaxVariableBrush" Color="#080808" />
+          <SolidColorBrush x:Key="EditorSyntaxParameterBrush" Color="#4A5058" />
+          <SolidColorBrush x:Key="EditorSyntaxPropertyBrush" Color="#871094" />
+          <SolidColorBrush x:Key="EditorSyntaxStringBrush" Color="#067D17" />
+          <SolidColorBrush x:Key="EditorSyntaxNumberBrush" Color="#1750EB" />
+          <SolidColorBrush x:Key="EditorSyntaxCommentBrush" Color="#8C8C8C" />
+          <SolidColorBrush x:Key="EditorSyntaxOperatorBrush" Color="#080808" />
+          <SolidColorBrush x:Key="EditorSyntaxPunctuationBrush" Color="#383A42" />
+          <SolidColorBrush x:Key="EditorSyntaxAttributeBrush" Color="#9E880D" />
+          <SolidColorBrush x:Key="EditorSearchMatchBrush" Color="#32593D" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <ControlTheme x:Key="{x:Type editor:EditorSearchHeaderBar}" TargetType="editor:EditorSearchHeaderBar">
+        <Setter Property="Background" Value="{DynamicResource JewelPanelBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelSubtleSeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="Template">
+          <ControlTemplate TargetType="editor:EditorSearchHeaderBar">
+            <jewel:JewelBorder Background="{TemplateBinding Background}"
+                               BorderBrush="{TemplateBinding BorderBrush}"
+                               BorderThickness="{TemplateBinding BorderThickness}"
+                               Padding="{TemplateBinding Padding}">
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="24,Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="4" VerticalAlignment="Center">
+                  <jewel:IconActionButton x:Name="PART_ExpandButton"
+                                          Grid.Column="0"
+                                          Icon="{x:Static jewel:AllIconsKeys+General.ChevronRight}"
+                                          IconSize="16"
+                                          Width="24"
+                                          Height="24"
+                                          MinWidth="24"
+                                          MinHeight="24"
+                                          Focusable="False" />
+
+                  <TextBox x:Name="PART_SearchBox"
+                           Grid.Column="1"
+                           Classes="search clearButton"
+                           Width="310"
+                           MinHeight="26">
+                    <TextBox.InnerRightContent>
+                      <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <jewel:ToggleIconActionButton x:Name="PART_MatchCaseToggle"
+                                                      Icon="{x:Static jewel:AllIconsKeys+Inline.MatchCase}"
+                                                      IconSize="16"
+                                                      Width="20"
+                                                      Height="20"
+                                                      MinWidth="20"
+                                                      MinHeight="20"
+                                                      Padding="2"
+                                                      Focusable="False" />
+                        <jewel:ToggleIconActionButton x:Name="PART_WholeWordToggle"
+                                                      Icon="{x:Static jewel:AllIconsKeys+Inline.ExactWords}"
+                                                      IconSize="16"
+                                                      Width="20"
+                                                      Height="20"
+                                                      MinWidth="20"
+                                                      MinHeight="20"
+                                                      Padding="2"
+                                                      Focusable="False" />
+                        <jewel:ToggleIconActionButton x:Name="PART_RegexToggle"
+                                                      Icon="{x:Static jewel:AllIconsKeys+Inline.Regex}"
+                                                      IconSize="16"
+                                                      Width="20"
+                                                      Height="20"
+                                                      MinWidth="20"
+                                                      MinHeight="20"
+                                                      Padding="2"
+                                                      Focusable="False" />
+                      </StackPanel>
+                    </TextBox.InnerRightContent>
+                  </TextBox>
+
+                  <jewel:ToggleIconActionButton x:Name="PART_InSelectionToggle"
+                                                Grid.Column="2"
+                                                Icon="{x:Static jewel:AllIconsKeys+Actions.InSelection}"
+                                                IconSize="16"
+                                                Width="24"
+                                                Height="24"
+                                                MinWidth="24"
+                                                MinHeight="24"
+                                                Focusable="False" />
+
+                  <TextBlock x:Name="PART_MatchCountText"
+                             Grid.Column="3"
+                             Classes="medium info"
+                             Margin="6,0,4,0"
+                             MinWidth="68"
+                             VerticalAlignment="Center" />
+
+                  <jewel:IconActionButton x:Name="PART_PrevButton"
+                                          Grid.Column="4"
+                                          Icon="{x:Static jewel:AllIconsKeys+General.Up}"
+                                          IconSize="16"
+                                          Width="24"
+                                          Height="24"
+                                          MinWidth="24"
+                                          MinHeight="24"
+                                          Focusable="False" />
+
+                  <jewel:IconActionButton x:Name="PART_NextButton"
+                                          Grid.Column="5"
+                                          Icon="{x:Static jewel:AllIconsKeys+General.Down}"
+                                          IconSize="16"
+                                          Width="24"
+                                          Height="24"
+                                          MinWidth="24"
+                                          MinHeight="24"
+                                          Focusable="False" />
+
+                  <jewel:IconActionButton x:Name="PART_CloseButton"
+                                          Grid.Column="7"
+                                          Icon="{x:Static jewel:AllIconsKeys+General.CloseSmall}"
+                                          IconSize="16"
+                                          Width="24"
+                                          Height="24"
+                                          MinWidth="24"
+                                          MinHeight="24"
+                                          Focusable="False"
+                                          HorizontalAlignment="Right" />
+                </Grid>
+
+                <Grid x:Name="PART_ReplaceRow"
+                      ColumnDefinitions="24,Auto,Auto,Auto,*"
+                      ColumnSpacing="4"
+                      VerticalAlignment="Center"
+                      IsVisible="False">
+                  <TextBox x:Name="PART_ReplaceBox"
+                           Grid.Column="1"
+                           Classes="clearButton"
+                           Width="310"
+                           MinHeight="26">
+                    <TextBox.InnerLeftContent>
+                      <jewel:Icon Key="{x:Static jewel:AllIconsKeys+Actions.Replace}"
+                                  IconSize="16"
+                                  VerticalAlignment="Center" />
+                    </TextBox.InnerLeftContent>
+                    <TextBox.InnerRightContent>
+                      <jewel:ToggleIconActionButton x:Name="PART_PreserveCaseToggle"
+                                                    Icon="{x:Static jewel:AllIconsKeys+Inline.PreserveCase}"
+                                                    IconSize="16"
+                                                    Width="20"
+                                                    Height="20"
+                                                    MinWidth="20"
+                                                    MinHeight="20"
+                                                    Padding="2"
+                                                    Focusable="False" />
+                    </TextBox.InnerRightContent>
+                  </TextBox>
+
+                  <Button x:Name="PART_ReplaceOneButton"
+                          Grid.Column="2"
+                          Classes="slim"
+                          Focusable="False" />
+
+                  <Button x:Name="PART_ReplaceAllButton"
+                          Grid.Column="3"
+                          Classes="slim"
+                          Focusable="False" />
+                </Grid>
+              </StackPanel>
+            </jewel:JewelBorder>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type editor:EditorView}" TargetType="editor:EditorView">
+        <Setter Property="Background" Value="{DynamicResource EditorBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    ClipToBounds="True">
+              <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*,Auto">
+                <editor:EditorSearchHeaderBar x:Name="PART_SearchBar"
+                                              Grid.Row="0"
+                                              Grid.ColumnSpan="3" />
+                <editor:EditorGutter x:Name="PART_Gutter"
+                                     Grid.Row="1"
+                                     Grid.Column="0" />
+                <ScrollViewer x:Name="PART_ScrollViewer"
+                              Grid.Row="1"
+                              Grid.Column="1"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                  <editor:EditorSurface x:Name="PART_Surface" />
+                </ScrollViewer>
+                <editor:EditorStickyHeader x:Name="PART_StickyHeader"
+                                           Grid.Row="1"
+                                           Grid.Column="0"
+                                           Grid.ColumnSpan="2"
+                                           VerticalAlignment="Top"
+                                           ZIndex="4" />
+                <editor:EditorOverviewRuler x:Name="PART_OverviewRuler"
+                                            Grid.Row="1"
+                                            Grid.Column="2" />
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type editor:DiffEditorView}" TargetType="editor:DiffEditorView">
+        <Setter Property="Background" Value="{DynamicResource EditorBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource EditorBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+          <ControlTemplate TargetType="editor:DiffEditorView">
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    ClipToBounds="True">
+              <Grid RowDefinitions="Auto,*">
+                <Border x:Name="PART_Toolbar"
+                        Grid.Row="0"
+                        Background="{DynamicResource JewelPanelBackgroundBrush}"
+                        BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="8,4">
+                  <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="4" VerticalAlignment="Center">
+                    <TextBlock x:Name="PART_SummaryText"
+                               Grid.Column="0"
+                               Classes="medium info"
+                               Margin="2,0,8,0"
+                               VerticalAlignment="Center" />
+                    <jewel:IconActionButton x:Name="PART_PrevHunkButton"
+                                            Grid.Column="1"
+                                            Icon="{x:Static jewel:AllIconsKeys+General.Up}"
+                                            IconSize="16"
+                                            Width="24"
+                                            Height="24"
+                                            MinWidth="24"
+                                            MinHeight="24"
+                                            Focusable="False" />
+                    <jewel:IconActionButton x:Name="PART_NextHunkButton"
+                                            Grid.Column="2"
+                                            Icon="{x:Static jewel:AllIconsKeys+General.Down}"
+                                            IconSize="16"
+                                            Width="24"
+                                            Height="24"
+                                            MinWidth="24"
+                                            MinHeight="24"
+                                            Focusable="False" />
+                    <jewel:IconActionButton x:Name="PART_RevertHunkButton"
+                                            Grid.Column="3"
+                                            Icon="{x:Static jewel:AllIconsKeys+Diff.Revert14x14}"
+                                            IconSize="14"
+                                            Width="24"
+                                            Height="24"
+                                            MinWidth="24"
+                                            MinHeight="24"
+                                            Focusable="False" />
+                    <jewel:IconActionButton x:Name="PART_AcceptHunkButton"
+                                            Grid.Column="4"
+                                            Icon="{x:Static jewel:AllIconsKeys+Diff.ArrowRight14x14}"
+                                            IconSize="14"
+                                            Width="24"
+                                            Height="24"
+                                            MinWidth="24"
+                                            MinHeight="24"
+                                            Focusable="False" />
+
+                    <jewel:ToggleIconActionButton x:Name="PART_IgnoreWhitespaceToggle"
+                                                  Grid.Column="6"
+                                                  Icon="{x:Static jewel:AllIconsKeys+Inline.ExactWords}"
+                                                  IconSize="16"
+                                                  Width="24"
+                                                  Height="24"
+                                                  MinWidth="24"
+                                                  MinHeight="24"
+                                                  Focusable="False" />
+                    <jewel:ToggleIconActionButton x:Name="PART_SideBySideToggle"
+                                                  Grid.Column="7"
+                                                  Icon="{x:Static jewel:AllIconsKeys+Diff.SideBySide}"
+                                                  IconSize="16"
+                                                  Width="24"
+                                                  Height="24"
+                                                  MinWidth="24"
+                                                  MinHeight="24"
+                                                  Focusable="False" />
+                    <jewel:ToggleIconActionButton x:Name="PART_InlineToggle"
+                                                  Grid.Column="8"
+                                                  Icon="{x:Static jewel:AllIconsKeys+Diff.Unified}"
+                                                  IconSize="16"
+                                                  Width="24"
+                                                  Height="24"
+                                                  MinWidth="24"
+                                                  MinHeight="24"
+                                                  Focusable="False" />
+                  </Grid>
+                </Border>
+
+                <Grid x:Name="PART_PanesGrid"
+                      Grid.Row="1"
+                      ColumnDefinitions="*,1,*">
+                  <editor:EditorView x:Name="PART_OriginalEditor"
+                                     Grid.Column="0"
+                                     BorderThickness="0" />
+                  <Border x:Name="PART_CenterDivider"
+                          Grid.Column="1"
+                          Background="{DynamicResource EditorBorderBrush}" />
+                  <editor:EditorView x:Name="PART_ModifiedEditor"
+                                     Grid.Column="2"
+                                     BorderThickness="0" />
+                </Grid>
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Jewel IntUI popup micro-styles -->
+  <Style Selector="ListBox.editor-completion-list">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="ListBox.editor-completion-list ListBoxItem">
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <Style Selector="ListBox.editor-completion-list ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource JewelItemSelectedActiveBackgroundBrush}" />
+  </Style>
+  <Style Selector="ListBox.editor-completion-list ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource JewelItemSelectedActiveBackgroundBrush}" />
+  </Style>
+</Styles>

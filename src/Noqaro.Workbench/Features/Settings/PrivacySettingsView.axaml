@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             x:Class="Noqaro.Workbench.Features.Settings.PrivacySettingsView"
+             x:DataType="settings:PrivacySettingsViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize settings-privacy-group-preferences}" />
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize settings-privacy-gpc}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize settings-privacy-gpc-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding GlobalPrivacyControl, Mode=OneWay}"
+                      Command="{Binding ToggleGlobalPrivacyControlCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="10">
+      <jewel:GroupHeader Text="{sdk:Localize settings-privacy-group-identity}" />
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="{sdk:Localize settings-privacy-device-id}" FontWeight="SemiBold" />
+        <TextBlock Text="{sdk:Localize settings-privacy-device-id-description}" Classes="small info" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBox Grid.Column="0"
+                   Text="{Binding HostDeviceId}"
+                   IsReadOnly="True"
+                   FontFamily="{DynamicResource JewelFontMono}"
+                   VerticalAlignment="Center" />
+          <Button Grid.Column="1"
+                  Classes="slim"
+                  VerticalAlignment="Center"
+                  Content="{sdk:Localize common-copy}"
+                  Command="{Binding CopyDeviceIdCommand}" />
+          <Button Grid.Column="2"
+                  Classes="slim"
+                  VerticalAlignment="Center"
+                  Content="{sdk:Localize settings-privacy-device-id-reset-button}"
+                  Command="{Binding ResetDeviceIdCommand}" />
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+
+    <jewel:InlineBanner Severity="Information"
+                        Text="{Binding StatusMessage}"
+                        IsVisible="{Binding HasStatusMessage}" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,69 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type ButtonSpinner}" TargetType="ButtonSpinner">
+        <Setter Property="Background" Value="{DynamicResource JewelInputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelInputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ButtonSpinner">
+                <DockPanel>
+                    <Grid Name="PART_SpinnerPanel"
+                          DockPanel.Dock="Right"
+                          Width="20"
+                          RowDefinitions="*,*"
+                          Margin="2,0,0,0"
+                          IsVisible="{TemplateBinding ShowButtonSpinner}">
+                        <RepeatButton Name="PART_IncreaseButton"
+                                      Grid.Row="0"
+                                      MinWidth="0"
+                                      MinHeight="0"
+                                      Padding="0"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      IsTabStop="{TemplateBinding IsTabStop}"
+                                      CornerRadius="3,3,0,0">
+                            <jewel:Icon Key="{x:Static jewel:AllIconsKeys+General.ChevronUp}" IconSize="12" />
+                        </RepeatButton>
+                        <RepeatButton Name="PART_DecreaseButton"
+                                      Grid.Row="1"
+                                      Margin="0,-1,0,0"
+                                      MinWidth="0"
+                                      MinHeight="0"
+                                      Padding="0"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      IsTabStop="{TemplateBinding IsTabStop}"
+                                      CornerRadius="0,0,3,3">
+                            <jewel:Icon Key="{x:Static jewel:AllIconsKeys+General.ChevronDown}" IconSize="12" />
+                        </RepeatButton>
+                    </Grid>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ RepeatButton#PART_IncreaseButton:pointerover, ^ /template/ RepeatButton#PART_DecreaseButton:pointerover">
+            <Setter Property="ZIndex" Value="1" />
+        </Style>
+        <Style Selector="^ /template/ RepeatButton#PART_IncreaseButton:pressed, ^ /template/ RepeatButton#PART_DecreaseButton:pressed">
+            <Setter Property="ZIndex" Value="2" />
+        </Style>
+
+        <Style Selector="^:left /template/ Grid#PART_SpinnerPanel">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

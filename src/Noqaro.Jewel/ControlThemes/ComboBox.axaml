@@ -1,0 +1,238 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="JewelComboBoxEditableTextBoxTheme" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource JewelSelectionHighlightBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource JewelInputPlaceholderBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ContextFlyout" Value="{DynamicResource JewelTextBoxContextFlyout}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="TextBox">
+                <ScrollViewer Name="PART_ScrollViewer"
+                              Margin="{TemplateBinding Padding}"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Disabled">
+                    <Panel>
+                        <TextBlock Name="PART_Placeholder"
+                                   Foreground="{TemplateBinding PlaceholderForeground}"
+                                   Text="{TemplateBinding PlaceholderText}"
+                                   VerticalAlignment="Center">
+                            <TextBlock.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                </MultiBinding>
+                            </TextBlock.IsVisible>
+                        </TextBlock>
+                        <TextPresenter Name="PART_TextPresenter"
+                                       Text="{TemplateBinding Text, Mode=TwoWay}"
+                                       CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                       CaretIndex="{TemplateBinding CaretIndex}"
+                                       SelectionStart="{TemplateBinding SelectionStart}"
+                                       SelectionEnd="{TemplateBinding SelectionEnd}"
+                                       SelectionBrush="{TemplateBinding SelectionBrush}"
+                                       CaretBrush="{TemplateBinding CaretBrush}"
+                                       VerticalAlignment="Center" />
+                    </Panel>
+                </ScrollViewer>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="Background" Value="{DynamicResource JewelComboNonEditableBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelInputBorderBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource JewelInputPlaceholderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+        <Setter Property="MinWidth" Value="{DynamicResource JewelComboBoxMinWidth}" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelInputMinHeight}" />
+        <Setter Property="MaxDropDownHeight" Value="360" />
+        <Setter Property="Padding" Value="{DynamicResource JewelComboBoxPadding}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ComboBox">
+                <DataValidationErrors>
+                    <jewel:JewelBorder x:Name="Background"
+                                       Background="{TemplateBinding Background}"
+                                       BorderBrush="{TemplateBinding BorderBrush}"
+                                       BorderThickness="{TemplateBinding BorderThickness}"
+                                       CornerRadius="{TemplateBinding CornerRadius}"
+                                       OutlineThickness="{DynamicResource JewelOutlineWidth}"
+                                       MinWidth="{TemplateBinding MinWidth}"
+                                       MinHeight="{TemplateBinding MinHeight}">
+                        <Grid ColumnDefinitions="*,Auto,28">
+                            <TextBlock x:Name="PlaceholderTextBlock"
+                                       Grid.Column="0"
+                                       Margin="{TemplateBinding Padding}"
+                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       Text="{TemplateBinding PlaceholderText}"
+                                       Foreground="{TemplateBinding PlaceholderForeground}"
+                                       TextTrimming="CharacterEllipsis">
+                                <TextBlock.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="SelectionBoxItem" RelativeSource="{RelativeSource TemplatedParent}" Converter="{x:Static ObjectConverters.IsNull}" />
+                                        <Binding Path="!IsEditable" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </TextBlock.IsVisible>
+                            </TextBlock>
+
+                            <ContentControl x:Name="ContentPresenter"
+                                            Grid.Column="0"
+                                            Margin="{TemplateBinding Padding}"
+                                            Content="{TemplateBinding SelectionBoxItem}"
+                                            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                            IsVisible="{TemplateBinding IsEditable, Converter={x:Static BoolConverters.Not}}" />
+
+                            <TextBox Name="PART_EditableTextBox"
+                                     Grid.Column="0"
+                                     Theme="{StaticResource JewelComboBoxEditableTextBoxTheme}"
+                                     Text="{TemplateBinding Text, Mode=TwoWay}"
+                                     PlaceholderText="{TemplateBinding PlaceholderText}"
+                                     IsVisible="{TemplateBinding IsEditable}" />
+
+                            <Border Name="PART_EditableDivider"
+                                    Grid.Column="1"
+                                    Width="1"
+                                    Margin="0"
+                                    Background="{DynamicResource JewelInputBorderBrush}"
+                                    IsVisible="{TemplateBinding IsEditable}" />
+
+                            <jewel:Icon Name="DropDownGlyph"
+                                        Grid.Column="2"
+                                        IsHitTestVisible="False"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        IconSize="16"
+                                        Key="{x:Static jewel:AllIconsKeys+General.ChevronDown}" />
+
+                            <Popup Name="PART_Popup"
+                                   WindowManagerAddShadowHint="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                                   MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                   Placement="BottomEdgeAlignedLeft"
+                                   PlacementTarget="Background"
+                                   HorizontalOffset="0"
+                                   VerticalOffset="2"
+                                   IsLightDismissEnabled="True"
+                                   InheritsTransform="True">
+                                <Border MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Background="{DynamicResource JewelPopupBackgroundBrush}"
+                                        BorderBrush="{DynamicResource JewelPopupBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource JewelCornerRadiusPopup}"
+                                        BoxShadow="{DynamicResource JewelPopupShadow}">
+                                    <Grid RowDefinitions="*,Auto">
+                                        <ScrollViewer Grid.Row="0"
+                                                      Margin="0,6"
+                                                      HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                                      VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                                      IsScrollChainingEnabled="False">
+                                            <ItemsPresenter Name="PART_ItemsPresenter"
+                                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                        </ScrollViewer>
+                                        <Border Name="PART_AdFooter"
+                                                Grid.Row="1"
+                                                Background="{DynamicResource JewelPopupAdBackgroundBrush}"
+                                                BorderBrush="{DynamicResource JewelDividerBrush}"
+                                                BorderThickness="0,1,0,0"
+                                                CornerRadius="{DynamicResource JewelCornerRadiusPopupAd}"
+                                                Padding="10,4"
+                                                IsVisible="{TemplateBinding (jewel:PopupAssist.AdText), Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Text="{TemplateBinding (jewel:PopupAssist.AdText)}"
+                                                       FontSize="{DynamicResource JewelFontSizeMedium}"
+                                                       Foreground="{DynamicResource JewelPopupAdForegroundBrush}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </jewel:JewelBorder>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^[IsEditable=True]">
+            <Setter Property="Background" Value="{DynamicResource JewelInputBackgroundBrush}" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="KeyboardNavigation.TabNavigation" Value="Local" />
+        </Style>
+
+        <Style Selector="^:focus-within /template/ jewel|JewelBorder#Background, ^:dropdownopen /template/ jewel|JewelBorder#Background">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+
+        <Style Selector="^.undecorated">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="6,3,0,3" />
+        </Style>
+        <Style Selector="^.undecorated /template/ Border#PART_EditableDivider">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^.undecorated:focus-within /template/ jewel|JewelBorder#Background, ^.undecorated:dropdownopen /template/ jewel|JewelBorder#Background">
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.undecorated:focus-visible /template/ jewel|JewelBorder#Background">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+        <Style Selector="^.undecorated:pointerover /template/ jewel|JewelBorder#Background, ^.undecorated:dropdownopen /template/ jewel|JewelBorder#Background">
+            <Setter Property="Background" Value="{DynamicResource JewelUndecoratedHoverBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <Style Selector="^.warning /template/ jewel|JewelBorder#Background, ^:outline-warning /template/ jewel|JewelBorder#Background">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineWarningBrush}" />
+        </Style>
+        <Style Selector="^.error /template/ jewel|JewelBorder#Background, ^:outline-error /template/ jewel|JewelBorder#Background, ^:error /template/ jewel|JewelBorder#Background">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineErrorBrush}" />
+        </Style>
+        <Style Selector="^.warning:focus-within /template/ jewel|JewelBorder#Background, ^.warning:dropdownopen /template/ jewel|JewelBorder#Background, ^:outline-warning:focus-within /template/ jewel|JewelBorder#Background, ^:outline-warning:dropdownopen /template/ jewel|JewelBorder#Background">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedWarningBrush}" />
+        </Style>
+        <Style Selector="^.error:focus-within /template/ jewel|JewelBorder#Background, ^.error:dropdownopen /template/ jewel|JewelBorder#Background, ^:outline-error:focus-within /template/ jewel|JewelBorder#Background, ^:outline-error:dropdownopen /template/ jewel|JewelBorder#Background, ^:error:focus-within /template/ jewel|JewelBorder#Background, ^:error:dropdownopen /template/ jewel|JewelBorder#Background">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedErrorBrush}" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|JewelBorder#Background">
+            <Setter Property="Background" Value="{DynamicResource JewelPanelBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelInputBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.undecorated:disabled /template/ jewel|JewelBorder#Background">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_EditableDivider">
+            <Setter Property="Background" Value="{DynamicResource JewelInputBorderDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|Icon#DropDownGlyph">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

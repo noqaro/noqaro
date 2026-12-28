@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "Noqaro.slnx",
+    "projects": [
+      "src\\Noqaro.Controls.Markdown\\Noqaro.Controls.Markdown.csproj",
+      "tests\\Noqaro.Controls.Markdown.Tests\\Noqaro.Controls.Markdown.Tests.csproj"
+    ]
+  }
+}

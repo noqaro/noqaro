@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Noqaro.Workbench.Primitives" />
+    <ProjectReference Include="../../src/Noqaro.Extensibility/Noqaro.Extensibility.csproj" />
+    <ProjectReference Include="../../src/Noqaro.Workbench/Noqaro.Workbench.csproj" />
+    <ProjectReference Include="../../src/Noqaro.Extensibility.Generators/Noqaro.Extensibility.Generators.csproj" />
+    <ProjectReference Include="../../samples/01-HelloWorkbench/Noqaro.Samples.HelloWorkbench.csproj" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Common/*.cs" Link="Common/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="EmbedPolyTypeGeneratorPath" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <_PolyTypeGen Include="@(Analyzer)" Condition="'%(Filename)' == 'PolyType.SourceGenerator'" />
+      <_RpcGen Include="@(Analyzer)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('StreamJsonRpc'))" />
+      <_MvvmGen Include="@(Analyzer)" Condition="'%(Filename)' == 'CommunityToolkit.Mvvm.SourceGenerators'" />
+      <AssemblyMetadata Include="PolyTypeSourceGeneratorPath" Value="%(_PolyTypeGen.FullPath)" Condition="'@(_PolyTypeGen)' != ''" />
+      <AssemblyMetadata Include="StreamJsonRpcGeneratorPath" Value="%(_RpcGen.FullPath)" Condition="'@(_RpcGen)' != ''" />
+      <AssemblyMetadata Include="CommunityToolkitMvvmGeneratorPath" Value="%(_MvvmGen.FullPath)" Condition="'@(_MvvmGen)' != ''" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Noqaro.Samples.CustomDocumentEditor"
+             x:Class="Noqaro.Samples.CustomDocumentEditor.TodoBoardView"
+             x:DataType="local:TodoBoardSession">
+  <ScrollViewer>
+    <ItemsControl Margin="16,16,16,72" ItemsSource="{Binding Rows}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="local:TodoRow">
+          <CheckBox Content="{Binding Text}"
+                    IsChecked="{Binding Done, Mode=OneWay}"
+                    IsEnabled="{Binding IsEditable}"
+                    Command="{Binding $parent[ItemsControl].((local:TodoBoardSession)DataContext).ToggleCommand}"
+                    CommandParameter="{Binding Index}"
+                    Margin="0,2" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </ScrollViewer>
+</UserControl>

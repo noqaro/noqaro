@@ -1,0 +1,233 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="JewelSliderHorizontalTrackButton" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="RepeatButton">
+                <Grid>
+                    <Border Margin="0,-8" Background="Transparent" />
+                    <Border Background="{TemplateBinding Background}"
+                            Height="4"
+                            CornerRadius="2"
+                            VerticalAlignment="Center" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="JewelSliderVerticalTrackButton" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="RepeatButton">
+                <Grid>
+                    <Border Margin="-8,0" Background="Transparent" />
+                    <Border Background="{TemplateBinding Background}"
+                            Width="4"
+                            CornerRadius="2"
+                            HorizontalAlignment="Center" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="JewelSliderThumbTheme" TargetType="Thumb">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="Thumb">
+                <jewel:JewelBorder Name="PART_ThumbCircle"
+                                   Width="16"
+                                   Height="16"
+                                   CornerRadius="8"
+                                   Background="{TemplateBinding Background}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="1"
+                                   OutlineThickness="{DynamicResource JewelOutlineWidth}"
+                                   OutlineExpand="1"
+                                   HideBorderWhenOutlined="False" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^[Tag=focused] /template/ jewel|JewelBorder#PART_ThumbCircle">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+        <Setter Property="Background" Value="{DynamicResource JewelSliderTrackBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelSliderTrackFilledBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+
+        <Style Selector="^:horizontal">
+            <Setter Property="MinWidth" Value="100" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="Slider">
+                    <DataValidationErrors>
+                        <Grid RowDefinitions="Auto,20,Auto" Margin="{TemplateBinding Padding}">
+                            <Grid.Styles>
+                                <Style Selector="TickBar">
+                                    <Setter Property="ReservedSpace" Value="{Binding #PART_Track.Thumb.Bounds}" />
+                                </Style>
+                            </Grid.Styles>
+                            <TickBar Name="TopTickBar"
+                                     Grid.Row="0"
+                                     Height="8"
+                                     Margin="0,0,0,3"
+                                     Placement="Top"
+                                     IsVisible="False"
+                                     Ticks="{TemplateBinding Ticks}"
+                                     TickFrequency="{TemplateBinding Slider.TickFrequency}"
+                                     Orientation="Horizontal"
+                                     Minimum="{TemplateBinding Slider.Minimum}"
+                                     Maximum="{TemplateBinding Slider.Maximum}"
+                                     IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                     Fill="{DynamicResource JewelSliderTrackBrush}" />
+                            <Track Name="PART_Track"
+                                   Grid.Row="1"
+                                   Minimum="{TemplateBinding Minimum}"
+                                   Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                   IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                   Orientation="Horizontal">
+                                <Track.DecreaseButton>
+                                    <RepeatButton Name="PART_DecreaseButton"
+                                                  Theme="{StaticResource JewelSliderHorizontalTrackButton}"
+                                                  Background="{TemplateBinding Foreground}" />
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton Name="PART_IncreaseButton"
+                                                  Theme="{StaticResource JewelSliderHorizontalTrackButton}"
+                                                  Background="{TemplateBinding Background}" />
+                                </Track.IncreaseButton>
+                                <Thumb Name="PART_Thumb"
+                                       Theme="{StaticResource JewelSliderThumbTheme}"
+                                       Background="{DynamicResource JewelSliderThumbFillBrush}"
+                                       BorderBrush="{DynamicResource JewelSliderThumbBorderBrush}" />
+                            </Track>
+                            <TickBar Name="BottomTickBar"
+                                     Grid.Row="2"
+                                     Height="8"
+                                     Margin="0,3,0,0"
+                                     Placement="Bottom"
+                                     IsVisible="False"
+                                     Ticks="{TemplateBinding Ticks}"
+                                     TickFrequency="{TemplateBinding Slider.TickFrequency}"
+                                     Orientation="Horizontal"
+                                     Minimum="{TemplateBinding Slider.Minimum}"
+                                     Maximum="{TemplateBinding Slider.Maximum}"
+                                     IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                     Fill="{DynamicResource JewelSliderTrackBrush}" />
+                        </Grid>
+                    </DataValidationErrors>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="^:vertical">
+            <Setter Property="MinWidth" Value="24" />
+            <Setter Property="MinHeight" Value="100" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="Slider">
+                    <DataValidationErrors>
+                        <Grid ColumnDefinitions="Auto,20,Auto" Margin="{TemplateBinding Padding}">
+                            <Grid.Styles>
+                                <Style Selector="TickBar">
+                                    <Setter Property="ReservedSpace" Value="{Binding #PART_Track.Thumb.Bounds}" />
+                                </Style>
+                            </Grid.Styles>
+                            <TickBar Name="LeftTickBar"
+                                     Grid.Column="0"
+                                     Width="8"
+                                     Margin="0,0,3,0"
+                                     Placement="Left"
+                                     IsVisible="False"
+                                     Ticks="{TemplateBinding Ticks}"
+                                     TickFrequency="{TemplateBinding Slider.TickFrequency}"
+                                     Orientation="Vertical"
+                                     Minimum="{TemplateBinding Slider.Minimum}"
+                                     Maximum="{TemplateBinding Slider.Maximum}"
+                                     IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                     Fill="{DynamicResource JewelSliderTrackBrush}" />
+                            <Track Name="PART_Track"
+                                   Grid.Column="1"
+                                   Minimum="{TemplateBinding Minimum}"
+                                   Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                   IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                   Orientation="Vertical">
+                                <Track.DecreaseButton>
+                                    <RepeatButton Name="PART_DecreaseButton"
+                                                  Theme="{StaticResource JewelSliderVerticalTrackButton}"
+                                                  Background="{TemplateBinding Foreground}" />
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton Name="PART_IncreaseButton"
+                                                  Theme="{StaticResource JewelSliderVerticalTrackButton}"
+                                                  Background="{TemplateBinding Background}" />
+                                </Track.IncreaseButton>
+                                <Thumb Name="PART_Thumb"
+                                       Theme="{StaticResource JewelSliderThumbTheme}"
+                                       Background="{DynamicResource JewelSliderThumbFillBrush}"
+                                       BorderBrush="{DynamicResource JewelSliderThumbBorderBrush}" />
+                            </Track>
+                            <TickBar Name="RightTickBar"
+                                     Grid.Column="2"
+                                     Width="8"
+                                     Margin="3,0,0,0"
+                                     Placement="Right"
+                                     IsVisible="False"
+                                     Ticks="{TemplateBinding Ticks}"
+                                     TickFrequency="{TemplateBinding Slider.TickFrequency}"
+                                     Orientation="Vertical"
+                                     Minimum="{TemplateBinding Slider.Minimum}"
+                                     Maximum="{TemplateBinding Slider.Maximum}"
+                                     IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                     Fill="{DynamicResource JewelSliderTrackBrush}" />
+                        </Grid>
+                    </DataValidationErrors>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="^[TickPlacement=TopLeft] /template/ TickBar#TopTickBar, ^[TickPlacement=Outside] /template/ TickBar#TopTickBar">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^[TickPlacement=BottomRight] /template/ TickBar#BottomTickBar, ^[TickPlacement=Outside] /template/ TickBar#BottomTickBar">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^[TickPlacement=TopLeft] /template/ TickBar#LeftTickBar, ^[TickPlacement=Outside] /template/ TickBar#LeftTickBar">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^[TickPlacement=BottomRight] /template/ TickBar#RightTickBar, ^[TickPlacement=Outside] /template/ TickBar#RightTickBar">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:not(:disabled) /template/ Thumb#PART_Thumb:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelSliderThumbBorderHoverBrush}" />
+        </Style>
+
+        <Style Selector="^:focus /template/ Thumb#PART_Thumb, ^:not(:disabled) /template/ Thumb#PART_Thumb:pressed">
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelSliderThumbBorderFocusedBrush}" />
+        </Style>
+        <Style Selector="^:focus:not(:disabled) /template/ Thumb#PART_Thumb">
+            <Setter Property="Tag" Value="focused" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Background" Value="{DynamicResource JewelSliderTrackDisabledBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource JewelSliderTrackFilledDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Thumb#PART_Thumb">
+            <Setter Property="Background" Value="{DynamicResource JewelSliderThumbFillDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelSliderThumbBorderDisabledBrush}" />
+            <Setter Property="Tag" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^:disabled /template/ TickBar#TopTickBar, ^:disabled /template/ TickBar#BottomTickBar, ^:disabled /template/ TickBar#LeftTickBar, ^:disabled /template/ TickBar#RightTickBar">
+            <Setter Property="Fill" Value="{DynamicResource JewelSliderThumbBorderDisabledBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

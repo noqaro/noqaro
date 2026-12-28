@@ -1,0 +1,19 @@
+{
+  "solution": {
+    "path": "Noqaro.slnx",
+    "projects": [
+      "src\\Noqaro.Text\\Noqaro.Text.csproj",
+      "src\\Noqaro.Jewel\\Noqaro.Jewel.csproj",
+      "src\\Noqaro.Jewel.Fonts\\Noqaro.Jewel.Fonts.csproj",
+      "src\\Noqaro.Controls.Markdown\\Noqaro.Controls.Markdown.csproj",
+      "src\\Noqaro.Controls.Editor\\Noqaro.Controls.Editor.csproj",
+      "src\\Noqaro.Controls.Editor.TreeSitter\\Noqaro.Controls.Editor.TreeSitter.csproj",
+      "samples\\Noqaro.Editor.Gallery\\Noqaro.Editor.Gallery.csproj",
+      "benchmarks\\Noqaro.Text.Benchmarks\\Noqaro.Text.Benchmarks.csproj",
+      "benchmarks\\Noqaro.Editor.Benchmarks\\Noqaro.Editor.Benchmarks.csproj",
+      "tests\\Noqaro.Text.Tests\\Noqaro.Text.Tests.csproj",
+      "tests\\Noqaro.Controls.Editor.Tests\\Noqaro.Controls.Editor.Tests.csproj",
+      "tests\\Noqaro.Controls.Editor.TreeSitter.Tests\\Noqaro.Controls.Editor.TreeSitter.Tests.csproj"
+    ]
+  }
+}

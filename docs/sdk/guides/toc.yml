@@ -1,0 +1,26 @@
+- name: UI 命令
+  href: commands.md
+- name: 工具窗口与 ViewTab
+  href: tool-windows-and-view-tabs.md
+- name: 对话框与通知
+  href: dialogs-and-notifications.md
+- name: 自定义文档编辑器
+  href: custom-document-editors.md
+- name: 工作区与 VFS
+  href: workspace-and-vfs.md
+- name: 设置
+  href: settings.md
+- name: 本地化
+  href: localization.md
+- name: 账户
+  href: accounts.md
+- name: 密钥存储
+  href: secrets.md
+- name: 隐私与设备标识
+  href: privacy.md
+- name: 应用内知识库
+  href: knowledge-base.md
+- name: URI 回调
+  href: uri-callbacks.md
+- name: Service Broker (RPC)
+  href: service-broker.md

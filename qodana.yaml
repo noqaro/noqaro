@@ -1,0 +1,28 @@
+version: "1.0"
+linter: jetbrains/qodana-dotnet:2026.3
+dotnet:
+  solution: Noqaro.slnx
+
+exclude:
+  - name: All
+    paths:
+      - src/Noqaro.Jewel.TreeDataGrid
+      - benchmarks
+  - name: Xaml.StyleClassNotFound
+  - name: Xaml.StaticResourceNotResolved
+  - name: NotAccessedPositionalProperty.Global
+    paths:
+      - src/Noqaro.Extensibility
+  - name: CheckNamespace
+    paths:
+      - src/Noqaro.Extensibility
+      - src/Noqaro.Jewel
+      - src/Noqaro.Controls.Editor
+      - src/Noqaro.Text
+  - name: SuspiciousTypeConversion.Global
+    paths:
+      - src/Noqaro.Workbench
+  - name: CollectionNeverQueried.Local
+    paths:
+      - src/Noqaro.Controls.Editor/Sessions/EditorSession.cs
+      - samples/Noqaro.Editor.Gallery

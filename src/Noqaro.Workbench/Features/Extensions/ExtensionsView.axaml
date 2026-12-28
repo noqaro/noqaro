@@ -1,0 +1,523 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:md="using:Noqaro.Controls.Markdown"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:ext="using:Noqaro.Workbench.Features.Extensions"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             x:Class="Noqaro.Workbench.Features.Extensions.ExtensionsView"
+             x:DataType="ext:ExtensionsViewModel"
+             Background="{DynamicResource JewelCanvasBackgroundBrush}"
+             DragDrop.AllowDrop="True">
+  <UserControl.Styles>
+    <Style Selector="jewel|Badge.status-warn">
+      <Setter Property="Background" Value="{DynamicResource JewelBannerWarningBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelBannerWarningBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+    </Style>
+    <Style Selector="jewel|Badge.status-err">
+      <Setter Property="Background" Value="{DynamicResource JewelBannerErrorBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelBannerErrorBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+    </Style>
+    <Style Selector="TextBlock.item-title.muted">
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextInfoBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <ProgressBar Grid.Row="0"
+                 Height="2"
+                 IsIndeterminate="True"
+                 IsVisible="{Binding Overview.IsBusy}" />
+
+    <jewel:DefaultBanner Grid.Row="1"
+                         Severity="Warning"
+                         Text="{Binding RestartBannerText}"
+                         IsVisible="{Binding HasPendingRestart}">
+      <jewel:DefaultBanner.ActionsContent>
+        <HyperlinkButton Content="{sdk:Localize extensions-restart-now}"
+                         Command="{Binding RequestRestartCommand}" />
+      </jewel:DefaultBanner.ActionsContent>
+    </jewel:DefaultBanner>
+
+    <Grid x:Name="WorkspaceGrid"
+          Grid.Row="2"
+          ColumnDefinitions="312,*">
+
+      <!-- Left Master List Pane: panel surface, separator always visible -->
+      <Border x:Name="MasterBorder"
+              Grid.Column="0"
+              Background="{DynamicResource JewelPanelBackgroundBrush}"
+              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+              BorderThickness="0,0,1,0">
+      <DockPanel x:Name="MasterPane">
+        <Border DockPanel.Dock="Top"
+                Height="44"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="10,0">
+          <StackPanel Spacing="8" VerticalAlignment="Center">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+              <TextBox Grid.Column="0"
+                       Classes="search"
+                       IsEnabled="{Binding !IsEmpty}"
+                       Text="{Binding FilterText, Mode=TwoWay}"
+                       PlaceholderText="{sdk:Localize extensions-filter-placeholder}"
+                       VerticalAlignment="Center" />
+
+              <Panel Grid.Column="1" VerticalAlignment="Center">
+                <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Filter}"
+                                        IsEnabled="{Binding !IsEmpty}"
+                                        ToolTip.Tip="{sdk:Localize extensions-filter-tooltip}"
+                                        AutomationProperties.Name="{sdk:Localize extensions-filter-tooltip}">
+                  <jewel:IconActionButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft" VerticalOffset="2">
+                      <MenuItem Header="{sdk:Localize extensions-filter-all}"
+                                ToggleType="Radio"
+                                GroupName="ExtensionStatusFilter"
+                                IsChecked="{Binding IsStatusAll, Mode=OneWay}"
+                                Command="{Binding SelectStatusAllCommand}" />
+                      <MenuItem Header="{sdk:Localize extensions-filter-enabled}"
+                                ToggleType="Radio"
+                                GroupName="ExtensionStatusFilter"
+                                IsChecked="{Binding IsStatusEnabled, Mode=OneWay}"
+                                Command="{Binding SelectStatusEnabledCommand}" />
+                      <MenuItem Header="{sdk:Localize extensions-filter-disabled}"
+                                ToggleType="Radio"
+                                GroupName="ExtensionStatusFilter"
+                                IsChecked="{Binding IsStatusDisabled, Mode=OneWay}"
+                                Command="{Binding SelectStatusDisabledCommand}" />
+                      <Separator />
+                      <MenuItem Header="{sdk:Localize extensions-filter-origin-all}"
+                                ToggleType="Radio"
+                                GroupName="ExtensionOriginFilter"
+                                IsChecked="{Binding IsOriginAll, Mode=OneWay}"
+                                Command="{Binding SelectOriginAllCommand}" />
+                      <MenuItem Header="{sdk:Localize extensions-filter-origin-installed}"
+                                ToggleType="Radio"
+                                GroupName="ExtensionOriginFilter"
+                                IsChecked="{Binding IsOriginInstalled, Mode=OneWay}"
+                                Command="{Binding SelectOriginInstalledCommand}" />
+                      <MenuItem Header="{sdk:Localize extensions-badge-bundled}"
+                                ToggleType="Radio"
+                                GroupName="ExtensionOriginFilter"
+                                IsChecked="{Binding IsOriginBundled, Mode=OneWay}"
+                                Command="{Binding SelectOriginBundledCommand}" />
+                      <MenuItem Header="{sdk:Localize extensions-badge-dev}"
+                                ToggleType="Radio"
+                                GroupName="ExtensionOriginFilter"
+                                IsChecked="{Binding IsOriginDev, Mode=OneWay}"
+                                Command="{Binding SelectOriginDevCommand}" />
+                    </MenuFlyout>
+                  </jewel:IconActionButton.Flyout>
+                </jewel:IconActionButton>
+                <jewel:Badge Classes="blue"
+                             Text="{Binding ActiveFilterCount}"
+                             IsVisible="{Binding HasActiveFilters}"
+                             IsHitTestVisible="False"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Top"
+                             Margin="0,-3,-3,0" />
+              </Panel>
+
+              <Button Grid.Column="2"
+                      Content="{sdk:Localize extensions-install-button}"
+                      Command="{Binding BrowseAndInstallPackageCommand}"
+                      IsEnabled="{Binding !Overview.IsBusy}"
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="{sdk:Localize extensions-install-tooltip}" />
+
+              <jewel:IconActionButton Grid.Column="3"
+                                      Icon="{x:Static icons:AllIconsKeys+Nodes.Folder}"
+                                      Command="{Binding BrowseAndLinkDirectoryCommand}"
+                                      IsVisible="{Binding IsDeveloperMode}"
+                                      IsEnabled="{Binding !Overview.IsBusy}"
+                                      VerticalAlignment="Center"
+                                      ToolTip.Tip="{sdk:Localize extensions-link-tooltip}"
+                                      AutomationProperties.Name="{sdk:Localize extensions-link-tooltip}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Panel>
+          <jewel:EmptyState VerticalAlignment="Center"
+                            IsVisible="{Binding NoMatches}"
+                            Text="{sdk:Localize extensions-no-matches-title}"
+                            Description="{sdk:Localize extensions-no-matches-description}"
+                            ActionText="{sdk:Localize extensions-clear-filter}"
+                            ActionCommand="{Binding ClearFilterCommand}" />
+
+          <ListBox x:Name="ExtensionsList"
+                   Margin="6"
+                   ItemsSource="{Binding Items}"
+                   SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                   IsVisible="{Binding HasItems}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="ext:ExtensionItemViewModel">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="2,3">
+                  <jewel:Icon Grid.Column="0"
+                              IconSize="22"
+                              VerticalAlignment="Center"
+                              shell:WorkbenchIcons.Source="{Binding Icon}" />
+                  <StackPanel Grid.Column="1" Spacing="3">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding DisplayName}"
+                                 Classes="item-title"
+                                 Classes.muted="{Binding IsRowMuted}"
+                                 FontWeight="Medium"
+                                 TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center" />
+                      <Panel Grid.Column="1" IsVisible="{Binding HasRowBadge}" VerticalAlignment="Center">
+                        <jewel:Badge Classes="square status-warn"
+                                     Text="{Binding RowBadgeText}"
+                                     IsVisible="{Binding IsRowBadgeWarning}" />
+                        <jewel:Badge Classes="square status-err"
+                                     Text="{Binding RowBadgeText}"
+                                     IsVisible="{Binding IsRowBadgeError}" />
+                        <jewel:Badge Classes="gray-secondary square"
+                                     Text="{Binding RowBadgeText}"
+                                     IsVisible="{Binding IsRowBadgeMuted}" />
+                      </Panel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding Publisher}"
+                                 Classes="small info"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding Version}"
+                                 Classes="small info"
+                                 FontFeatures="+tnum" />
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
+      </Border>
+
+      <GridSplitter x:Name="WorkspaceSplitter"
+                    Grid.Column="0"
+                    Width="4"
+                    HorizontalAlignment="Right"
+                    ResizeDirection="Columns"
+                    Background="Transparent" />
+
+      <!-- Right Detail Pane: canvas surface -->
+      <Panel x:Name="DetailHost" Grid.Column="1">
+      <jewel:EmptyState VerticalAlignment="Center"
+                        IsVisible="{Binding IsEmpty}"
+                        Text="{sdk:Localize extensions-empty-title}"
+                        Description="{sdk:Localize extensions-empty-description}"
+                        ActionText="{sdk:Localize extensions-install-button}"
+                        ActionCommand="{Binding BrowseAndInstallPackageCommand}" />
+
+      <DockPanel x:Name="InspectorHost"
+                 IsVisible="{Binding HasSelection}">
+
+        <!-- Header: single 44px row aligned with master toolbar -->
+        <Border DockPanel.Dock="Top"
+                Height="44"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="24,0">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" VerticalAlignment="Center">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" ClipToBounds="True">
+                <jewel:Icon IconSize="20"
+                            VerticalAlignment="Center"
+                            shell:WorkbenchIcons.Source="{Binding SelectedItem.Icon}" />
+                <TextBlock Text="{Binding SelectedItem.DisplayName, FallbackValue=''}"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SelectedItem.Version, FallbackValue=''}"
+                           Classes="info"
+                           FontFeatures="+tnum"
+                           VerticalAlignment="Center" />
+                <jewel:Badge Classes="gray-secondary square"
+                             Text="{sdk:Localize extensions-badge-bundled}"
+                             IsVisible="{Binding SelectedItem.IsBundled, FallbackValue=False}"
+                             VerticalAlignment="Center" />
+                <jewel:Badge Classes="purple-secondary square"
+                             Text="{sdk:Localize extensions-badge-dev}"
+                             IsVisible="{Binding SelectedItem.IsDevelopmentLink, FallbackValue=False}"
+                             VerticalAlignment="Center" />
+                <jewel:Badge Classes="square status-err"
+                             Text="{sdk:Localize extensions-badge-unavailable}"
+                             IsVisible="{Binding SelectedItem.HasError, FallbackValue=False}"
+                             VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="10"
+                        VerticalAlignment="Center">
+              <ToggleSwitch IsChecked="{Binding SelectedItem.IsTurnedOn, Mode=TwoWay}"
+                            IsEnabled="{Binding SelectedItem.CanToggle, FallbackValue=False}"
+                            IsVisible="{Binding SelectedItem.CanToggle, FallbackValue=False}"
+                            Content="{Binding SelectedItem.SwitchLabel, FallbackValue=''}"
+                            VerticalAlignment="Center" />
+
+              <Button Classes="slim"
+                      Content="{Binding SelectedItem.RevertActionLabel, FallbackValue=''}"
+                      Command="{Binding Overview.RevertPackageChangeCommand}"
+                      CommandParameter="{Binding SelectedItem}"
+                      IsVisible="{Binding SelectedItem.IsUninstalling, FallbackValue=False}"
+                      VerticalAlignment="Center" />
+
+              <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.MoreVertical}"
+                                      VerticalAlignment="Center"
+                                      ToolTip.Tip="{sdk:Localize extensions-action-more}"
+                                      AutomationProperties.Name="{sdk:Localize extensions-action-more}">
+                <jewel:IconActionButton.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight" VerticalOffset="2">
+                    <MenuItem Header="{sdk:Localize common-copy-id}"
+                              Command="{Binding CopySelectedIdCommand}" />
+                    <MenuItem Header="{sdk:Localize extensions-action-open-data}"
+                              Command="{Binding Overview.OpenDataFolderCommand}"
+                              CommandParameter="{Binding SelectedItem}" />
+                    <MenuItem Header="{sdk:Localize extensions-action-open-build}"
+                              IsVisible="{Binding SelectedItem.IsDevelopmentLink, FallbackValue=False}"
+                              Command="{Binding Overview.OpenBuildFolderCommand}"
+                              CommandParameter="{Binding SelectedItem}" />
+                    <Separator IsVisible="{Binding SelectedItem.HasDestructiveActions, FallbackValue=False}" />
+                    <MenuItem Classes="danger"
+                              Header="{sdk:Localize extensions-action-unlink}"
+                              IsVisible="{Binding SelectedItem.CanUnlink, FallbackValue=False}"
+                              Command="{Binding Overview.UnlinkCommand}"
+                              CommandParameter="{Binding SelectedItem}" />
+                    <MenuItem Classes="danger"
+                              Header="{sdk:Localize extensions-action-uninstall}"
+                              IsVisible="{Binding SelectedItem.CanUninstall, FallbackValue=False}"
+                              Command="{Binding Overview.UninstallCommand}"
+                              CommandParameter="{Binding SelectedItem}" />
+                    <MenuItem Classes="danger"
+                              Header="{sdk:Localize extensions-action-uninstall-purge}"
+                              IsVisible="{Binding SelectedItem.CanUninstall, FallbackValue=False}"
+                              Command="{Binding Overview.UninstallAndPurgeCommand}"
+                              CommandParameter="{Binding SelectedItem}" />
+                  </MenuFlyout>
+                </jewel:IconActionButton.Flyout>
+              </jewel:IconActionButton>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Content Tabs (shown when extension includes CHANGELOG.md or TERMS.md) -->
+        <Border DockPanel.Dock="Top"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="24,0"
+                IsVisible="{Binding Overview.HasSecondaryTabs}">
+          <TabStrip SelectedIndex="{Binding Overview.SelectedTabIndex, Mode=TwoWay}">
+            <TabStripItem Content="{sdk:Localize extensions-tab-overview}" />
+            <TabStripItem Content="{sdk:Localize extensions-tab-changelog}"
+                          IsVisible="{Binding Overview.HasSelectedChangelog}" />
+            <TabStripItem Content="{sdk:Localize extensions-tab-terms}"
+                          IsVisible="{Binding Overview.HasSelectedTerms}" />
+          </TabStrip>
+        </Border>
+
+        <!-- Body: Full-height two-column layout -->
+        <Grid x:Name="DetailColumnsGrid" ColumnDefinitions="*,240">
+          <!-- Main Content -->
+          <ScrollViewer Grid.Column="0"
+                        VerticalScrollBarVisibility="Auto"
+                        Padding="24,18,24,32">
+            <StackPanel Spacing="16">
+              <TextBlock Text="{Binding SelectedItem.Description, FallbackValue=''}"
+                         Classes="info"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding SelectedItem.HasDescription, FallbackValue=False}" />
+              <jewel:InlineBanner Severity="Error"
+                                  Text="{Binding SelectedItem.ErrorSummary, FallbackValue=''}"
+                                  IsVisible="{Binding SelectedItem.HasError, FallbackValue=False}">
+                <Expander Header="{sdk:Localize extensions-failure-details}"
+                          IsExpanded="False"
+                          IsVisible="{Binding SelectedItem.HasErrorDetails, FallbackValue=False}">
+                  <jewel:CodeBlock Code="{Binding SelectedItem.ErrorDetails, FallbackValue=''}"
+                                   Margin="0,6,0,0" />
+                </Expander>
+              </jewel:InlineBanner>
+
+              <jewel:InlineBanner Severity="Warning"
+                                  Text="{Binding SelectedItem.PendingNoticeText, FallbackValue=''}"
+                                  IsVisible="{Binding SelectedItem.HasPendingNotice, FallbackValue=False}">
+                <jewel:InlineBanner.ActionsContent>
+                  <HyperlinkButton Content="{Binding SelectedItem.RevertActionLabel, FallbackValue=''}"
+                                   IsVisible="{Binding SelectedItem.HasRevertiblePackageChange, FallbackValue=False}"
+                                   Command="{Binding Overview.RevertPackageChangeCommand}"
+                                   CommandParameter="{Binding SelectedItem}" />
+                </jewel:InlineBanner.ActionsContent>
+              </jewel:InlineBanner>
+
+              <!-- Main Markdown Prose -->
+              <Panel>
+                <md:MarkdownDocumentView x:Name="ContentMarkdownView"
+                                         Document="{Binding Overview.ActiveDocument}"
+                                         IsVisible="{Binding Overview.HasActiveDocument}" />
+                <TextBlock Text="{sdk:Localize extensions-no-overview}"
+                           Classes="info"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding !Overview.HasActiveDocument}" />
+              </Panel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Calm User-Facing Info Column -->
+          <Border x:Name="InfoAsideBorder"
+                  Grid.Column="1"
+                  BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                  BorderThickness="1,0,0,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,18,24,32">
+              <StackPanel Spacing="12">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{sdk:Localize extensions-info-id}"
+                             Classes="small info" />
+                  <WrapPanel Orientation="Horizontal"
+                             ItemSpacing="4"
+                             LineSpacing="4">
+                    <SelectableTextBlock Text="{Binding SelectedItem.IdText, FallbackValue=''}"
+                                         Classes="small"
+                                         VerticalAlignment="Center"
+                                         TextWrapping="Wrap" />
+                    <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Copy}"
+                                            Width="22"
+                                            Height="22"
+                                            Command="{Binding Overview.CopyIdCommand}"
+                                            CommandParameter="{Binding SelectedItem}"
+                                            IsVisible="{Binding !Overview.IsIdCopied}"
+                                            ToolTip.Tip="{sdk:Localize common-copy-id}" />
+                    <jewel:Badge Classes="green-secondary square"
+                                 Text="{sdk:Localize extensions-info-copied}"
+                                 IsVisible="{Binding Overview.IsIdCopied}"
+                                 VerticalAlignment="Center" />
+                  </WrapPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{sdk:Localize extensions-info-publisher}"
+                             Classes="small info" />
+                  <SelectableTextBlock Text="{Binding SelectedItem.Publisher, FallbackValue=''}"
+                                       Classes="small"
+                                       TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{sdk:Localize extensions-info-license}"
+                             Classes="small info" />
+                  <SelectableTextBlock Text="{Binding SelectedItem.License, FallbackValue=''}"
+                                       Classes="small"
+                                       TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{sdk:Localize extensions-info-support}"
+                             Classes="small info" />
+                  <HyperlinkButton Content="{sdk:Localize extensions-info-support-link}"
+                                   Command="{Binding Overview.OpenSupportLinkCommand}"
+                                   CommandParameter="{Binding SelectedItem}"
+                                   FontSize="12"
+                                   Padding="0"
+                                   IsVisible="{Binding SelectedItem.IsSupportHttpsUrl, FallbackValue=False}" />
+                  <WrapPanel Orientation="Horizontal"
+                             ItemSpacing="4"
+                             LineSpacing="4"
+                             IsVisible="{Binding SelectedItem.IsSupportPlainText, FallbackValue=False}">
+                    <SelectableTextBlock Text="{Binding SelectedItem.Support, FallbackValue=''}"
+                                         Classes="small"
+                                         VerticalAlignment="Center"
+                                         TextWrapping="Wrap" />
+                    <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.Copy}"
+                                            Width="22"
+                                            Height="22"
+                                            Command="{Binding Overview.CopySupportCommand}"
+                                            CommandParameter="{Binding SelectedItem}"
+                                            IsVisible="{Binding !Overview.IsSupportCopied}"
+                                            ToolTip.Tip="{sdk:Localize extensions-info-support}" />
+                    <jewel:Badge Classes="green-secondary square"
+                                 Text="{sdk:Localize extensions-info-copied}"
+                                 IsVisible="{Binding Overview.IsSupportCopied}"
+                                 VerticalAlignment="Center" />
+                  </WrapPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="2"
+                            IsVisible="{Binding SelectedItem.HasHomepageUrl, FallbackValue=False}">
+                  <TextBlock Text="{sdk:Localize extensions-info-homepage}"
+                             Classes="small info" />
+                  <HyperlinkButton Content="{sdk:Localize extensions-info-homepage-link}"
+                                   Command="{Binding Overview.OpenHomepageCommand}"
+                                   CommandParameter="{Binding SelectedItem}"
+                                   FontSize="12"
+                                   Padding="0" />
+                </StackPanel>
+
+                <StackPanel Spacing="2"
+                            IsVisible="{Binding SelectedItem.HasRuntimeIdentifier, FallbackValue=False}">
+                  <TextBlock Text="{sdk:Localize extensions-info-platform}"
+                             Classes="small info" />
+                  <SelectableTextBlock Text="{Binding SelectedItem.RuntimeIdentifier, FallbackValue=''}"
+                                       Classes="small"
+                                       TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Spacing="6"
+                            IsVisible="{Binding SelectedItem.HasDependencies, FallbackValue=False}">
+                  <TextBlock Text="{sdk:Localize extensions-info-dependencies}"
+                             Classes="small info" />
+                  <ItemsControl ItemsSource="{Binding SelectedItem.Dependencies}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="ext:ExtensionRelationItemViewModel">
+                        <StackPanel Spacing="1" Margin="0,0,0,6">
+                          <SelectableTextBlock Text="{Binding DisplayName}"
+                                               Classes="small"
+                                               FontWeight="Medium"
+                                               TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Reason}"
+                                     Classes="small info"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="6"
+                            IsVisible="{Binding SelectedItem.HasRecommendations, FallbackValue=False}">
+                  <TextBlock Text="{sdk:Localize extensions-info-recommendations}"
+                             Classes="small info" />
+                  <ItemsControl ItemsSource="{Binding SelectedItem.Recommendations}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="ext:ExtensionRelationItemViewModel">
+                        <StackPanel Spacing="1" Margin="0,0,0,6">
+                          <SelectableTextBlock Text="{Binding DisplayName}"
+                                               Classes="small"
+                                               FontWeight="Medium"
+                                               TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Reason}"
+                                     Classes="small info"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </DockPanel>
+      </Panel>
+    </Grid>
+  </Grid>
+</UserControl>

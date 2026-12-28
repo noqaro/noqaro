@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:accounts="using:Noqaro.Workbench.Features.Accounts"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             x:Class="Noqaro.Workbench.Features.Accounts.AccountPopupView"
+             x:DataType="accounts:AccountPopupViewModel"
+             MinWidth="280"
+             MaxWidth="320">
+  <StackPanel Spacing="10" Margin="12">
+    <ItemsControl ItemsSource="{Binding Providers}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="10" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="accounts:AccountProviderItemViewModel">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+              <jewel:Icon Grid.Column="0"
+                          IconSize="14"
+                          VerticalAlignment="Center"
+                          IsVisible="{Binding HasIcon}"
+                          shell:WorkbenchIcons.Source="{Binding Icon}" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding DisplayName}"
+                         Classes="small info"
+                         FontWeight="Medium"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="2"
+                      Classes="slim"
+                      Content="{sdk:Localize accounts-action-sign-in}"
+                      Command="{Binding SignInCommand}"
+                      IsVisible="{Binding CanAddAccount}" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding Accounts}"
+                          IsVisible="{Binding IsSignedIn}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="6" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="accounts:AccountItemViewModel">
+                  <Border Padding="8,6"
+                          CornerRadius="6"
+                          Background="{DynamicResource JewelLayer2BackgroundBrush}"
+                          BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                          BorderThickness="1">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <Border Grid.Column="0"
+                              Width="28"
+                              Height="28"
+                              CornerRadius="14"
+                              Background="{DynamicResource JewelAccentBrush}"
+                              VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Initials}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                      </Border>
+
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="{Binding DisplayName}"
+                                   FontWeight="Medium"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Subtitle}"
+                                   Classes="small info"
+                                   TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+
+                      <Button Grid.Column="2"
+                              Classes="slim"
+                              VerticalAlignment="Center"
+                              Content="{sdk:Localize accounts-action-sign-out}"
+                              Command="{Binding SignOutCommand}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <TextBlock Text="{Binding AuthorizedExtensionsText}"
+               Classes="small info"
+               IsVisible="{Binding HasAuthorizedExtensions}" />
+
+    <Border Height="1" Background="{DynamicResource JewelSubtleSeparatorBrush}" />
+
+    <Button HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Center"
+            Content="{sdk:Localize accounts-popup-manage}"
+            Command="{Binding ManageAccountsCommand}" />
+  </StackPanel>
+</UserControl>

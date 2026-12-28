@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:local="using:Noqaro.Samples.WorkbenchViews"
+             x:Class="Noqaro.Samples.WorkbenchViews.ScratchpadView"
+             x:DataType="local:ScratchpadViewModel">
+  <DockPanel Margin="8" LastChildFill="True">
+    <Button DockPanel.Dock="Bottom"
+            Margin="0,8,0,0"
+            Command="{Binding AppendEntryCommand}"
+            Content="{sdk:Localize tw-append-button}" />
+    <TextBox AcceptsReturn="True"
+             TextWrapping="Wrap"
+             Text="{Binding Text}" />
+  </DockPanel>
+</UserControl>

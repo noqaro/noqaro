@@ -1,0 +1,24 @@
+flowchart LR
+    Disk(["External File Update"]) --> Check{"Unsaved Edits?"}
+
+    Check -- "No (Saved)" --> Reload["Silent Reload<br/>Keep View in Sync"]
+    Check -- "Yes (Editing)" --> Conflict["Conflict Prompt"]
+
+    Conflict --> Opt1["Reload from Disk"]
+    Conflict --> Opt2["Overwrite Disk"]
+    Conflict --> Opt3["Save As New File"]
+
+    Edit(["In-Progress Edits"]) -. Periodic Snapshot .-> Draft[("Recovery Drafts")]
+    Draft -. Next Launch .-> Restore["Auto-Restore Tabs"]
+
+    classDef trigger fill:#f3f0ff,stroke:#5f3dc4,stroke-width:1.5px,color:#1e1e1e;
+    classDef decision fill:#fff9db,stroke:#e67700,stroke-width:1.5px,color:#1e1e1e;
+    classDef ok fill:#ebfbee,stroke:#2f9e44,stroke-width:1.5px,color:#1e1e1e;
+    classDef warn fill:#fff4e6,stroke:#e8590c,stroke-width:1.5px,color:#1e1e1e;
+    classDef info fill:#e7f5ff,stroke:#1971c2,stroke-width:1.5px,color:#1e1e1e;
+
+    class Disk,Edit trigger;
+    class Check decision;
+    class Reload,Restore ok;
+    class Conflict,Opt1,Opt2,Opt3 warn;
+    class Draft info;

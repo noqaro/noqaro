@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Noqaro.Controls.Editor</PackageId>
+    <Description>Code editor control for Avalonia.</Description>
+    <PackageTags>noqaro;avalonia;editor;code-editor;crdt;sumtree;r3</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Noqaro.Controls.Editor.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Noqaro.Text\Noqaro.Text.csproj" />
+    <ProjectReference Include="..\Noqaro.Jewel\Noqaro.Jewel.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Generator.Equals" />
+    <PackageReference Include="R3" />
+    <PackageReference Include="R3Extensions.Avalonia" />
+    <PackageReference Include="ZLinq" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

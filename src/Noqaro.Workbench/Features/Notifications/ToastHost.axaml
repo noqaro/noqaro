@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:notif="using:Noqaro.Workbench.Shell.Notifications"
+             x:Class="Noqaro.Workbench.Shell.Notifications.ToastHost"
+             x:DataType="notif:NotificationCenterViewModel"
+             MaxWidth="364"
+             PointerEntered="OnRegionPointerEntered"
+             PointerExited="OnRegionPointerExited"
+             GotFocus="OnRegionGotFocus"
+             LostFocus="OnRegionLostFocus">
+  <ItemsControl ItemsSource="{Binding FloatingItems}">
+    <ItemsControl.ItemsPanel>
+      <ItemsPanelTemplate>
+        <StackPanel Spacing="8" />
+      </ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="notif:NotificationItemViewModel">
+        <jewel:NotificationBalloon Width="348"
+                                   Severity="{Binding Severity}"
+                                   IsOngoing="{Binding IsOngoing}"
+                                   Progress="{Binding ProgressPercent}"
+                                   ProgressText="{Binding ActiveStatusText}"
+                                   Title="{Binding Title}"
+                                   Message="{Binding Message}"
+                                   SourceText="{Binding MetaText}"
+                                   CancelCommand="{Binding CancelCommand}"
+                                   CancelCommandParameter="{Binding Id}"
+                                   CancelToolTip="{Binding CancelToolTip}"
+                                   DismissCommand="{Binding ToastDismissCommand}"
+                                   DismissCommandParameter="{Binding Id}">
+          <jewel:NotificationBalloon.ActionsContent>
+            <ItemsControl ItemsSource="{Binding Actions}"
+                          IsVisible="{Binding HasActions}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="notif:NotificationActionViewModel">
+                  <Panel VerticalAlignment="Center">
+                    <Button Classes="default slim"
+                            Content="{Binding Label}"
+                            Command="{Binding Command}"
+                            IsVisible="{Binding UsePrimaryButton}" />
+                    <HyperlinkButton Content="{Binding Label}"
+                                     Command="{Binding Command}"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding UseInlineLink}" />
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </jewel:NotificationBalloon.ActionsContent>
+        </jewel:NotificationBalloon>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

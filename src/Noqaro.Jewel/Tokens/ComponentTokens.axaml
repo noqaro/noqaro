@@ -1,0 +1,510 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- Light Component Styling (IntUi*Styling.kt) -->
+        <ResourceDictionary x:Key="Default">
+            <!-- IntUiWindowStyling.kt -->
+            <SolidColorBrush x:Key="JewelTitleBarBackgroundBrush" Color="{StaticResource JewelGray13}" />
+            <SolidColorBrush x:Key="JewelTitleBarBackgroundInactiveBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelTitleBarBorderBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelTitleBarButtonHoverBrush" Color="#1A000000" />
+            <SolidColorBrush x:Key="JewelTitleBarButtonPressedBrush" Color="#1A000000" />
+            <SolidColorBrush x:Key="JewelTitleBarCloseHoverBrush" Color="#FFE81123" />
+            <SolidColorBrush x:Key="JewelTitleBarClosePressedBrush" Color="#FFF1707A" />
+            <SolidColorBrush x:Key="JewelTitleBarCloseForegroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelWindowLegacyBorderBrush" Color="#FF5A5D6B" />
+            <SolidColorBrush x:Key="JewelWindowLegacyBorderInactiveBrush" Color="#FF5A5D6B" />
+
+            <!-- IntUiButtonStyling.kt (Default & Outlined) + IntUiSplitButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelDefaultButtonBackgroundBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBackgroundHoverBrush" Color="{StaticResource JewelBlue3}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBackgroundPressedBrush" Color="{StaticResource JewelBlue2}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBackgroundDisabledBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelDefaultButtonForegroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonForegroundDisabledBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBorderBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBorderFocusedBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBorderDisabledBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelDefaultSplitDividerBrush" Color="{StaticResource JewelBlue8}" />
+
+            <SolidColorBrush x:Key="JewelOutlinedButtonBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBackgroundHoverBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBackgroundPressedBrush" Color="{StaticResource JewelGray13}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBackgroundDisabledBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonForegroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonForegroundDisabledBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBorderBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBorderHoverBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBorderPressedBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBorderDisabledBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelOutlinedSplitDividerBrush" Color="{StaticResource JewelGray9}" />
+
+            <!-- IntUiIconButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundHoverBrush" Color="#0F000000" />
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundPressedBrush" Color="#1C000000" />
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundSelectedBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundSelectedActiveBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelIconButtonForegroundSelectedActiveBrush" Color="{StaticResource JewelGray14}" />
+
+            <!-- IntUiLinkStyling.kt -->
+            <SolidColorBrush x:Key="JewelLinkForegroundBrush" Color="{StaticResource JewelBlue2}" />
+            <SolidColorBrush x:Key="JewelLinkForegroundVisitedBrush" Color="{StaticResource JewelBlue2}" />
+            <SolidColorBrush x:Key="JewelLinkForegroundDisabledBrush" Color="{StaticResource JewelGray8}" />
+
+            <!-- IntUiChipStyling.kt -->
+            <SolidColorBrush x:Key="JewelChipBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelChipBackgroundHoverBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelChipBackgroundPressedBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelChipBackgroundSelectedBrush" Color="{StaticResource JewelGray13}" />
+            <SolidColorBrush x:Key="JewelChipBackgroundDisabledBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelChipBorderBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelChipBorderHoverBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelChipBorderSelectedBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelChipBorderDisabledBrush" Color="{StaticResource JewelGray11}" />
+
+            <!-- IntUiSegmentedControlStyling.kt & IntUiSegmentedControlButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelSegmentedBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelSegmentedBorderBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelSegmentedHoverBackgroundBrush" Color="#12000000" />
+            <SolidColorBrush x:Key="JewelSegmentedPressedBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSegmentedSelectedBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSegmentedSelectedBorderBrush" Color="{StaticResource JewelGray8}" />
+
+            <!-- IntUiOnOffButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelSwitchTrackOffBrush" Color="#30000000" />
+            <SolidColorBrush x:Key="JewelSwitchTrackOnBrush" Color="#FF3871E1" />
+            <SolidColorBrush x:Key="JewelSwitchTrackOffDisabledBrush" Color="#FFF7F8F9" />
+            <SolidColorBrush x:Key="JewelSwitchTrackOffBorderDisabledBrush" Color="#FFDDDFE4" />
+            <SolidColorBrush x:Key="JewelSwitchTrackOnDisabledBrush" Color="#FFF7F8F9" />
+            <SolidColorBrush x:Key="JewelSwitchThumbOnBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSwitchThumbOffStrokeBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSwitchThumbDisabledBrush" Color="#FFC3C5CB" />
+
+            <!-- IntUiCheckboxStyling.kt & IntUiRadioButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelSelectionBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSelectionBackgroundCheckedBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelSelectionBackgroundDisabledBrush" Color="{StaticResource JewelGray13}" />
+            <SolidColorBrush x:Key="JewelSelectionBorderBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelSelectionBorderHoverBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelSelectionBorderDisabledBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelSelectionGlyphBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSelectionGlyphDisabledBrush" Color="{StaticResource JewelGray9}" />
+
+            <!-- IntUiSliderStyling.kt -->
+            <SolidColorBrush x:Key="JewelSliderTrackBrush" Color="{StaticResource JewelGray10}" />
+            <SolidColorBrush x:Key="JewelSliderTrackFilledBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelSliderTrackDisabledBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelSliderTrackFilledDisabledBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelSliderThumbFillBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSliderThumbFillDisabledBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSliderThumbBorderBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelSliderThumbBorderHoverBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelSliderThumbBorderFocusedBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelSliderThumbBorderDisabledBrush" Color="{StaticResource JewelGray11}" />
+
+            <!-- IntUiTextFieldStyling.kt & IntUiComboBoxStyling.kt -->
+            <SolidColorBrush x:Key="JewelInputBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelInputBackgroundReadOnlyBrush" Color="{StaticResource JewelGray13}" />
+            <SolidColorBrush x:Key="JewelInputBackgroundDisabledBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelInputBorderBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelInputBorderDisabledBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelInputPlaceholderBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelComboNonEditableBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelUndecoratedHoverBackgroundBrush" Color="#0D000000" />
+            <SolidColorBrush x:Key="JewelSelectionHighlightBrush" Color="{StaticResource JewelBlue11}" />
+
+            <!-- IntUiProgressBarStyling.kt & IntUiCircularProgressStyling.kt -->
+            <SolidColorBrush x:Key="JewelProgressTrackBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelProgressFillBrush" Color="{StaticResource JewelBlue4}" />
+            <LinearGradientBrush x:Key="JewelProgressIndeterminateBrush" StartPoint="0,0" EndPoint="140,0" SpreadMethod="Reflect">
+                <GradientStop Offset="0" Color="{StaticResource JewelBlue9}" />
+                <GradientStop Offset="1" Color="{StaticResource JewelBlue4}" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="JewelProgressIndeterminateVerticalBrush" StartPoint="0,0" EndPoint="0,140" SpreadMethod="Reflect">
+                <GradientStop Offset="0" Color="{StaticResource JewelBlue9}" />
+                <GradientStop Offset="1" Color="{StaticResource JewelBlue4}" />
+            </LinearGradientBrush>
+            <Color x:Key="JewelSpinnerColor">#FFA8ADBD</Color>
+
+            <!-- IntUiMenuStyling.kt & IntUiPopupContainerStyling.kt & IntUiTooltipStyling.kt -->
+            <SolidColorBrush x:Key="JewelPopupBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelPopupBorderBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelPopupAdBackgroundBrush" Color="#FFF2F2F2" />
+            <SolidColorBrush x:Key="JewelPopupAdForegroundBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelTopLevelMenuItemHoverBrush" Color="#0F000000" />
+            <SolidColorBrush x:Key="JewelMenuItemHoverBackgroundBrush" Color="{StaticResource JewelBlue11}" />
+            <SolidColorBrush x:Key="JewelMenuItemIconBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelMenuItemChevronBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelMenuItemKeybindingBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelMenuItemKeybindingHoverBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelMenuSeparatorBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelTooltipBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelTooltipBorderBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelTooltipForegroundBrush" Color="{StaticResource JewelGray12}" />
+
+            <!-- IntUiGotItTooltipStyling.kt (Standard Charcoal + Tour Indigo) -->
+            <SolidColorBrush x:Key="JewelGotItBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelGotItBorderBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelGotItHeaderForegroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelGotItBodyForegroundBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelGotItStepForegroundBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelGotItButtonBackgroundBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelGotItButtonHoverBackgroundBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelGotItButtonBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelGotItButtonForegroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelGotItLinkForegroundBrush" Color="{StaticResource JewelBlue8}" />
+            <SolidColorBrush x:Key="JewelGotItInlineCodeBackgroundBrush" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItInlineCodeForegroundBrush" Color="#FFF4F5F7" />
+            <SolidColorBrush x:Key="JewelGotItTourBackgroundBrush" Color="#FF2E55A3" />
+            <SolidColorBrush x:Key="JewelGotItTourBorderBrush" Color="#FF3F6BC2" />
+            <SolidColorBrush x:Key="JewelGotItTourBodyForegroundBrush" Color="#E0FFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItTourStepForegroundBrush" Color="#FFA0BDF8" />
+            <SolidColorBrush x:Key="JewelGotItTourButtonBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelGotItTourButtonHoverBackgroundBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItTourButtonBorderBrush" Color="#8CFFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItTourLinkForegroundBrush" Color="#FFC2D6FC" />
+            <SolidColorBrush x:Key="JewelGotItRingBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelGotItTourRingBrush" Color="{StaticResource JewelBlue6}" />
+
+            <!-- IntUiSelectableLazyColumnStyling.kt & IntUiLazyTreeStyling.kt -->
+            <SolidColorBrush x:Key="JewelItemHoverBackgroundBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelItemSelectedActiveBackgroundBrush" Color="{StaticResource JewelBlue11}" />
+            <SolidColorBrush x:Key="JewelItemSelectedInactiveBackgroundBrush" Color="{StaticResource JewelGray11}" />
+
+            <!-- IntUiTabStyling.kt -->
+            <SolidColorBrush x:Key="JewelTabUnderlineSelectedBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelTabHoverBackgroundBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelTabDirtyDotBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelTabExternalBackgroundBrush" Color="{StaticResource JewelYellow10}" />
+            <SolidColorBrush x:Key="JewelTabExternalHoverBackgroundBrush" Color="{StaticResource JewelYellow9}" />
+            <SolidColorBrush x:Key="JewelTabExternalSelectedBackgroundBrush" Color="{StaticResource JewelYellow8}" />
+
+            <!-- IntUiScrollbarStyling.kt -->
+            <SolidColorBrush x:Key="JewelScrollThumbBrush" Color="#33737373" />
+            <SolidColorBrush x:Key="JewelScrollThumbHoverBrush" Color="#47737373" />
+            <SolidColorBrush x:Key="JewelScrollTrackHoverBrush" Color="#1A808080" />
+
+            <!-- IntUiBannerStyling.kt -->
+            <SolidColorBrush x:Key="JewelBannerInfoBackgroundBrush" Color="{StaticResource JewelBlue13}" />
+            <SolidColorBrush x:Key="JewelBannerInfoBorderBrush" Color="{StaticResource JewelBlue10}" />
+            <SolidColorBrush x:Key="JewelBannerSuccessBackgroundBrush" Color="{StaticResource JewelGreen11}" />
+            <SolidColorBrush x:Key="JewelBannerSuccessBorderBrush" Color="{StaticResource JewelGreen9}" />
+            <SolidColorBrush x:Key="JewelBannerWarningBackgroundBrush" Color="{StaticResource JewelYellow10}" />
+            <SolidColorBrush x:Key="JewelBannerWarningBorderBrush" Color="{StaticResource JewelYellow6}" />
+            <SolidColorBrush x:Key="JewelBannerErrorBackgroundBrush" Color="{StaticResource JewelRed12}" />
+            <SolidColorBrush x:Key="JewelBannerErrorBorderBrush" Color="{StaticResource JewelRed9}" />
+
+            <!-- IntUiBadgeStyling.kt -->
+            <SolidColorBrush x:Key="JewelBadgeBackgroundBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelBadgeForegroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelBadgeBlueSecondaryBackgroundBrush" Color="#293574F0" />
+            <SolidColorBrush x:Key="JewelBadgeBlueSecondaryForegroundBrush" Color="{StaticResource JewelBlue1}" />
+            <SolidColorBrush x:Key="JewelBadgeGreenBackgroundBrush" Color="{StaticResource JewelGreen4}" />
+            <SolidColorBrush x:Key="JewelBadgeGreenForegroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelBadgeGreenSecondaryBackgroundBrush" Color="#29208A3C" />
+            <SolidColorBrush x:Key="JewelBadgeGreenSecondaryForegroundBrush" Color="{StaticResource JewelGreen1}" />
+            <SolidColorBrush x:Key="JewelBadgePurpleSecondaryBackgroundBrush" Color="#29834DF0" />
+            <SolidColorBrush x:Key="JewelBadgePurpleSecondaryForegroundBrush" Color="{StaticResource JewelPurple1}" />
+            <SolidColorBrush x:Key="JewelBadgeGraySecondaryBackgroundBrush" Color="#1F6C707E" />
+            <SolidColorBrush x:Key="JewelBadgeGraySecondaryForegroundBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelBadgeDisabledBackgroundBrush" Color="#1F6C707E" />
+            <SolidColorBrush x:Key="JewelBadgeDisabledForegroundBrush" Color="{StaticResource JewelGray8}" />
+
+            <!-- IntUiSpeedSearchStyling.kt -->
+            <SolidColorBrush x:Key="JewelSpeedSearchBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSpeedSearchMatchBackgroundBrush" Color="{StaticResource JewelYellow7}" />
+            <SolidColorBrush x:Key="JewelSpeedSearchMatchForegroundBrush" Color="#FF323232" />
+            <SolidColorBrush x:Key="JewelSpeedSearchErrorForegroundBrush" Color="{StaticResource JewelRed4}" />
+
+            <!-- Markdown (JetBrains IntUI Light) -->
+            <SolidColorBrush x:Key="JewelMarkdownCodeBackgroundBrush" Color="#FFF7F8FA" />
+            <SolidColorBrush x:Key="JewelMarkdownCodeHeaderBackgroundBrush" Color="#FFEBECF0" />
+            <SolidColorBrush x:Key="JewelMarkdownCodeBorderBrush" Color="#FFD3D5DB" />
+            <SolidColorBrush x:Key="JewelMarkdownInlineCodeBackgroundBrush" Color="#FFEBECF0" />
+            <SolidColorBrush x:Key="JewelMarkdownQuoteBorderBrush" Color="#FFC9CCD6" />
+            <SolidColorBrush x:Key="JewelMarkdownTableBorderBrush" Color="#FFE1E3E8" />
+            <SolidColorBrush x:Key="JewelMarkdownTableHeaderBackgroundBrush" Color="#FFF2F3F6" />
+
+            <!-- Validation Tooltips -->
+            <SolidColorBrush x:Key="JewelValidationErrorBackgroundBrush" Color="{StaticResource JewelRed11}" />
+            <SolidColorBrush x:Key="JewelValidationErrorBorderBrush" Color="{StaticResource JewelRed6}" />
+            <SolidColorBrush x:Key="JewelValidationErrorForegroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelValidationWarningBackgroundBrush" Color="{StaticResource JewelYellow9}" />
+            <SolidColorBrush x:Key="JewelValidationWarningBorderBrush" Color="{StaticResource JewelYellow4}" />
+            <SolidColorBrush x:Key="JewelValidationWarningForegroundBrush" Color="{StaticResource JewelGray1}" />
+
+            <!-- TreeDataGrid -->
+            <SolidColorBrush x:Key="JewelGridHeaderBackgroundBrush" Color="{StaticResource JewelGray13}" />
+            <SolidColorBrush x:Key="JewelGridHeaderBorderBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelSelectionFocusedBackgroundBrush" Color="{StaticResource JewelBlue11}" />
+            <SolidColorBrush x:Key="JewelSelectionFocusedForegroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelSelectionInactiveBackgroundBrush" Color="{StaticResource JewelGray11}" />
+
+            <!-- ToolBar -->
+            <SolidColorBrush x:Key="JewelToolBarSeparatorBrush" Color="{StaticResource JewelGray10}" />
+
+            <!-- Kbd (aligned with MarkdownDocumentView keycap palette) -->
+            <SolidColorBrush x:Key="JewelKbdBackgroundBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="JewelKbdBorderBrush" Color="#FFCFD3DF" />
+            <SolidColorBrush x:Key="JewelKbdForegroundBrush" Color="#FF121214" />
+            <BoxShadows x:Key="JewelKbdBoxShadow">0 1.5 0 0 #FFB8BDCC</BoxShadows>
+            <SolidColorBrush x:Key="JewelKbdSubtleBackgroundBrush" Color="#14000000" />
+            <SolidColorBrush x:Key="JewelKbdSubtleForegroundBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelKbdSeparatorBrush" Color="{StaticResource JewelGray7}" />
+        </ResourceDictionary>
+
+        <!-- Dark Component Styling (1:1 with IntUi*Styling.kt) -->
+        <ResourceDictionary x:Key="Dark">
+            <!-- IntUiWindowStyling.kt -->
+            <SolidColorBrush x:Key="JewelTitleBarBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelTitleBarBackgroundInactiveBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelTitleBarBorderBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelTitleBarButtonHoverBrush" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="JewelTitleBarButtonPressedBrush" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="JewelTitleBarCloseHoverBrush" Color="#FFE81123" />
+            <SolidColorBrush x:Key="JewelTitleBarClosePressedBrush" Color="#FFF1707A" />
+            <SolidColorBrush x:Key="JewelTitleBarCloseForegroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelWindowLegacyBorderBrush" Color="#FF5A5D63" />
+            <SolidColorBrush x:Key="JewelWindowLegacyBorderInactiveBrush" Color="#FF5A5D63" />
+
+            <!-- IntUiButtonStyling.kt (Default & Outlined) + IntUiSplitButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelDefaultButtonBackgroundBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBackgroundHoverBrush" Color="{StaticResource JewelBlue5}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBackgroundPressedBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBackgroundDisabledBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelDefaultButtonForegroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonForegroundDisabledBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBorderBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBorderFocusedBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelDefaultButtonBorderDisabledBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelDefaultSplitDividerBrush" Color="{StaticResource JewelBlue9}" />
+
+            <SolidColorBrush x:Key="JewelOutlinedButtonBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBackgroundHoverBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBackgroundPressedBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBackgroundDisabledBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonForegroundBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonForegroundDisabledBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBorderBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBorderHoverBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBorderPressedBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelOutlinedButtonBorderDisabledBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelOutlinedSplitDividerBrush" Color="{StaticResource JewelGray5}" />
+
+            <!-- IntUiIconButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundHoverBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundPressedBrush" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundSelectedBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelIconButtonBackgroundSelectedActiveBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelIconButtonForegroundSelectedActiveBrush" Color="{StaticResource JewelGray14}" />
+
+            <!-- IntUiLinkStyling.kt -->
+            <SolidColorBrush x:Key="JewelLinkForegroundBrush" Color="{StaticResource JewelBlue9}" />
+            <SolidColorBrush x:Key="JewelLinkForegroundVisitedBrush" Color="{StaticResource JewelBlue9}" />
+            <SolidColorBrush x:Key="JewelLinkForegroundDisabledBrush" Color="{StaticResource JewelGray7}" />
+
+            <!-- IntUiChipStyling.kt -->
+            <SolidColorBrush x:Key="JewelChipBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelChipBackgroundHoverBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelChipBackgroundPressedBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelChipBackgroundSelectedBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelChipBackgroundDisabledBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelChipBorderBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelChipBorderHoverBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelChipBorderSelectedBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelChipBorderDisabledBrush" Color="{StaticResource JewelGray6}" />
+
+            <!-- IntUiSegmentedControlStyling.kt & IntUiSegmentedControlButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelSegmentedBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelSegmentedBorderBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelSegmentedHoverBackgroundBrush" Color="#17FFFFFF" />
+            <SolidColorBrush x:Key="JewelSegmentedPressedBackgroundBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelSegmentedSelectedBackgroundBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelSegmentedSelectedBorderBrush" Color="{StaticResource JewelGray7}" />
+
+            <!-- IntUiOnOffButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelSwitchTrackOffBrush" Color="#3BFFFFFF" />
+            <SolidColorBrush x:Key="JewelSwitchTrackOnBrush" Color="#FF3871E1" />
+            <SolidColorBrush x:Key="JewelSwitchTrackOffDisabledBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelSwitchTrackOffBorderDisabledBrush" Color="#FF33353B" />
+            <SolidColorBrush x:Key="JewelSwitchTrackOnDisabledBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelSwitchThumbOnBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSwitchThumbOffStrokeBrush" Color="#FFD1D3D9" />
+            <SolidColorBrush x:Key="JewelSwitchThumbDisabledBrush" Color="#FF5F6269" />
+
+            <!-- IntUiCheckboxStyling.kt & IntUiRadioButtonStyling.kt -->
+            <SolidColorBrush x:Key="JewelSelectionBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelSelectionBackgroundCheckedBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelSelectionBackgroundDisabledBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelSelectionBorderBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelSelectionBorderHoverBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelSelectionBorderDisabledBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelSelectionGlyphBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelSelectionGlyphDisabledBrush" Color="{StaticResource JewelGray7}" />
+
+            <!-- IntUiSliderStyling.kt -->
+            <SolidColorBrush x:Key="JewelSliderTrackBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelSliderTrackFilledBrush" Color="{StaticResource JewelBlue7}" />
+            <SolidColorBrush x:Key="JewelSliderTrackDisabledBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelSliderTrackFilledDisabledBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelSliderThumbFillBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelSliderThumbFillDisabledBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelSliderThumbBorderBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelSliderThumbBorderHoverBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelSliderThumbBorderFocusedBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelSliderThumbBorderDisabledBrush" Color="{StaticResource JewelGray5}" />
+
+            <!-- IntUiTextFieldStyling.kt & IntUiComboBoxStyling.kt -->
+            <SolidColorBrush x:Key="JewelInputBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelInputBackgroundReadOnlyBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelInputBackgroundDisabledBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelInputBorderBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelInputBorderDisabledBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelInputPlaceholderBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelComboNonEditableBackgroundBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelUndecoratedHoverBackgroundBrush" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="JewelSelectionHighlightBrush" Color="{StaticResource JewelBlue2}" />
+
+            <!-- IntUiProgressBarStyling.kt & IntUiCircularProgressStyling.kt -->
+            <SolidColorBrush x:Key="JewelProgressTrackBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelProgressFillBrush" Color="{StaticResource JewelBlue7}" />
+            <LinearGradientBrush x:Key="JewelProgressIndeterminateBrush" StartPoint="0,0" EndPoint="140,0" SpreadMethod="Reflect">
+                <GradientStop Offset="0" Color="{StaticResource JewelBlue9}" />
+                <GradientStop Offset="1" Color="{StaticResource JewelBlue5}" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="JewelProgressIndeterminateVerticalBrush" StartPoint="0,0" EndPoint="0,140" SpreadMethod="Reflect">
+                <GradientStop Offset="0" Color="{StaticResource JewelBlue9}" />
+                <GradientStop Offset="1" Color="{StaticResource JewelBlue5}" />
+            </LinearGradientBrush>
+            <Color x:Key="JewelSpinnerColor">#FF6F737A</Color>
+
+            <!-- IntUiMenuStyling.kt & IntUiPopupContainerStyling.kt & IntUiTooltipStyling.kt -->
+            <SolidColorBrush x:Key="JewelPopupBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelPopupBorderBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelPopupAdBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelPopupAdForegroundBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelTopLevelMenuItemHoverBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="JewelMenuItemHoverBackgroundBrush" Color="{StaticResource JewelBlue2}" />
+            <SolidColorBrush x:Key="JewelMenuItemIconBrush" Color="{StaticResource JewelGray10}" />
+            <SolidColorBrush x:Key="JewelMenuItemChevronBrush" Color="{StaticResource JewelGray10}" />
+            <SolidColorBrush x:Key="JewelMenuItemKeybindingBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelMenuItemKeybindingHoverBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelMenuSeparatorBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelTooltipBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelTooltipBorderBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelTooltipForegroundBrush" Color="{StaticResource JewelGray12}" />
+
+            <!-- IntUiGotItTooltipStyling.kt (Standard Dark Charcoal + Tour Indigo) -->
+            <SolidColorBrush x:Key="JewelGotItBackgroundBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelGotItBorderBrush" Color="{StaticResource JewelGray5}" />
+            <SolidColorBrush x:Key="JewelGotItHeaderForegroundBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItBodyForegroundBrush" Color="#FFC9CCD6" />
+            <SolidColorBrush x:Key="JewelGotItStepForegroundBrush" Color="#FF8A8F9E" />
+            <SolidColorBrush x:Key="JewelGotItButtonBackgroundBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelGotItButtonHoverBackgroundBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelGotItButtonBorderBrush" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItButtonForegroundBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItLinkForegroundBrush" Color="#FF88ADF7" />
+            <SolidColorBrush x:Key="JewelGotItInlineCodeBackgroundBrush" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItInlineCodeForegroundBrush" Color="#FFF4F5F7" />
+            <SolidColorBrush x:Key="JewelGotItTourBackgroundBrush" Color="#FF2E55A3" />
+            <SolidColorBrush x:Key="JewelGotItTourBorderBrush" Color="#FF3F6BC2" />
+            <SolidColorBrush x:Key="JewelGotItTourBodyForegroundBrush" Color="#E0FFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItTourStepForegroundBrush" Color="#FFA0BDF8" />
+            <SolidColorBrush x:Key="JewelGotItTourButtonBackgroundBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="JewelGotItTourButtonHoverBackgroundBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItTourButtonBorderBrush" Color="#8CFFFFFF" />
+            <SolidColorBrush x:Key="JewelGotItTourLinkForegroundBrush" Color="#FFC2D6FC" />
+            <SolidColorBrush x:Key="JewelGotItRingBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelGotItTourRingBrush" Color="{StaticResource JewelBlue7}" />
+
+            <!-- IntUiSelectableLazyColumnStyling.kt & IntUiLazyTreeStyling.kt -->
+            <SolidColorBrush x:Key="JewelItemHoverBackgroundBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelItemSelectedActiveBackgroundBrush" Color="{StaticResource JewelBlue2}" />
+            <SolidColorBrush x:Key="JewelItemSelectedInactiveBackgroundBrush" Color="{StaticResource JewelGray4}" />
+
+            <!-- IntUiTabStyling.kt -->
+            <SolidColorBrush x:Key="JewelTabUnderlineSelectedBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelTabHoverBackgroundBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelTabDirtyDotBrush" Color="{StaticResource JewelBlue8}" />
+            <SolidColorBrush x:Key="JewelTabExternalBackgroundBrush" Color="#FF322A1E" />
+            <SolidColorBrush x:Key="JewelTabExternalHoverBackgroundBrush" Color="#FF382F21" />
+            <SolidColorBrush x:Key="JewelTabExternalSelectedBackgroundBrush" Color="{StaticResource JewelYellow1}" />
+
+            <!-- IntUiScrollbarStyling.kt -->
+            <SolidColorBrush x:Key="JewelScrollThumbBrush" Color="#47A6A6A6" />
+            <SolidColorBrush x:Key="JewelScrollThumbHoverBrush" Color="#59A6A6A6" />
+            <SolidColorBrush x:Key="JewelScrollTrackHoverBrush" Color="#1A808080" />
+
+            <!-- IntUiBannerStyling.kt -->
+            <SolidColorBrush x:Key="JewelBannerInfoBackgroundBrush" Color="{StaticResource JewelBlue1}" />
+            <SolidColorBrush x:Key="JewelBannerInfoBorderBrush" Color="{StaticResource JewelBlue3}" />
+            <SolidColorBrush x:Key="JewelBannerSuccessBackgroundBrush" Color="{StaticResource JewelGreen1}" />
+            <SolidColorBrush x:Key="JewelBannerSuccessBorderBrush" Color="{StaticResource JewelGreen3}" />
+            <SolidColorBrush x:Key="JewelBannerWarningBackgroundBrush" Color="{StaticResource JewelYellow1}" />
+            <SolidColorBrush x:Key="JewelBannerWarningBorderBrush" Color="{StaticResource JewelYellow2}" />
+            <SolidColorBrush x:Key="JewelBannerErrorBackgroundBrush" Color="{StaticResource JewelRed1}" />
+            <SolidColorBrush x:Key="JewelBannerErrorBorderBrush" Color="{StaticResource JewelRed3}" />
+
+            <!-- IntUiBadgeStyling.kt -->
+            <SolidColorBrush x:Key="JewelBadgeBackgroundBrush" Color="{StaticResource JewelBlue8}" />
+            <SolidColorBrush x:Key="JewelBadgeForegroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelBadgeBlueSecondaryBackgroundBrush" Color="#CC35538F" />
+            <SolidColorBrush x:Key="JewelBadgeBlueSecondaryForegroundBrush" Color="{StaticResource JewelBlue12}" />
+            <SolidColorBrush x:Key="JewelBadgeGreenBackgroundBrush" Color="{StaticResource JewelGreen6}" />
+            <SolidColorBrush x:Key="JewelBadgeGreenForegroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelBadgeGreenSecondaryBackgroundBrush" Color="#CC436946" />
+            <SolidColorBrush x:Key="JewelBadgeGreenSecondaryForegroundBrush" Color="{StaticResource JewelGreen12}" />
+            <SolidColorBrush x:Key="JewelBadgePurpleSecondaryBackgroundBrush" Color="#CC6C469C" />
+            <SolidColorBrush x:Key="JewelBadgePurpleSecondaryForegroundBrush" Color="{StaticResource JewelPurple12}" />
+            <SolidColorBrush x:Key="JewelBadgeGraySecondaryBackgroundBrush" Color="#33B4B8BF" />
+            <SolidColorBrush x:Key="JewelBadgeGraySecondaryForegroundBrush" Color="{StaticResource JewelGray10}" />
+            <SolidColorBrush x:Key="JewelBadgeDisabledBackgroundBrush" Color="#33B4B8BF" />
+            <SolidColorBrush x:Key="JewelBadgeDisabledForegroundBrush" Color="{StaticResource JewelGray8}" />
+
+            <!-- IntUiSpeedSearchStyling.kt -->
+            <SolidColorBrush x:Key="JewelSpeedSearchBackgroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelSpeedSearchMatchBackgroundBrush" Color="{StaticResource JewelYellow5}" />
+            <SolidColorBrush x:Key="JewelSpeedSearchMatchForegroundBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="JewelSpeedSearchErrorForegroundBrush" Color="{StaticResource JewelRed7}" />
+
+            <!-- Markdown (JetBrains IntUI Dark) -->
+            <SolidColorBrush x:Key="JewelMarkdownCodeBackgroundBrush" Color="#FF1E1F22" />
+            <SolidColorBrush x:Key="JewelMarkdownCodeHeaderBackgroundBrush" Color="#FF25272B" />
+            <SolidColorBrush x:Key="JewelMarkdownCodeBorderBrush" Color="#FF393B40" />
+            <SolidColorBrush x:Key="JewelMarkdownInlineCodeBackgroundBrush" Color="#FF31343B" />
+            <SolidColorBrush x:Key="JewelMarkdownQuoteBorderBrush" Color="#FF4E5157" />
+            <SolidColorBrush x:Key="JewelMarkdownTableBorderBrush" Color="#FF393B40" />
+            <SolidColorBrush x:Key="JewelMarkdownTableHeaderBackgroundBrush" Color="#FF26282E" />
+
+            <!-- Validation Tooltips -->
+            <SolidColorBrush x:Key="JewelValidationErrorBackgroundBrush" Color="{StaticResource JewelRed2}" />
+            <SolidColorBrush x:Key="JewelValidationErrorBorderBrush" Color="{StaticResource JewelRed5}" />
+            <SolidColorBrush x:Key="JewelValidationErrorForegroundBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelValidationWarningBackgroundBrush" Color="{StaticResource JewelYellow2}" />
+            <SolidColorBrush x:Key="JewelValidationWarningBorderBrush" Color="{StaticResource JewelYellow4}" />
+            <SolidColorBrush x:Key="JewelValidationWarningForegroundBrush" Color="{StaticResource JewelGray12}" />
+
+            <!-- TreeDataGrid -->
+            <SolidColorBrush x:Key="JewelGridHeaderBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelGridHeaderBorderBrush" Color="{StaticResource JewelGray3}" />
+            <SolidColorBrush x:Key="JewelSelectionFocusedBackgroundBrush" Color="{StaticResource JewelBlue2}" />
+            <SolidColorBrush x:Key="JewelSelectionFocusedForegroundBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelSelectionInactiveBackgroundBrush" Color="{StaticResource JewelGray4}" />
+
+            <!-- ToolBar -->
+            <SolidColorBrush x:Key="JewelToolBarSeparatorBrush" Color="{StaticResource JewelGray5}" />
+
+            <!-- Kbd (aligned with MarkdownDocumentView keycap palette) -->
+            <SolidColorBrush x:Key="JewelKbdBackgroundBrush" Color="#FF262830" />
+            <SolidColorBrush x:Key="JewelKbdBorderBrush" Color="#FF3D414D" />
+            <SolidColorBrush x:Key="JewelKbdForegroundBrush" Color="#FFF4F5F7" />
+            <BoxShadows x:Key="JewelKbdBoxShadow">0 1.5 0 0 #FF4E5363</BoxShadows>
+            <SolidColorBrush x:Key="JewelKbdSubtleBackgroundBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="JewelKbdSubtleForegroundBrush" Color="{StaticResource JewelGray9}" />
+            <SolidColorBrush x:Key="JewelKbdSeparatorBrush" Color="{StaticResource JewelGray8}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

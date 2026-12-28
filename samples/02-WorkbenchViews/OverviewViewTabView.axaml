@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:local="using:Noqaro.Samples.WorkbenchViews"
+             x:Class="Noqaro.Samples.WorkbenchViews.OverviewViewTabView"
+             x:DataType="local:OverviewViewModel">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="{sdk:Localize tab-overview-heading}"
+               FontSize="20"
+               FontWeight="SemiBold" />
+    <StackPanel Spacing="4">
+      <TextBlock Text="{sdk:Localize tab-overview-default-note}" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding DefaultNote}" TextWrapping="Wrap" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock Text="{sdk:Localize tab-overview-timestamps}" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding TimestampsText}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

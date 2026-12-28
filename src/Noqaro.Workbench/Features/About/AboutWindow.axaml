@@ -1,0 +1,130 @@
+<jewel:DecoratedWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:about="using:Noqaro.Workbench.Features.About"
+                       xmlns:chrome="using:Noqaro.Workbench.Shell.Chrome"
+                       xmlns:jewel="https://noqaro.com/jewel"
+                       xmlns:icons="using:Noqaro.Jewel.Icons"
+                       xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+                       x:Class="Noqaro.Workbench.Features.About.AboutWindow"
+                       x:DataType="about:AboutViewModel"
+                       Title="{sdk:Localize about-window-title}"
+                       TitleBarMode="Auto"
+                       IsMinimizeButtonVisible="False"
+                       IsMaximizeButtonVisible="False"
+                       Width="640"
+                       Height="500"
+                       MinWidth="560"
+                       MinHeight="440"
+                       CanResize="True"
+                       WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="18" Margin="24,24,24,18">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <chrome:NoqaroBrandMark Variant="Lockup"
+                                  Height="44"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding UseNoqaroBrandLockup}" />
+          <TextBlock Text="{Binding ProductName}"
+                     Classes="h1"
+                     VerticalAlignment="Center"
+                     IsVisible="{Binding !UseNoqaroBrandLockup}" />
+          <Border Padding="6,2"
+                  VerticalAlignment="Bottom"
+                  Margin="0,0,0,4"
+                  Background="{DynamicResource JewelLayer2BackgroundBrush}"
+                  BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                  BorderThickness="1"
+                  CornerRadius="2">
+            <TextBlock Text="{Binding VersionBadge}"
+                       Classes="small info monospace"
+                       FontFeatures="+tnum" />
+          </Border>
+        </StackPanel>
+        <TextBlock Text="{Binding CopyrightNotice}"
+                   Classes="small info"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+      <Button x:Name="CopyInfoButton"
+              Grid.Column="1"
+              Classes="slim"
+              VerticalAlignment="Bottom"
+              Click="OnCopyInfoClicked"
+              jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Copy}"
+              jewel:ButtonAssist.IconSize="14"
+              Content="{sdk:Localize about-copy-info}" />
+    </Grid>
+
+    <TabControl Grid.Row="1">
+      <TabItem Header="{sdk:Localize about-tab-overview}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,14,0,0">
+          <ItemsControl ItemsSource="{Binding OverviewRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="about:AboutDetailRow">
+                <Grid ColumnDefinitions="120,*" ColumnSpacing="16" Margin="0,7">
+                  <TextBlock Grid.Column="0"
+                             Text="{Binding Label}"
+                             Classes="small info"
+                             VerticalAlignment="Top" />
+                  <SelectableTextBlock Grid.Column="1"
+                                       Text="{Binding Value}"
+                                       Classes="small"
+                                       Classes.monospace="{Binding IsMonospace}"
+                                       FontFeatures="+tnum"
+                                       TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="{sdk:Localize about-tab-license}">
+        <Border Margin="0,14,0,0"
+                Background="{DynamicResource JewelPanelBackgroundBrush}"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="1"
+                CornerRadius="4">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+            <SelectableTextBlock Margin="16,14"
+                                 Classes="small"
+                                 FontFamily="{DynamicResource JewelFontMono}"
+                                 LineHeight="20"
+                                 Text="{Binding LicenseText}"
+                                 TextWrapping="Wrap" />
+          </ScrollViewer>
+        </Border>
+      </TabItem>
+
+      <TabItem Header="{sdk:Localize about-tab-third-party}">
+        <Border Margin="0,14,0,0"
+                Background="{DynamicResource JewelPanelBackgroundBrush}"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="1"
+                CornerRadius="4">
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+            <SelectableTextBlock Margin="16,14"
+                                 Classes="small"
+                                 FontFamily="{DynamicResource JewelFontMono}"
+                                 LineHeight="20"
+                                 Text="{Binding NoticesText}"
+                                 TextWrapping="Wrap" />
+          </ScrollViewer>
+        </Border>
+      </TabItem>
+    </TabControl>
+
+    <Separator Grid.Row="2" Margin="0" />
+
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Classes="default"
+              VerticalAlignment="Center"
+              Content="{sdk:Localize common-close}"
+              IsDefault="True"
+              IsCancel="True"
+              Click="OnCloseClicked" />
+    </StackPanel>
+  </Grid>
+</jewel:DecoratedWindow>

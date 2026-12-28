@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type HyperlinkButton}" TargetType="HyperlinkButton">
+        <Setter Property="Foreground" Value="{DynamicResource JewelLinkForegroundBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="HyperlinkButton">
+                <jewel:JewelBorder Name="PART_Border"
+                                   Background="{TemplateBinding Background}"
+                                   Padding="{TemplateBinding Padding}"
+                                   CornerRadius="2"
+                                   BorderThickness="0"
+                                   OutlineThickness="{DynamicResource JewelOutlineWidth}"
+                                   OutlineExpand="1">
+                    <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                        <jewel:Icon Name="PART_ExternalIcon"
+                                    Key="{x:Static jewel:AllIconsKeys+Ide.ExternalLink}"
+                                    IconSize="16"
+                                    Margin="2,0,0,0"
+                                    IsVisible="False"
+                                    VerticalAlignment="Center" />
+                    </StackPanel>
+                </jewel:JewelBorder>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.external /template/ jewel|Icon#PART_ExternalIcon">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter, ^.underlined /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="TextBlock.TextDecorations" Value="Underline" />
+        </Style>
+
+        <Style Selector="^:focus-visible /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+
+        <Style Selector="^:visited">
+            <Setter Property="Foreground" Value="{DynamicResource JewelLinkForegroundVisitedBrush}" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelLinkForegroundDisabledBrush}" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|Icon#PART_ExternalIcon">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

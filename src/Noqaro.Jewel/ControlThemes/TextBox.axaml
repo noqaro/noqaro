@@ -1,0 +1,266 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <MenuFlyout x:Key="JewelTextBoxContextFlyout" Placement="Bottom">
+        <MenuItem Header="Cut"
+                  Command="{Binding $parent[TextBox].Cut}"
+                  IsEnabled="{Binding $parent[TextBox].CanCut}"
+                  InputGesture="{x:Static TextBox.CutGesture}" />
+        <MenuItem Header="Copy"
+                  Command="{Binding $parent[TextBox].Copy}"
+                  IsEnabled="{Binding $parent[TextBox].CanCopy}"
+                  InputGesture="{x:Static TextBox.CopyGesture}" />
+        <MenuItem Header="Paste"
+                  Command="{Binding $parent[TextBox].Paste}"
+                  IsEnabled="{Binding $parent[TextBox].CanPaste}"
+                  InputGesture="{x:Static TextBox.PasteGesture}" />
+    </MenuFlyout>
+
+    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="Background" Value="{DynamicResource JewelInputBackgroundBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelInputBorderBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource JewelSelectionHighlightBrush}" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource JewelInputPlaceholderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelInputMinHeight}" />
+        <Setter Property="MinWidth" Value="64" />
+        <Setter Property="Padding" Value="{DynamicResource JewelTextBoxPadding}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
+        <Setter Property="ContextFlyout" Value="{StaticResource JewelTextBoxContextFlyout}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="TextBox">
+                <DataValidationErrors>
+                    <jewel:JewelBorder Name="PART_BorderElement"
+                                       Background="{TemplateBinding Background}"
+                                       BorderBrush="{TemplateBinding BorderBrush}"
+                                       BorderThickness="{TemplateBinding BorderThickness}"
+                                       CornerRadius="{TemplateBinding CornerRadius}"
+                                       OutlineThickness="{DynamicResource JewelOutlineWidth}"
+                                       MinWidth="{TemplateBinding MinWidth}"
+                                       MinHeight="{TemplateBinding MinHeight}"
+                                       Padding="{TemplateBinding Padding}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <StackPanel Grid.Column="0"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <Panel Name="PART_SearchLeadingSlot" IsVisible="False" Margin="-2,0,6,0">
+                                    <jewel:Icon Name="PART_SearchIcon"
+                                                Key="{x:Static jewel:AllIconsKeys+General.Search}"
+                                                IconSize="16"
+                                                IsVisible="{TemplateBinding (jewel:SearchBoxAssist.HistoryFlyout), Converter={x:Static ObjectConverters.IsNull}}"
+                                                VerticalAlignment="Center" />
+                                    <Button Name="PART_SearchHistoryButton"
+                                            Classes="icon transparent"
+                                            Focusable="False"
+                                            MinWidth="22"
+                                            MinHeight="18"
+                                            Height="18"
+                                            Padding="0"
+                                            Flyout="{TemplateBinding (jewel:SearchBoxAssist.HistoryFlyout)}"
+                                            IsVisible="{TemplateBinding (jewel:SearchBoxAssist.HistoryFlyout), Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                                            <jewel:Icon Key="{x:Static jewel:AllIconsKeys+General.Search}" IconSize="16" />
+                                            <Path Data="M0,0 L5,0 L2.5,3 Z"
+                                                  Fill="{DynamicResource JewelTextInfoBrush}"
+                                                  Margin="0,3,0,0"
+                                                  VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Panel>
+                                <ContentPresenter Name="PART_InnerLeftPresenter"
+                                                  Content="{TemplateBinding InnerLeftContent}"
+                                                  IsVisible="{TemplateBinding InnerLeftContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                  Margin="0,0,6,0"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </StackPanel>
+
+                            <DockPanel Name="PART_InnerDockPanel" Grid.Column="1">
+                                <ScrollViewer Name="PART_ScrollViewer"
+                                              HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                              VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                              IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                              AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                              BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
+                                    <Panel>
+                                        <TextBlock Name="PART_Placeholder"
+                                                   Foreground="{TemplateBinding PlaceholderForeground}"
+                                                   Text="{TemplateBinding PlaceholderText}"
+                                                   TextAlignment="{TemplateBinding TextAlignment}"
+                                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                            <TextBlock.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                                                </MultiBinding>
+                                            </TextBlock.IsVisible>
+                                        </TextBlock>
+                                        <TextPresenter Name="PART_TextPresenter"
+                                                       Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                       CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                                       CaretIndex="{TemplateBinding CaretIndex}"
+                                                       SelectionStart="{TemplateBinding SelectionStart}"
+                                                       SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                       TextAlignment="{TemplateBinding TextAlignment}"
+                                                       TextWrapping="{TemplateBinding TextWrapping}"
+                                                       LineHeight="{TemplateBinding LineHeight}"
+                                                       LetterSpacing="{TemplateBinding LetterSpacing}"
+                                                       PasswordChar="{TemplateBinding PasswordChar}"
+                                                       RevealPassword="{TemplateBinding RevealPassword}"
+                                                       SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                       SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                       CaretBrush="{TemplateBinding CaretBrush}"
+                                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                    </Panel>
+                                    <ScrollViewer.Styles>
+                                        <Style Selector="ScrollContentPresenter#PART_ContentPresenter">
+                                            <Setter Property="Cursor" Value="IBeam" />
+                                        </Style>
+                                    </ScrollViewer.Styles>
+                                </ScrollViewer>
+                            </DockPanel>
+
+                            <StackPanel Grid.Column="2"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <ContentPresenter Name="PART_InnerRightPresenter"
+                                                  Content="{TemplateBinding InnerRightContent}"
+                                                  IsVisible="{TemplateBinding InnerRightContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                  Margin="6,0,0,0"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                <Panel Name="PART_ClearButtonSlot" IsVisible="False">
+                                    <Button Name="PART_ClearButton"
+                                            Classes="icon transparent"
+                                            Focusable="False"
+                                            Width="20"
+                                            Height="20"
+                                            MinWidth="20"
+                                            MinHeight="20"
+                                            Padding="2"
+                                            Margin="4,0,-4,0"
+                                            Command="{Binding $parent[TextBox].Clear}"
+                                            VerticalAlignment="Center">
+                                        <Button.IsVisible>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                                                <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="!IsReadOnly" />
+                                            </MultiBinding>
+                                        </Button.IsVisible>
+                                        <jewel:Icon Key="{x:Static jewel:AllIconsKeys+General.CloseSmall}" IconSize="16" />
+                                    </Button>
+                                </Panel>
+                                <Panel Name="PART_RevealButtonSlot" IsVisible="False">
+                                    <ToggleButton Name="PART_RevealButton"
+                                                  Classes="icon transparent"
+                                                  Focusable="False"
+                                                  Width="20"
+                                                  Height="20"
+                                                  MinWidth="20"
+                                                  MinHeight="20"
+                                                  Padding="2"
+                                                  Margin="4,0,-4,0"
+                                                  IsChecked="{TemplateBinding RevealPassword, Mode=TwoWay}"
+                                                  VerticalAlignment="Center">
+                                        <jewel:Icon Key="{x:Static jewel:AllIconsKeys+General.Show}" IconSize="16" />
+                                    </ToggleButton>
+                                </Panel>
+                            </StackPanel>
+                        </Grid>
+                    </jewel:JewelBorder>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- Multiline TextArea -->
+        <Style Selector="^[AcceptsReturn=True]">
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="{DynamicResource JewelTextAreaPadding}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- Built-in template classes -->
+        <Style Selector="^.search /template/ Panel#PART_SearchLeadingSlot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^.search /template/ Panel#PART_ClearButtonSlot, ^.clearButton /template/ Panel#PART_ClearButtonSlot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^.revealPasswordButton /template/ Panel#PART_RevealButtonSlot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- ReadOnly -->
+        <Style Selector="^[IsReadOnly=True] /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource JewelInputBackgroundReadOnlyBrush}" />
+        </Style>
+
+        <!-- Focused -->
+        <Style Selector="^:focus /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+
+        <!-- Undecorated -->
+        <Style Selector="^.undecorated">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="^.undecorated:focus /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.undecorated:focus-visible /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+        <Style Selector="^.undecorated /template/ Panel#PART_SearchLeadingSlot">
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+        <Style Selector="^.undecorated /template/ Button#PART_ClearButton, ^.undecorated /template/ ToggleButton#PART_RevealButton">
+            <Setter Property="Margin" Value="4,0,0,0" />
+        </Style>
+
+        <!-- Validation Outlines -->
+        <Style Selector="^.warning /template/ jewel|JewelBorder#PART_BorderElement, ^:outline-warning /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineWarningBrush}" />
+        </Style>
+        <Style Selector="^.error /template/ jewel|JewelBorder#PART_BorderElement, ^:outline-error /template/ jewel|JewelBorder#PART_BorderElement, ^:error /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineErrorBrush}" />
+        </Style>
+        <Style Selector="^.warning:focus /template/ jewel|JewelBorder#PART_BorderElement, ^:outline-warning:focus /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedWarningBrush}" />
+        </Style>
+        <Style Selector="^.error:focus /template/ jewel|JewelBorder#PART_BorderElement, ^:outline-error:focus /template/ jewel|JewelBorder#PART_BorderElement, ^:error:focus /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedErrorBrush}" />
+        </Style>
+
+        <!-- Disabled -->
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource JewelInputBackgroundDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelInputBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.undecorated:disabled /template/ jewel|JewelBorder#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:disabled /template/ Panel#PART_SearchLeadingSlot, ^:disabled /template/ ContentPresenter#PART_InnerLeftPresenter, ^:disabled /template/ ContentPresenter#PART_InnerRightPresenter">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

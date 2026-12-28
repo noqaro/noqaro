@@ -1,0 +1,22 @@
+{
+  "solution": {
+    "path": "Noqaro.slnx",
+    "projects": [
+      "src\\Noqaro.App\\Noqaro.App.csproj",
+      "src\\Noqaro.Controls.Editor\\Noqaro.Controls.Editor.csproj",
+      "src\\Noqaro.Controls.Markdown\\Noqaro.Controls.Markdown.csproj",
+      "src\\Noqaro.Extensibility.Build\\Noqaro.Extensibility.Build.csproj",
+      "src\\Noqaro.Extensibility.Generators\\Noqaro.Extensibility.Generators.csproj",
+      "src\\Noqaro.Extensibility\\Noqaro.Extensibility.csproj",
+      "src\\Noqaro.Identifiers.Generators\\Noqaro.Identifiers.Generators.csproj",
+      "src\\Noqaro.Jewel.Fonts\\Noqaro.Jewel.Fonts.csproj",
+      "src\\Noqaro.Jewel.TreeDataGrid\\Noqaro.Jewel.TreeDataGrid.csproj",
+      "src\\Noqaro.Jewel\\Noqaro.Jewel.csproj",
+      "src\\Noqaro.Sdk\\Noqaro.Sdk.csproj",
+      "src\\Noqaro.Text\\Noqaro.Text.csproj",
+      "src\\Noqaro.Workbench\\Noqaro.Workbench.csproj",
+      "tests\\Noqaro.E2E.Tests\\Noqaro.E2E.Tests.csproj",
+      "tests\\Noqaro.Tests\\Noqaro.Tests.csproj"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="JewelTextSelectionHandleDrawing">
+        <DrawingImage.Drawing>
+            <GeometryDrawing Brush="{DynamicResource JewelOutlineFocusedBrush}"
+                             Geometry="M0,0 L16,0 L16,16 A16,16 0 1,1 0,16 Z" />
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <ControlTheme x:Key="{x:Type TextSelectionHandle}" TargetType="TextSelectionHandle">
+        <Setter Property="Background" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="TextSelectionHandle">
+                <Grid>
+                    <Border Padding="0,0,0,10" IsHitTestVisible="True" Background="Transparent">
+                        <Image Name="PART_HandlePathIcon"
+                               Stretch="Uniform"
+                               Cursor="Arrow"
+                               Height="24"
+                               Source="{DynamicResource JewelTextSelectionHandleDrawing}" />
+                    </Border>
+                    <Border Name="PART_Indicator"
+                            Background="Transparent"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
+                            Width="1"
+                            Height="5" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

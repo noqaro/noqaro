@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Noqaro.Controls.Markdown</PackageId>
+    <Description>Markdown document viewer control for Avalonia.</Description>
+    <PackageTags>noqaro;avalonia;markdown;markdig;document;controls;rendering</PackageTags>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <NoWarn>$(NoWarn);CS1591;NU1510;NU5104</NoWarn>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Noqaro.Controls.Markdown.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="CSharpMath.Avalonia" />
+    <PackageReference Include="Generator.Equals" />
+    <PackageReference Include="Markdig" />
+    <ProjectReference Include="..\Noqaro.Resvg.Avalonia\Noqaro.Resvg.Avalonia.csproj" />
+  </ItemGroup>
+</Project>

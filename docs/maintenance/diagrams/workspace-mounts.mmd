@@ -1,0 +1,50 @@
+flowchart LR
+    subgraph Manifest["Portable Manifest (.noqaro-ws)"]
+        direction TB
+        M1["/app  <-  ${RepoRoot}/app"]
+        M2["/docs <-  ${RepoRoot}/docs  [Read-Only]"]
+        M3["/cloud <- cloud:/team-specs"]
+    end
+
+    subgraph Vars["Path Variables"]
+        direction TB
+        VGlobal["Global Variables<br/>${ProjectsHome} = D:/dev"]
+        VWs["Workspace Variables (Override)<br/>${RepoRoot} = D:/dev/my-repo"]
+        VGlobal -. overridden by .-> VWs
+    end
+
+    subgraph Sources["Resolved Storage Backends"]
+        direction TB
+        S1["Local Folder (ReadWrite)<br/>D:/dev/my-repo/app"]
+        S2["Local Folder (ReadOnly)<br/>D:/dev/my-repo/docs"]
+        S3["Extension VFS Provider<br/>cloud:/team-specs (Connected)"]
+    end
+
+    subgraph Tree["Unified Explorer Tree"]
+        direction TB
+        T1["/app<br/>Program.cs, Services/"]
+        T2["/docs  [RO]<br/>notes.md"]
+        T3["/cloud<br/>config.json"]
+    end
+
+    M1 --> VWs
+    M2 --> VWs
+    VWs --> S1
+    VWs --> S2
+    M3 --> S3
+
+    S1 --> T1
+    S2 --> T2
+    S3 --> T3
+
+    classDef manifest fill:#f3f0ff,stroke:#5f3dc4,stroke-width:1.5px,color:#1e1e1e;
+    classDef vars fill:#fff9db,stroke:#e67700,stroke-width:1.5px,color:#1e1e1e;
+    classDef local fill:#ebfbee,stroke:#2f9e44,stroke-width:1.5px,color:#1e1e1e;
+    classDef remote fill:#fff4e6,stroke:#e8590c,stroke-width:1.5px,color:#1e1e1e;
+    classDef tree fill:#e7f5ff,stroke:#1971c2,stroke-width:1.5px,color:#1e1e1e;
+
+    class M1,M2,M3 manifest;
+    class VGlobal,VWs vars;
+    class S1,S2 local;
+    class S3 remote;
+    class T1,T2,T3 tree;

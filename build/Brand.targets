@@ -1,0 +1,37 @@
+<Project>
+  <Target Name="GenerateBrandIdentity" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFileCore">
+    <PropertyGroup>
+      <_GeneratedBrandFile>$(IntermediateOutputPath)BrandIdentity.g.cs</_GeneratedBrandFile>
+      <_EscapedSlug>$(NoqaroProductSlug.Replace('\', '\\').Replace('"', '\"'))</_EscapedSlug>
+      <_EscapedName>$(NoqaroProductName.Replace('\', '\\').Replace('"', '\"'))</_EscapedName>
+      <_EscapedScheme>$(NoqaroProductUriScheme.Replace('\', '\\').Replace('"', '\"'))</_EscapedScheme>
+      <_EscapedWsExt>$(NoqaroProductWorkspaceExtension.Replace('\', '\\').Replace('"', '\"'))</_EscapedWsExt>
+      <_EscapedCopyright>$(NoqaroProductCopyrightNotice.Replace('\', '\\').Replace('"', '\"'))</_EscapedCopyright>
+      <_EscapedLicense>$(NoqaroProductLicenseIdentifier.Replace('\', '\\').Replace('"', '\"'))</_EscapedLicense>
+      <_EscapedExe>$(NoqaroProductExecutableName.Replace('\', '\\').Replace('"', '\"'))</_EscapedExe>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_BrandLine Include="// &lt;auto-generated /&gt;" />
+      <_BrandLine Include="#nullable enable" />
+      <_BrandLine Include="namespace Noqaro.App%3B" />
+      <_BrandLine Include="internal static class BrandIdentity" />
+      <_BrandLine Include="{" />
+      <_BrandLine Include="    public static global::Noqaro.Workbench.Primitives.ProductIdentity Current { get%3B } = new(" />
+      <_BrandLine Include="        Slug: &quot;$(_EscapedSlug)&quot;," />
+      <_BrandLine Include="        DisplayName: &quot;$(_EscapedName)&quot;," />
+      <_BrandLine Include="        UriScheme: &quot;$(_EscapedScheme)&quot;," />
+      <_BrandLine Include="        WorkspaceFileExtension: &quot;$(_EscapedWsExt)&quot;," />
+      <_BrandLine Include="        CopyrightNotice: &quot;$(_EscapedCopyright)&quot;," />
+      <_BrandLine Include="        LicenseIdentifier: &quot;$(_EscapedLicense)&quot;," />
+      <_BrandLine Include="        ExecutableBaseName: &quot;$(_EscapedExe)&quot;)%3B" />
+      <_BrandLine Include="}" />
+    </ItemGroup>
+
+    <WriteLinesToFile File="$(_GeneratedBrandFile)" Lines="@(_BrandLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_GeneratedBrandFile)" />
+      <FileWrites Include="$(_GeneratedBrandFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

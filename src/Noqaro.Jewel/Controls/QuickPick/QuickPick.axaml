@@ -1,0 +1,162 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+
+    <ControlTheme x:Key="{x:Type jewel:QuickPick}" TargetType="jewel:QuickPick">
+        <Setter Property="Background" Value="{DynamicResource JewelPopupBackgroundBrush}" />
+        <Setter Property="Width" Value="320" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:QuickPick">
+                <Border Background="{TemplateBinding Background}">
+                    <StackPanel Spacing="0">
+                        <!-- 1a. Action Popup Centered Title (no divider below) -->
+                        <TextBlock Text="{TemplateBinding Title}"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"
+                                   Margin="12,10,12,4"
+                                   TextTrimming="CharacterEllipsis"
+                                   IsVisible="{TemplateBinding ShowCenteredTitle}" />
+
+                        <!-- 1b. Split Header (Title Left + Subtitle Right) -->
+                        <Border BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="12,7"
+                                IsVisible="{TemplateBinding ShowSplitHeader}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <TextBlock Grid.Column="0"
+                                           Text="{TemplateBinding Title}"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{TemplateBinding Subtitle}"
+                                           Classes="small info"
+                                           FontFamily="{DynamicResource JewelFontMono}"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="200"
+                                           IsVisible="{TemplateBinding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- 2. Optional Borderless Search Filter Bar -->
+                        <Border BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="12,0"
+                                IsVisible="{TemplateBinding IsFilterVisible}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <jewel:Icon Grid.Column="0"
+                                            IconSize="14"
+                                            Opacity="0.6"
+                                            VerticalAlignment="Center"
+                                            Key="{x:Static jewel:AllIconsKeys+General.Search}" />
+                                <TextBox Name="PART_FilterBox"
+                                         Grid.Column="1"
+                                         Background="Transparent"
+                                         BorderBrush="Transparent"
+                                         BorderThickness="0"
+                                         MinHeight="34"
+                                         Padding="0,6"
+                                         VerticalContentAlignment="Center"
+                                         Text="{TemplateBinding SearchText, Mode=TwoWay}"
+                                         PlaceholderText="{TemplateBinding SearchPlaceholder}">
+                                    <TextBox.Styles>
+                                        <Style Selector="TextBox /template/ jewel|JewelBorder#PART_BorderElement">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="BorderBrush" Value="Transparent" />
+                                            <Setter Property="BorderThickness" Value="0" />
+                                            <Setter Property="OutlineBrush" Value="{x:Null}" />
+                                        </Style>
+                                        <Style Selector="TextBox:focus-within /template/ jewel|JewelBorder#PART_BorderElement, TextBox:pointerover /template/ jewel|JewelBorder#PART_BorderElement">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="BorderBrush" Value="Transparent" />
+                                            <Setter Property="OutlineBrush" Value="{x:Null}" />
+                                        </Style>
+                                    </TextBox.Styles>
+                                </TextBox>
+                            </Grid>
+                        </Border>
+
+                        <!-- 3. Optional In-Place Feedback Banner -->
+                        <jewel:InlineBanner Name="PART_FeedbackBanner"
+                                            Margin="8,8,8,2"
+                                            Severity="{TemplateBinding FeedbackSeverity}"
+                                            Text="{TemplateBinding FeedbackMessage}"
+                                            IsVisible="{TemplateBinding HasFeedback}" />
+
+                        <!-- 4. Official Jewel ListBox & ListBoxItem Theme -->
+                        <ListBox Name="PART_ItemsList"
+                                 ItemsSource="{Binding DisplayEntries, RelativeSource={RelativeSource TemplatedParent}}"
+                                 SelectedItem="{TemplateBinding SelectedEntry, Mode=TwoWay}"
+                                 MaxHeight="300"
+                                 Focusable="False">
+                            <ListBox.Styles>
+                                <Style Selector="ListBoxItem" x:DataType="jewel:QuickPickDisplayEntry">
+                                    <Setter Property="IsEnabled" Value="{Binding IsSelectable}" />
+                                    <Setter Property="Focusable" Value="False" />
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Setter Property="ToolTip.Tip" Value="{Binding Tooltip}" />
+                                </Style>
+                                <Style Selector="ListBoxItem:disabled">
+                                    <Setter Property="Cursor" Value="Arrow" />
+                                </Style>
+                                <Style Selector="ListBoxItem:selected">
+                                    <Setter Property="Background" Value="{DynamicResource JewelItemSelectedActiveBackgroundBrush}" />
+                                </Style>
+                                <Style Selector="ListBoxItem:selected /template/ Border#PART_LayoutRoot">
+                                    <Setter Property="Background" Value="{DynamicResource JewelItemSelectedActiveBackgroundBrush}" />
+                                </Style>
+                            </ListBox.Styles>
+                            <ListBox.DataTemplates>
+                                <DataTemplate DataType="jewel:QuickPickGroupHeaderEntry">
+                                    <StackPanel Spacing="4" Margin="0,2,0,0">
+                                        <Border Height="1"
+                                                Margin="0,0,0,2"
+                                                Background="{DynamicResource JewelSubtleSeparatorBrush}"
+                                                IsVisible="{Binding ShowTopSeparator}" />
+                                        <TextBlock Text="{Binding Title}"
+                                                   Classes="small info"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                                <DataTemplate DataType="jewel:QuickPickItemEntry">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                        <Panel Grid.Column="0"
+                                               Width="16"
+                                               VerticalAlignment="Center"
+                                               IsVisible="{Binding ReserveIconSlot}">
+                                            <jewel:Icon IconSize="15"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        Key="{Binding Item.Icon}"
+                                                        IsVisible="{Binding Item.HasIconKey}" />
+                                            <ContentControl Content="{Binding Item.IconContent}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            IsVisible="{Binding Item.HasIconContent}" />
+                                        </Panel>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Item.Title}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Item.Detail}"
+                                                   Classes="small info"
+                                                   VerticalAlignment="Center"
+                                                   IsVisible="{Binding Item.Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.DataTemplates>
+                        </ListBox>
+                        <!-- 5. Official Jewel PopupAd Footer -->
+                        <jewel:PopupAd Text="{TemplateBinding AdText}"
+                                       Padding="12,6"
+                                       BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                                       BorderThickness="0,1,0,0"
+                                       IsVisible="{TemplateBinding AdText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

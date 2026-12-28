@@ -1,0 +1,118 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="CheckBox">
+                <Grid Name="PART_Root" ColumnDefinitions="Auto,*" Background="Transparent">
+                    <jewel:JewelBorder Name="PART_NormalRectangle"
+                                       Grid.Column="0"
+                                       Width="16"
+                                       Height="16"
+                                       VerticalAlignment="Center"
+                                       CornerRadius="{DynamicResource JewelCornerRadiusSmall}"
+                                       Background="{DynamicResource JewelSelectionBackgroundBrush}"
+                                       BorderBrush="{DynamicResource JewelSelectionBorderBrush}"
+                                       BorderThickness="1"
+                                       OutlineThickness="{DynamicResource JewelOutlineWidth}"
+                                       OutlineExpand="0"
+                                       HideBorderWhenOutlined="True">
+                        <Panel>
+                            <Path Name="PART_CheckGlyph"
+                                  IsVisible="False"
+                                  Data="M2.5,7.2 L5.5,10.2 L11.5,3.8"
+                                  Stroke="{DynamicResource JewelSelectionGlyphBrush}"
+                                  StrokeThickness="1.8"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round" />
+                            <Border Name="PART_IndeterminateGlyph"
+                                    IsVisible="False"
+                                    Width="10"
+                                    Height="2"
+                                    CornerRadius="1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource JewelSelectionGlyphBrush}" />
+                        </Panel>
+                    </jewel:JewelBorder>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Grid.Column="1"
+                                      Margin="8,0,0,0"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      RecognizesAccessKey="True" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.align-right /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+        <Style Selector="^.align-right /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+
+        <Style Selector="^:checked /template/ jewel|JewelBorder#PART_NormalRectangle, ^:indeterminate /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="Background" Value="{DynamicResource JewelSelectionBackgroundCheckedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelSelectionBackgroundCheckedBrush}" />
+            <Setter Property="OutlineExpand" Value="2" />
+            <Setter Property="HideBorderWhenOutlined" Value="False" />
+        </Style>
+        <Style Selector="^:checked /template/ Path#PART_CheckGlyph">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:indeterminate /template/ Border#PART_IndeterminateGlyph">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^.warning /template/ jewel|JewelBorder#PART_NormalRectangle, ^:outline-warning /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineWarningBrush}" />
+        </Style>
+        <Style Selector="^.error /template/ jewel|JewelBorder#PART_NormalRectangle, ^:outline-error /template/ jewel|JewelBorder#PART_NormalRectangle, ^:error /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineErrorBrush}" />
+        </Style>
+
+        <Style Selector="^:focus /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+        <Style Selector="^.warning:focus /template/ jewel|JewelBorder#PART_NormalRectangle, ^:outline-warning:focus /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedWarningBrush}" />
+        </Style>
+        <Style Selector="^.error:focus /template/ jewel|JewelBorder#PART_NormalRectangle, ^:outline-error:focus /template/ jewel|JewelBorder#PART_NormalRectangle, ^:error:focus /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineFocusedErrorBrush}" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="Background" Value="{DynamicResource JewelSelectionBackgroundDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelSelectionBorderDisabledBrush}" />
+            <Setter Property="OutlineBrush" Value="{x:Null}" />
+        </Style>
+        <Style Selector="^.warning:disabled /template/ jewel|JewelBorder#PART_NormalRectangle, ^:outline-warning:disabled /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineWarningBrush}" />
+        </Style>
+        <Style Selector="^.error:disabled /template/ jewel|JewelBorder#PART_NormalRectangle, ^:outline-error:disabled /template/ jewel|JewelBorder#PART_NormalRectangle, ^:error:disabled /template/ jewel|JewelBorder#PART_NormalRectangle">
+            <Setter Property="OutlineBrush" Value="{DynamicResource JewelOutlineErrorBrush}" />
+        </Style>
+        <Style Selector="^:checked:disabled /template/ Path#PART_CheckGlyph">
+            <Setter Property="Stroke" Value="{DynamicResource JewelSelectionGlyphDisabledBrush}" />
+        </Style>
+        <Style Selector="^:indeterminate:disabled /template/ Border#PART_IndeterminateGlyph">
+            <Setter Property="Background" Value="{DynamicResource JewelSelectionGlyphDisabledBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

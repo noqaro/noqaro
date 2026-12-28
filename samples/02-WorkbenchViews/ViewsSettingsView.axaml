@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:local="using:Noqaro.Samples.WorkbenchViews"
+             x:Class="Noqaro.Samples.WorkbenchViews.ViewsSettingsView"
+             x:DataType="local:ViewsSettingsViewModel">
+  <StackPanel Spacing="12" Margin="4">
+    <TextBlock FontWeight="SemiBold" Text="{sdk:Localize pref-default-note-label}" />
+    <TextBox Text="{Binding DefaultNote}" />
+    <CheckBox IsChecked="{Binding ShowTimestamps}" Content="{sdk:Localize pref-show-timestamps-label}" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Command="{Binding SaveCommand}" Content="{sdk:Localize pref-save}" />
+      <Button Command="{Binding ResetCommand}" Content="{sdk:Localize pref-reset}" />
+    </StackPanel>
+    <TextBlock Opacity="0.75" Text="{Binding StatusText}" />
+  </StackPanel>
+</UserControl>

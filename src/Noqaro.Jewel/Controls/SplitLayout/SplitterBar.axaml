@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:SplitterBar}" TargetType="jewel:SplitterBar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:SplitterBar">
+                <Panel Background="{TemplateBinding Background}">
+                    <Border Name="PART_Line" Background="{DynamicResource JewelDividerBrush}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:horizontal /template/ Border#PART_Line">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^:vertical /template/ Border#PART_Line">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#PART_Line, ^:pressed /template/ Border#PART_Line">
+            <Setter Property="Background" Value="{DynamicResource JewelOutlineFocusedBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

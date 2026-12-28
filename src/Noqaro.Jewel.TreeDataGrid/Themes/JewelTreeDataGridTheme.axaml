@@ -1,0 +1,19 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:jewel="https://noqaro.com/jewel"
+        x:Class="Noqaro.Jewel.Themes.JewelTreeDataGridTheme">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <MergeResourceInclude Source="avares://Noqaro.Jewel.TreeDataGrid/Controls/TreeDataGrid/TreeDataGrid.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="jewel|TreeDataGrid:focus-within:not(:window-inactive) jewel|TreeDataGridRow:selected">
+        <Setter Property="Foreground" Value="{DynamicResource JewelSelectionFocusedForegroundBrush}" />
+    </Style>
+    <Style Selector="jewel|TreeDataGrid:focus-within:not(:window-inactive) jewel|TreeDataGridRow:selected /template/ Border#SelectionBackground">
+        <Setter Property="Background" Value="{DynamicResource JewelSelectionFocusedBackgroundBrush}" />
+    </Style>
+</Styles>

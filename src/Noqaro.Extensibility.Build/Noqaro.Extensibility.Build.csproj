@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\Shared\HostSharedAssemblies.props" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <Description>MSBuild targets for packaging Noqaro extensions.</Description>
+    <TargetFramework>net11.0</TargetFramework>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <DefineConstants>$(DefineConstants);NOQARO_SHARED_INTERNAL</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\ExtensionArchivePacker.cs" Link="Shared\ExtensionArchivePacker.cs" />
+    <Compile Include="..\Shared\NoqaroSdkDiagnostics.cs" Link="Shared\NoqaroSdkDiagnostics.cs" />
+    <Compile Include="..\Shared\SdkSymbolNames.cs" Link="Shared\SdkSymbolNames.cs" />
+    <Compile Include="..\Noqaro.Extensibility\Identifiers\IdentifierGrammar.cs" Link="Shared\IdentifierGrammar.cs" />
+    <Compile Include="..\Noqaro.Extensibility\Localization\LocalizationKeyGrammar.cs" Link="Shared\LocalizationKeyGrammar.cs" />
+    <Compile Include="..\Noqaro.Extensibility\Extensibility\ContributionValidation.cs" Link="Shared\ContributionValidation.cs" />
+    <Compile Include="..\Noqaro.Extensibility\Icons\SvgMarkupValidator.cs" Link="Shared\SvgMarkupValidator.cs" />
+
+    <PackageReference Include="Linguini.Syntax" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="NuGet.Versioning" PrivateAssets="all" />
+
+    <None Include="buildTransitive\Noqaro.Extensibility.Build.props" />
+    <None Include="buildTransitive\Noqaro.Extensibility.Build.targets" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)../../build/HostContract.targets" />
+
+</Project>

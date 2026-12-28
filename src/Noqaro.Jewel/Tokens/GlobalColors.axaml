@@ -1,0 +1,78 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- IntUiGlobalColors.light() + Islands-Ready Surface Layers -->
+        <ResourceDictionary x:Key="Default">
+            <!-- Surfaces (layer-0/1/2 ready for Islands) -->
+            <SolidColorBrush x:Key="JewelPanelBackgroundBrush" Color="{StaticResource JewelGray13}" />
+            <SolidColorBrush x:Key="JewelToolwindowBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelCanvasBackgroundBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelLayer0BackgroundBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelLayer1BackgroundBrush" Color="{StaticResource JewelGray13}" />
+            <SolidColorBrush x:Key="JewelLayer2BackgroundBrush" Color="{StaticResource JewelGray14}" />
+
+            <!-- BorderColors.light() & IntUiDividerStyle.light() -->
+            <SolidColorBrush x:Key="JewelBorderNormalBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelBorderFocusedInnerBrush" Color="{StaticResource JewelGray14}" />
+            <SolidColorBrush x:Key="JewelBorderDisabledBrush" Color="{StaticResource JewelGray11}" />
+            <SolidColorBrush x:Key="JewelDividerBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelSubtleSeparatorBrush" Color="{StaticResource JewelGray11}" />
+
+            <!-- TextColors.light() -->
+            <SolidColorBrush x:Key="JewelTextNormalBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelTextSelectedBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelTextDisabledBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelTextInfoBrush" Color="{StaticResource JewelGray7}" />
+            <SolidColorBrush x:Key="JewelTextErrorBrush" Color="{StaticResource JewelRed4}" />
+            <SolidColorBrush x:Key="JewelTextWarningBrush" Color="{StaticResource JewelGray1}" />
+
+            <!-- OutlineColors.light() -->
+            <SolidColorBrush x:Key="JewelOutlineFocusedBrush" Color="{StaticResource JewelBlue4}" />
+            <SolidColorBrush x:Key="JewelOutlineFocusedWarningBrush" Color="{StaticResource JewelYellow4}" />
+            <SolidColorBrush x:Key="JewelOutlineFocusedErrorBrush" Color="{StaticResource JewelRed4}" />
+            <SolidColorBrush x:Key="JewelOutlineWarningBrush" Color="{StaticResource JewelYellow7}" />
+            <SolidColorBrush x:Key="JewelOutlineErrorBrush" Color="{StaticResource JewelRed9}" />
+
+            <!-- Elevation Shadows -->
+            <BoxShadows x:Key="JewelPopupShadow">0 6 12 0 #78919191</BoxShadows>
+            <BoxShadows x:Key="JewelTooltipShadow">0 6 12 0 #78919191</BoxShadows>
+        </ResourceDictionary>
+
+        <!-- IntUiGlobalColors.dark() + Islands-Ready Surface Layers -->
+        <ResourceDictionary x:Key="Dark">
+            <!-- Surfaces (layer-0/1/2 ready for Islands) -->
+            <SolidColorBrush x:Key="JewelPanelBackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelToolwindowBackgroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelCanvasBackgroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelLayer0BackgroundBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelLayer1BackgroundBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelLayer2BackgroundBrush" Color="{StaticResource JewelGray3}" />
+
+            <!-- BorderColors.dark() & IntUiDividerStyle.dark() -->
+            <SolidColorBrush x:Key="JewelBorderNormalBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelBorderFocusedInnerBrush" Color="{StaticResource JewelGray2}" />
+            <SolidColorBrush x:Key="JewelBorderDisabledBrush" Color="{StaticResource JewelGray4}" />
+            <SolidColorBrush x:Key="JewelDividerBrush" Color="{StaticResource JewelGray1}" />
+            <SolidColorBrush x:Key="JewelSubtleSeparatorBrush" Color="{StaticResource JewelGray3}" />
+
+            <!-- TextColors.dark() -->
+            <SolidColorBrush x:Key="JewelTextNormalBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelTextSelectedBrush" Color="{StaticResource JewelGray12}" />
+            <SolidColorBrush x:Key="JewelTextDisabledBrush" Color="{StaticResource JewelGray6}" />
+            <SolidColorBrush x:Key="JewelTextInfoBrush" Color="{StaticResource JewelGray8}" />
+            <SolidColorBrush x:Key="JewelTextErrorBrush" Color="{StaticResource JewelRed7}" />
+            <SolidColorBrush x:Key="JewelTextWarningBrush" Color="{StaticResource JewelGray12}" />
+
+            <!-- OutlineColors.dark() -->
+            <SolidColorBrush x:Key="JewelOutlineFocusedBrush" Color="{StaticResource JewelBlue6}" />
+            <SolidColorBrush x:Key="JewelOutlineFocusedWarningBrush" Color="{StaticResource JewelYellow4}" />
+            <SolidColorBrush x:Key="JewelOutlineFocusedErrorBrush" Color="{StaticResource JewelRed4}" />
+            <SolidColorBrush x:Key="JewelOutlineWarningBrush" Color="{StaticResource JewelYellow2}" />
+            <SolidColorBrush x:Key="JewelOutlineErrorBrush" Color="{StaticResource JewelRed2}" />
+
+            <!-- Elevation Shadows -->
+            <BoxShadows x:Key="JewelPopupShadow">0 6 12 0 #66000000</BoxShadows>
+            <BoxShadows x:Key="JewelTooltipShadow">0 6 12 0 #66000000</BoxShadows>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

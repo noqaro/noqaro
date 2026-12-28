@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="$(MSBuildThisFileDirectory)..\..\build\Brand.props" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>$(NoqaroProductExecutableName)</AssemblyName>
+    <RootNamespace>Noqaro.App</RootNamespace>
+    <ApplicationManifest>$(IntermediateOutputPath)app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('$(NoqaroProductIconPath)')">$(NoqaroProductIconPath)</ApplicationIcon>
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Release' And '$(SelfContained)' == 'true'">true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <Target Name="GenerateStampedAppManifest" BeforeTargets="Win32Manifest">
+    <PropertyGroup>
+      <_StampedManifest>$(IntermediateOutputPath)app.manifest</_StampedManifest>
+      <_ManifestText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/app.manifest').Replace('version="1.0.0.0"', 'version="$(NoqaroVersion).0"').Replace('name="Product.Desktop"', 'name="$(NoqaroProductExecutableName).Desktop"'))</_ManifestText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_StampedManifest)" Lines="$(_ManifestText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <FileWrites Include="$(_StampedManifest)" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <EmbeddedResource Condition="Exists('$(NoqaroProductIconPath)')" Include="$(NoqaroProductIconPath)" LogicalName="Noqaro.App.app.ico" />
+    <EmbeddedResource Condition="Exists('$(NoqaroProductLicenseFile)')" Include="$(NoqaroProductLicenseFile)" LogicalName="Noqaro.App.LICENSE" />
+    <EmbeddedResource Condition="Exists('$(NoqaroProductNoticesFile)')" Include="$(NoqaroProductNoticesFile)" LogicalName="Noqaro.App.NOTICE.txt" />
+    <None Condition="Exists('$(NoqaroProductLicenseFile)')" Include="$(NoqaroProductLicenseFile)" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Condition="Exists('$(NoqaroProductNoticesFile)')" Include="$(NoqaroProductNoticesFile)" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Condition="Exists('Knowledge')" Include="Knowledge\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Velopack" />
+    <ProjectReference Include="..\Noqaro.Workbench\Noqaro.Workbench.csproj" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)..\..\build\Brand.targets" />
+
+</Project>

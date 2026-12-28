@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="TreeSitter.DotNet" IncludeAssets="runtime;native" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Noqaro.Text\Noqaro.Text.csproj" />
+    <ProjectReference Include="..\..\src\Noqaro.Controls.Editor\Noqaro.Controls.Editor.csproj" />
+    <Using Include="Noqaro.Controls.Editor" />
+    <ProjectReference Include="..\..\src\Noqaro.Controls.Editor.TreeSitter\Noqaro.Controls.Editor.TreeSitter.csproj" />
+    <ProjectReference Include="..\..\src\Noqaro.Jewel\Noqaro.Jewel.csproj" />
+    <ProjectReference Include="..\..\src\Noqaro.Jewel.Fonts\Noqaro.Jewel.Fonts.csproj" />
+    <ProjectReference Include="..\..\src\Noqaro.Controls.Markdown\Noqaro.Controls.Markdown.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,182 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:conv="using:Avalonia.Controls.Converters"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <conv:PlatformKeyGestureConverter x:Key="KeyGestureConverter" />
+
+    <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="MinHeight" Value="{DynamicResource JewelRowHeight}" />
+        <Setter Property="Margin" Value="6,0" />
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="(jewel:MenuAssist.SyncAccessKeys)" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="MenuItem">
+                <Panel>
+                    <Border Name="PART_LayoutRoot"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            MinHeight="{TemplateBinding MinHeight}"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemLeading" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemTrailing" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Name="PART_LeadingSlot"
+                                        Grid.Column="0"
+                                        Orientation="Horizontal"
+                                        Spacing="6"
+                                        Margin="0,0,8,0"
+                                        IsVisible="False"
+                                        VerticalAlignment="Center">
+                                <ContentPresenter Name="PART_ToggleIconPresenter"
+                                                  Width="16"
+                                                  Height="16"
+                                                  IsVisible="False"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalAlignment="Center" />
+
+                                <ContentPresenter Name="PART_IconPresenter"
+                                                  Width="16"
+                                                  Height="16"
+                                                  IsVisible="False"
+                                                  Content="{TemplateBinding Icon}"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalAlignment="Center" />
+                            </StackPanel>
+
+                            <ContentPresenter Name="PART_HeaderPresenter"
+                                              Grid.Column="1"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+
+                            <Panel Grid.Column="2"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center">
+                                <TextBlock Name="PART_InputGestureText"
+                                           Margin="36,0,0,0"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureConverter}}"
+                                           Foreground="{DynamicResource JewelMenuItemKeybindingBrush}"
+                                           FontSize="{DynamicResource JewelFontSizeRegular}"
+                                           IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                                <jewel:Icon Name="PART_ChevronPath"
+                                            IsVisible="False"
+                                            Key="{x:Static jewel:AllIconsKeys+General.ChevronRight}"
+                                            IconSize="16"
+                                            Margin="24,0,-2,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center" />
+                            </Panel>
+                        </Grid>
+                    </Border>
+
+                    <Popup Name="PART_Popup"
+                           WindowManagerAddShadowHint="False"
+                           Placement="RightEdgeAlignedTop"
+                           HorizontalOffset="4"
+                           VerticalOffset="-7"
+                           IsLightDismissEnabled="False"
+                           IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}">
+                        <Border MinWidth="160"
+                                MaxWidth="460"
+                                Padding="0,6"
+                                jewel:MenuAssist.SyncAccessKeys="True"
+                                Background="{DynamicResource JewelPopupBackgroundBrush}"
+                                BorderBrush="{DynamicResource JewelPopupBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource JewelCornerRadiusPopup}"
+                                BoxShadow="{DynamicResource JewelPopupShadow}">
+                            <ScrollViewer>
+                                <ItemsPresenter Name="PART_ItemsPresenter"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                KeyboardNavigation.TabNavigation="Continue"
+                                                Grid.IsSharedSizeScope="True" />
+                            </ScrollViewer>
+                        </Border>
+                    </Popup>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:icon /template/ StackPanel#PART_LeadingSlot, ^:toggle /template/ StackPanel#PART_LeadingSlot, ^:radio /template/ StackPanel#PART_LeadingSlot">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:icon /template/ ContentPresenter#PART_IconPresenter">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:empty /template/ jewel|Icon#PART_ChevronPath">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:not(:empty) /template/ jewel|Icon#PART_ChevronPath">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:not(:empty) /template/ TextBlock#PART_InputGestureText">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Matches expui/actions/checked_dark.svg -->
+        <Style Selector="^:toggle /template/ ContentPresenter#PART_ToggleIconPresenter, ^:radio /template/ ContentPresenter#PART_ToggleIconPresenter">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Content">
+                <Template>
+                    <Path Data="M2.5,8.25 L6,11.75 L13.5,4.25"
+                          Width="16"
+                          Height="16"
+                          IsVisible="{Binding $parent[MenuItem].IsChecked}"
+                          Stroke="{DynamicResource JewelMenuItemIconBrush}"
+                          StrokeThickness="1.5"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round" />
+                </Template>
+            </Setter>
+        </Style>
+
+        <Style Selector="^:not(:disabled):open /template/ Border#PART_LayoutRoot, ^:not(:disabled):selected /template/ Border#PART_LayoutRoot, ^:not(:disabled):pointerover /template/ Border#PART_LayoutRoot, ^:not(:disabled):pressed /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource JewelMenuItemHoverBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:not(:disabled):open /template/ TextBlock#PART_InputGestureText, ^:not(:disabled):selected /template/ TextBlock#PART_InputGestureText, ^:not(:disabled):pointerover /template/ TextBlock#PART_InputGestureText, ^:not(:disabled):pressed /template/ TextBlock#PART_InputGestureText">
+            <Setter Property="Foreground" Value="{DynamicResource JewelMenuItemKeybindingHoverBrush}" />
+        </Style>
+
+        <Style Selector="^:separator">
+            <Setter Property="MinHeight" Value="1" />
+            <Setter Property="Margin" Value="12,4" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="MenuItem">
+                    <Border Height="1" Background="{DynamicResource JewelMenuSeparatorBrush}" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_IconPresenter">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="^:disabled /template/ TextBlock#PART_InputGestureText">
+            <Setter Property="Foreground" Value="{DynamicResource JewelTextDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ jewel|Icon#PART_ChevronPath">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

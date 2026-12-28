@@ -1,0 +1,7 @@
+CryptProtectData
+CryptUnprotectData
+LocalFree
+VirtualLock
+VirtualUnlock
+CoTaskMemFree
+GetForegroundWindow

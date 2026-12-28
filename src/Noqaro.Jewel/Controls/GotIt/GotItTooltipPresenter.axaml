@@ -1,0 +1,172 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="JewelGotItActionButtonTheme" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource JewelGotItButtonBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelGotItButtonForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelGotItButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusDefault}" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="Button">
+                <jewel:JewelBorder Name="PART_Border"
+                                   Background="{TemplateBinding Background}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="{TemplateBinding BorderThickness}"
+                                   CornerRadius="{TemplateBinding CornerRadius}"
+                                   MinHeight="{TemplateBinding MinHeight}"
+                                   Padding="{TemplateBinding Padding}"
+                                   OutlineExpand="1"
+                                   HideBorderWhenOutlined="False">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                </jewel:JewelBorder>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="BorderBrush" Value="#80FFFFFF" />
+            <Setter Property="Opacity" Value="0.94" />
+        </Style>
+        <Style Selector="^:pressed /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="Opacity" Value="0.84" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ jewel|JewelBorder#PART_Border">
+            <Setter Property="OutlineThickness" Value="{DynamicResource JewelOutlineWidth}" />
+            <Setter Property="OutlineBrush" Value="#B3FFFFFF" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type jewel:GotItTooltipPresenter}" TargetType="jewel:GotItTooltipPresenter">
+        <Setter Property="Background" Value="{DynamicResource JewelGotItBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JewelGotItBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource JewelGotItBodyForegroundBrush}" />
+        <Setter Property="StepForeground" Value="{DynamicResource JewelGotItStepForegroundBrush}" />
+        <Setter Property="LinkForeground" Value="{DynamicResource JewelGotItLinkForegroundBrush}" />
+        <Setter Property="ActionButtonBackground" Value="{DynamicResource JewelGotItButtonBackgroundBrush}" />
+        <Setter Property="ActionButtonBorderBrush" Value="{DynamicResource JewelGotItButtonBorderBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource JewelCornerRadiusPopup}" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="MaxWidth" Value="316" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:GotItTooltipPresenter">
+                <jewel:BalloonBorder Name="PART_Balloon"
+                                     Background="{TemplateBinding Background}"
+                                     BorderBrush="{TemplateBinding BorderBrush}"
+                                     StrokeThickness="1"
+                                     CornerRadius="{TemplateBinding CornerRadius}"
+                                     Padding="{TemplateBinding Padding}"
+                                     ArrowDepth="7"
+                                     ArrowSpan="14"
+                                     ArrowDirection="{TemplateBinding ArrowDirection}"
+                                     ArrowAlignmentRatio="{TemplateBinding ArrowAlignmentRatio}"
+                                     ArrowOffset="{TemplateBinding ArrowOffset}"
+                                     BoxShadow="{DynamicResource JewelPopupShadow}">
+                    <ThemeVariantScope RequestedThemeVariant="Dark">
+                        <StackPanel Spacing="12">
+                            <!-- Concentric 6px Rounded Illustration Slot (inner stroke overlay eliminates corner bleed) -->
+                            <Border Name="PART_IllustrationBorder"
+                                    CornerRadius="6"
+                                    ClipToBounds="True"
+                                    IsVisible="{TemplateBinding ImageContent, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <Panel>
+                                    <ContentPresenter Content="{TemplateBinding ImageContent}" />
+                                    <Border CornerRadius="6"
+                                            BorderBrush="#24FFFFFF"
+                                            BorderThickness="1"
+                                            IsHitTestVisible="False" />
+                                </Panel>
+                            </Border>
+
+                            <Grid ColumnDefinitions="Auto,*">
+                                <StackPanel Grid.Column="0"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Top">
+                                    <TextBlock Text="{TemplateBinding StepText}"
+                                               FontFamily="{DynamicResource JewelFontMono}"
+                                               FontSize="12"
+                                               LineHeight="19"
+                                               Foreground="{TemplateBinding StepForeground}"
+                                               Margin="0,0,10,0"
+                                               VerticalAlignment="Top"
+                                               IsVisible="{TemplateBinding StepText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    <jewel:Icon Key="{TemplateBinding IconKey}"
+                                                IconSize="16"
+                                                Margin="0,1.5,10,0"
+                                                VerticalAlignment="Top"
+                                                IsVisible="{TemplateBinding IconKey, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Spacing="10">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{TemplateBinding Header}"
+                                                   Foreground="{DynamicResource JewelGotItHeaderForegroundBrush}"
+                                                   FontWeight="SemiBold"
+                                                   LineHeight="19"
+                                                   TextWrapping="Wrap"
+                                                   IsVisible="{TemplateBinding Header, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <jewel:GotItRichTextBlock Name="PART_BodyText"
+                                                                  Text="{TemplateBinding Text}"
+                                                                  Variant="{TemplateBinding Variant}"
+                                                                  Foreground="{TemplateBinding Foreground}"
+                                                                  FontFamily="{TemplateBinding FontFamily}"
+                                                                  FontSize="{TemplateBinding FontSize}"
+                                                                  IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <ContentPresenter Content="{TemplateBinding BodyContent}"
+                                                          IsVisible="{TemplateBinding BodyContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <HyperlinkButton Name="PART_LinkButton"
+                                                         Content="{TemplateBinding LinkText}"
+                                                         NavigateUri="{TemplateBinding LinkUri}"
+                                                         Foreground="{TemplateBinding LinkForeground}"
+                                                         jewel:Icon.StrokeBrush="{TemplateBinding LinkForeground}"
+                                                         Margin="0,2,0,0"
+                                                         Padding="0"
+                                                         IsVisible="{TemplateBinding LinkText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+
+                                    <Grid ColumnDefinitions="Auto,Auto,*"
+                                          IsVisible="{TemplateBinding HasTimeout, Converter={x:Static BoolConverters.Not}}">
+                                        <Button Name="PART_GotItButton"
+                                                Grid.Column="0"
+                                                Theme="{StaticResource JewelGotItActionButtonTheme}"
+                                                Background="{TemplateBinding ActionButtonBackground}"
+                                                BorderBrush="{TemplateBinding ActionButtonBorderBrush}"
+                                                Content="{TemplateBinding ButtonText}" />
+                                        <HyperlinkButton Name="PART_SecondaryButton"
+                                                         Grid.Column="1"
+                                                         Margin="14,0,0,0"
+                                                         VerticalAlignment="Center"
+                                                         Foreground="{TemplateBinding LinkForeground}"
+                                                         Content="{TemplateBinding SecondaryButtonText}"
+                                                         IsVisible="{TemplateBinding SecondaryButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ThemeVariantScope>
+                </jewel:BalloonBorder>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:tour">
+            <Setter Property="Background" Value="{DynamicResource JewelGotItTourBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JewelGotItTourBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource JewelGotItTourBodyForegroundBrush}" />
+            <Setter Property="StepForeground" Value="{DynamicResource JewelGotItTourStepForegroundBrush}" />
+            <Setter Property="LinkForeground" Value="{DynamicResource JewelGotItTourLinkForegroundBrush}" />
+            <Setter Property="ActionButtonBackground" Value="{DynamicResource JewelGotItTourButtonBackgroundBrush}" />
+            <Setter Property="ActionButtonBorderBrush" Value="{DynamicResource JewelGotItTourButtonBorderBrush}" />
+        </Style>
+
+        <Style Selector="^:tour /template/ Button#PART_GotItButton:pointerover">
+            <Setter Property="Background" Value="{DynamicResource JewelGotItTourButtonHoverBackgroundBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

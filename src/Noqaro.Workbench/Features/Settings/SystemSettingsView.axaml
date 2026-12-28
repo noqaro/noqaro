@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:settings="using:Noqaro.Workbench.Features.Settings"
+             x:Class="Noqaro.Workbench.Features.Settings.SystemSettingsView"
+             x:DataType="settings:SystemSettingsViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize system-integration-title}" />
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize system-integration-protocol-label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{sdk:Localize system-integration-protocol-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding IsProtocolRegistered, Mode=OneWay}"
+                      Command="{Binding ToggleProtocolCommand}"
+                      IsEnabled="{Binding IsProtocolSupported}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize system-integration-file-menu-label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{sdk:Localize system-integration-file-menu-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding IsFileContextMenuRegistered, Mode=OneWay}"
+                      Command="{Binding ToggleFileContextMenuCommand}"
+                      IsEnabled="{Binding IsContextMenuSupported}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+
+      <jewel:InlineBanner Severity="Warning"
+                          Text="{sdk:Localize system-integration-outdated-message}"
+                          IsVisible="{Binding HasOutdatedRegistration}">
+        <jewel:InlineBanner.ActionsContent>
+          <HyperlinkButton Content="{sdk:Localize system-integration-update-path}"
+                           Command="{Binding UpdateRegistrationPathsCommand}" />
+        </jewel:InlineBanner.ActionsContent>
+      </jewel:InlineBanner>
+
+      <jewel:InlineBanner Severity="Error"
+                          Text="{Binding ActionError}"
+                          IsVisible="{Binding HasActionError}" />
+    </StackPanel>
+
+    <StackPanel Spacing="12">
+      <jewel:GroupHeader Text="{sdk:Localize developer-section-title}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{sdk:Localize developer-mode-title}" FontWeight="SemiBold" />
+          <TextBlock Text="{sdk:Localize developer-mode-toggle-description}" Classes="small info" TextWrapping="Wrap" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding IsDeveloperMode, Mode=OneWay}"
+                      Command="{Binding ToggleDeveloperModeCommand}"
+                      OnContent="{sdk:Localize common-enabled}"
+                      OffContent="{sdk:Localize common-disabled}" />
+      </Grid>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

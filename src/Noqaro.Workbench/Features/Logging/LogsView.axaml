@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:editor="https://noqaro.com/editor"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:logging="using:Noqaro.Workbench.Features.Logging"
+             x:Class="Noqaro.Workbench.Features.Logging.LogsView"
+             x:DataType="logging:LogsViewModel">
+  <Grid RowDefinitions="Auto,*">
+    <jewel:JewelBorder Grid.Row="0"
+                       Background="{DynamicResource JewelPanelBackgroundBrush}"
+                       BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                       BorderThickness="0,0,0,1"
+                       Padding="8,4">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6" VerticalAlignment="Center">
+        <ComboBox Grid.Column="0"
+                  MinWidth="150"
+                  MaxWidth="220"
+                  VerticalAlignment="Center"
+                  ItemsSource="{Binding ArchiveOptions}"
+                  SelectedItem="{Binding SelectedArchive, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="logging:LogArchiveOption">
+              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <ComboBox Grid.Column="1"
+                  MinWidth="130"
+                  MaxWidth="200"
+                  VerticalAlignment="Center"
+                  ItemsSource="{Binding SourceOptions}"
+                  SelectedItem="{Binding SelectedSource, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="logging:LogSourceOption">
+              <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <jewel:ToggleIconActionButton Icon="{x:Static jewel:AllIconsKeys+Toolwindows.Debug}"
+                                        IconSize="16"
+                                        Label="{Binding DebugCount, StringFormat={}{0}}"
+                                        IsLabelVisible="True"
+                                        IsChecked="{Binding ShowDebug, Mode=TwoWay}"
+                                        ToolTip.Tip="Debug" />
+          <jewel:ToggleIconActionButton Icon="{x:Static jewel:AllIconsKeys+Status.Info}"
+                                        IconSize="16"
+                                        Label="{Binding InfoCount, StringFormat={}{0}}"
+                                        IsLabelVisible="True"
+                                        IsChecked="{Binding ShowInfo, Mode=TwoWay}"
+                                        ToolTip.Tip="Information" />
+          <jewel:ToggleIconActionButton Icon="{x:Static jewel:AllIconsKeys+Status.Warning}"
+                                        IconSize="16"
+                                        Label="{Binding WarningCount, StringFormat={}{0}}"
+                                        IsLabelVisible="True"
+                                        IsChecked="{Binding ShowWarning, Mode=TwoWay}"
+                                        ToolTip.Tip="Warning" />
+          <jewel:ToggleIconActionButton Icon="{x:Static jewel:AllIconsKeys+Status.Error}"
+                                        IconSize="16"
+                                        Label="{Binding ErrorCount, StringFormat={}{0}}"
+                                        IsLabelVisible="True"
+                                        IsChecked="{Binding ShowError, Mode=TwoWay}"
+                                        ToolTip.Tip="Error" />
+        </StackPanel>
+
+        <TextBox Grid.Column="3"
+                 Classes="search clearButton"
+                 MinWidth="120"
+                 VerticalAlignment="Center"
+                 Text="{Binding FilterText, Mode=TwoWay}"
+                 PlaceholderText="{sdk:Localize logs-filter-placeholder}" />
+
+        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <jewel:IconActionButton Icon="{x:Static jewel:AllIconsKeys+Toolwindows.Find}"
+                                  IconSize="16"
+                                  Command="{Binding OpenFindCommand}"
+                                  ToolTip.Tip="{sdk:Localize logs-action-find}" />
+
+          <jewel:ToggleIconActionButton Icon="{x:Static jewel:AllIconsKeys+General.ScrollDown}"
+                                        IconSize="16"
+                                        IsChecked="{Binding FollowTail, Mode=TwoWay}"
+                                        ToolTip.Tip="{sdk:Localize logs-action-follow}" />
+
+          <jewel:IconActionButton Icon="{x:Static jewel:AllIconsKeys+General.Refresh}"
+                                  IconSize="16"
+                                  Command="{Binding RefreshArchivesCommand}"
+                                  ToolTip.Tip="{sdk:Localize logs-action-refresh}" />
+
+          <jewel:IconActionButton Icon="{x:Static jewel:AllIconsKeys+General.Delete}"
+                                  IconSize="16"
+                                  Command="{Binding ClearViewCommand}"
+                                  ToolTip.Tip="{sdk:Localize logs-action-clear}" />
+
+          <jewel:IconActionButton Icon="{x:Static jewel:AllIconsKeys+Nodes.LogFolder}"
+                                  IconSize="16"
+                                  IsVisible="{Binding CanOpenLogsFolder}"
+                                  Command="{Binding OpenLogsFolderCommand}"
+                                  ToolTip.Tip="{sdk:Localize logs-action-open-folder}" />
+
+          <jewel:IconActionButton Icon="{x:Static jewel:AllIconsKeys+General.Export}"
+                                  IconSize="16"
+                                  Command="{Binding ExportCommand}"
+                                  ToolTip.Tip="{sdk:Localize logs-action-export}" />
+        </StackPanel>
+      </Grid>
+    </jewel:JewelBorder>
+
+    <editor:EditorView Grid.Row="1"
+                       Session="{Binding EditorSession}"
+                       Options="{Binding EditorOptions}"
+                       BorderThickness="0" />
+  </Grid>
+</UserControl>

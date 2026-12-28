@@ -1,0 +1,617 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:pickers="using:Noqaro.Workbench.Shell.Pickers"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             x:Class="Noqaro.Workbench.Shell.Pickers.PathPickerDialog"
+             x:DataType="pickers:PathPickerViewModel"
+             Focusable="True">
+  <UserControl.Styles>
+    <Style Selector="Button.sidebarNav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style Selector="Button.sidebarNav.selected /template/ jewel|JewelBorder#PART_Border">
+      <Setter Property="Background" Value="{DynamicResource JewelItemSelectedActiveBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.crumbBtn">
+      <Setter Property="Padding" Value="5,0" />
+      <Setter Property="FontFamily" Value="{DynamicResource JewelFontMono}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.crumbBtn.crumb-leaf">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <jewel:InlineBanner DockPanel.Dock="Top"
+                        Severity="Information"
+                        IsVisible="{Binding HasAttribution}"
+                        Header="{Binding AttributionHeader}"
+                        Text="{Binding AttributionDetails}"
+                        CornerRadius="0"
+                        BorderThickness="0,0,0,1" />
+
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource JewelPanelBackgroundBrush}"
+            BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="10,6">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <jewel:IconActionButton Command="{Binding GoBackCommand}"
+                                  Icon="{x:Static icons:AllIconsKeys+General.Left}"
+                                  IconSize="14"
+                                  ToolTip.Tip="{sdk:Localize path-picker-back-tooltip}"
+                                  AutomationProperties.Name="{sdk:Localize path-picker-back-tooltip}" />
+          <jewel:IconActionButton Command="{Binding GoForwardCommand}"
+                                  Icon="{x:Static icons:AllIconsKeys+General.Right}"
+                                  IconSize="14"
+                                  ToolTip.Tip="{sdk:Localize path-picker-forward-tooltip}"
+                                  AutomationProperties.Name="{sdk:Localize path-picker-forward-tooltip}" />
+          <jewel:IconActionButton Command="{Binding GoUpCommand}"
+                                  Icon="{x:Static icons:AllIconsKeys+General.Up}"
+                                  IconSize="14"
+                                  ToolTip.Tip="{sdk:Localize path-picker-parent-tooltip}"
+                                  AutomationProperties.Name="{sdk:Localize path-picker-parent-tooltip}" />
+        </StackPanel>
+
+        <Panel Grid.Column="1" VerticalAlignment="Center">
+          <Border x:Name="BreadcrumbBar"
+                  IsVisible="{Binding !IsEditingAddress}"
+                  Background="{DynamicResource JewelInputBackgroundBrush}"
+                  BorderBrush="{DynamicResource JewelInputBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{DynamicResource JewelCornerRadiusDefault}"
+                  MinHeight="{DynamicResource JewelInputMinHeight}"
+                  Padding="6,0"
+                  Cursor="Ibeam"
+                  PointerPressed="OnAddressBarPointerPressed">
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4">
+              <TextBlock Grid.Column="0"
+                         Text="{Binding SchemePrefix}"
+                         FontFamily="{DynamicResource JewelFontMono}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource JewelOutlineFocusedBrush}"
+                         VerticalAlignment="Center"
+                         Margin="2,0" />
+              <Border Grid.Column="1"
+                      Width="1"
+                      Height="14"
+                      VerticalAlignment="Center"
+                      Background="{DynamicResource JewelSubtleSeparatorBrush}" />
+              <Panel Grid.Column="2" ClipToBounds="True">
+                <ScrollViewer x:Name="BreadcrumbScroll"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Disabled"
+                              PointerWheelChanged="OnBreadcrumbWheelChanged"
+                              ScrollChanged="OnBreadcrumbScrollChanged">
+                  <ItemsControl ItemsSource="{Binding Breadcrumbs}" VerticalAlignment="Center">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="pickers:PathPickerBreadcrumbItem">
+                        <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                          <jewel:Icon Key="{x:Static icons:AllIconsKeys+General.ChevronRight}"
+                                      IconSize="11"
+                                      VerticalAlignment="Center"
+                                      IsVisible="{Binding !IsRoot}"
+                                      Opacity="0.6" />
+                          <Button Classes="action status-bar crumbBtn"
+                                  Classes.crumb-leaf="{Binding IsLast}"
+                                  Content="{Binding Name}"
+                                  Command="{Binding $parent[UserControl].((pickers:PathPickerViewModel)DataContext).NavigateToBreadcrumbCommand}"
+                                  CommandParameter="{Binding}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+
+                <Border x:Name="BreadcrumbLeftFade"
+                        Width="20"
+                        HorizontalAlignment="Left"
+                        IsHitTestVisible="False"
+                        IsVisible="False"
+                        Background="{DynamicResource JewelInputBackgroundBrush}">
+                  <Border.OpacityMask>
+                    <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                      <GradientStop Offset="0" Color="#FF000000" />
+                      <GradientStop Offset="1" Color="#00000000" />
+                    </LinearGradientBrush>
+                  </Border.OpacityMask>
+                </Border>
+                <Border x:Name="BreadcrumbRightFade"
+                        Width="20"
+                        HorizontalAlignment="Right"
+                        IsHitTestVisible="False"
+                        IsVisible="False"
+                        Background="{DynamicResource JewelInputBackgroundBrush}">
+                  <Border.OpacityMask>
+                    <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                      <GradientStop Offset="0" Color="#00000000" />
+                      <GradientStop Offset="1" Color="#FF000000" />
+                    </LinearGradientBrush>
+                  </Border.OpacityMask>
+                </Border>
+              </Panel>
+            </Grid>
+          </Border>
+
+          <TextBox x:Name="AddressTextBox"
+                   IsVisible="{Binding IsEditingAddress}"
+                   Text="{Binding AddressInput, Mode=TwoWay}"
+                   FontFamily="{DynamicResource JewelFontMono}"
+                   FontSize="12"
+                   PlaceholderText="{sdk:Localize path-picker-path-placeholder}"
+                   jewel:OutlineAssist.Outline="{Binding AddressOutline}"
+                   jewel:OutlineAssist.ValidationMessage="{Binding AddressValidationMessage}"
+                   KeyDown="OnAddressKeyDown"
+                   LostFocus="OnAddressLostFocus" />
+        </Panel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <jewel:IconActionButton Command="{Binding RefreshCommand}"
+                                  Icon="{x:Static icons:AllIconsKeys+General.Refresh}"
+                                  IconSize="14"
+                                  ToolTip.Tip="{sdk:Localize path-picker-refresh-tooltip}"
+                                  AutomationProperties.Name="{sdk:Localize path-picker-refresh-tooltip}" />
+          <jewel:IconActionButton Command="{Binding BeginNewFolderCommand}"
+                                  Icon="{x:Static icons:AllIconsKeys+Actions.NewFolder}"
+                                  IconSize="14"
+                                  ToolTip.Tip="{sdk:Localize path-picker-new-folder-tooltip}"
+                                  AutomationProperties.Name="{sdk:Localize path-picker-new-folder-tooltip}" />
+          <jewel:ToolBarSeparator />
+          <jewel:ToggleIconActionButton IsChecked="{Binding ShowHiddenFiles, Mode=TwoWay}"
+                                        Icon="{x:Static icons:AllIconsKeys+General.Show}"
+                                        IconSize="14"
+                                        ToolTip.Tip="{sdk:Localize path-picker-toggle-hidden-tooltip}"
+                                        AutomationProperties.Name="{sdk:Localize path-picker-toggle-hidden-tooltip}" />
+          <jewel:ToggleIconActionButton IsChecked="{Binding IsDetailsOpen, Mode=TwoWay}"
+                                        Icon="{x:Static icons:AllIconsKeys+Status.Info}"
+                                        IconSize="14"
+                                        ToolTip.Tip="{sdk:Localize path-picker-toggle-details-tooltip}"
+                                        AutomationProperties.Name="{sdk:Localize path-picker-toggle-details-tooltip}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom"
+            Background="{DynamicResource JewelPanelBackgroundBrush}"
+            BorderBrush="{DynamicResource JewelDividerBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="16,10">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="{sdk:Localize path-picker-target-uri-label}"
+                     Classes="small info"
+                     VerticalAlignment="Center" />
+          <SelectableTextBlock Text="{Binding TargetUriText}"
+                               Classes="small info"
+                               FontFamily="{DynamicResource JewelFontMono}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding TargetUriText}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="{sdk:Localize common-cancel}"
+                  IsCancel="True"
+                  Command="{Binding CancelCommand}" />
+          <Button Classes="default"
+                  IsDefault="True"
+                  Content="{Binding OpenButtonText}"
+                  Command="{Binding OpenCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom"
+            IsVisible="{Binding ShowBottomFormBar}"
+            Background="{DynamicResource JewelPanelBackgroundBrush}"
+            BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="12,8">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <Grid Grid.Column="0"
+              ColumnDefinitions="Auto,*,Auto"
+              ColumnSpacing="8"
+              IsVisible="{Binding IsSaveMode}">
+          <TextBlock Grid.Column="0"
+                     Text="{sdk:Localize path-picker-file-name-label}"
+                     Classes="small info"
+                     VerticalAlignment="Center" />
+          <TextBox Grid.Column="1"
+                   Text="{Binding FileNameInput, Mode=TwoWay}"
+                   FontFamily="{DynamicResource JewelFontMono}"
+                   FontSize="12"
+                   PlaceholderText="{sdk:Localize path-picker-file-name-placeholder}"
+                   KeyDown="OnFileNameKeyDown" />
+          <Border Grid.Column="2"
+                  IsVisible="{Binding IsOverwriteWarning}"
+                  Background="{DynamicResource JewelBannerWarningBackgroundBrush}"
+                  BorderBrush="{DynamicResource JewelBannerWarningBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{DynamicResource JewelCornerRadiusDefault}"
+                  Padding="8,2"
+                  VerticalAlignment="Center">
+            <TextBlock Text="{sdk:Localize path-picker-overwrite-warning}" Classes="small" />
+          </Border>
+        </Grid>
+
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Right"
+                    IsVisible="{Binding HasExtensionFilter}">
+          <TextBlock Text="{sdk:Localize path-picker-filter-type-label}"
+                     Classes="small info"
+                     VerticalAlignment="Center" />
+          <ComboBox ItemsSource="{Binding ExtensionFilterOptions}"
+                    SelectedItem="{Binding SelectedExtensionFilter}"
+                    MinWidth="190" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="204,*,Auto">
+      <Border Grid.Column="0"
+              Background="{DynamicResource JewelLayer1BackgroundBrush}"
+              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+              BorderThickness="0,0,1,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12" Margin="8,10">
+            <StackPanel Spacing="2" IsVisible="{Binding HasMultipleSchemes}">
+              <TextBlock Text="{sdk:Localize path-picker-section-sources}"
+                         Classes="small info"
+                         FontWeight="SemiBold"
+                         Margin="8,0,0,2" />
+              <ItemsControl ItemsSource="{Binding Sources}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="pickers:PathPickerSchemeItem">
+                    <Button Classes="action sidebarNav"
+                            Classes.selected="{Binding IsSelected}"
+                            Command="{Binding $parent[UserControl].((pickers:PathPickerViewModel)DataContext).NavigateToSchemeCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                        <jewel:Icon Grid.Column="0" IconSize="14" VerticalAlignment="Center" shell:WorkbenchIcons.Source="{Binding Icon}" />
+                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="{Binding SchemePrefix}" Classes="small info" FontFamily="{DynamicResource JewelFontMono}" VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="2" IsVisible="{Binding HasWorkspaceMounts}">
+              <TextBlock Text="{sdk:Localize path-picker-section-workspace}"
+                         Classes="small info"
+                         FontWeight="SemiBold"
+                         Margin="8,0,0,2" />
+              <ItemsControl ItemsSource="{Binding WorkspaceMounts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="pickers:PathPickerWorkspaceMountItem">
+                    <Button Classes="action sidebarNav"
+                            Classes.selected="{Binding IsSelected}"
+                            ToolTip.Tip="{Binding ToolTipText}"
+                            Command="{Binding $parent[UserControl].((pickers:PathPickerViewModel)DataContext).NavigateToWorkspaceMountCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                        <jewel:Icon Grid.Column="0" IconSize="14" VerticalAlignment="Center" Key="{x:Static icons:AllIconsKeys+Nodes.Folder}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="2" IsVisible="{Binding HasRecentDirectories}">
+              <TextBlock Text="{sdk:Localize path-picker-section-recent}"
+                         Classes="small info"
+                         FontWeight="SemiBold"
+                         Margin="8,0,0,2" />
+              <ItemsControl ItemsSource="{Binding RecentDirectories}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="pickers:PathPickerRecentDirectoryItem">
+                    <Button Classes="action sidebarNav"
+                            Classes.selected="{Binding IsSelected}"
+                            ToolTip.Tip="{Binding ToolTipText}"
+                            Command="{Binding $parent[UserControl].((pickers:PathPickerViewModel)DataContext).NavigateToRecentDirectoryCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                        <jewel:Icon Grid.Column="0" IconSize="14" VerticalAlignment="Center" Key="{x:Static icons:AllIconsKeys+Nodes.Folder}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="2">
+              <TextBlock Text="{sdk:Localize path-picker-section-places}"
+                         Classes="small info"
+                         FontWeight="SemiBold"
+                         Margin="8,0,0,2" />
+              <ItemsControl ItemsSource="{Binding Favorites}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="pickers:PathPickerFavoriteItem">
+                    <Button Classes="action sidebarNav"
+                            Classes.selected="{Binding IsSelected}"
+                            ToolTip.Tip="{Binding ToolTipText}"
+                            Command="{Binding $parent[UserControl].((pickers:PathPickerViewModel)DataContext).NavigateToFavoriteCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                        <jewel:Icon Grid.Column="0" IconSize="14" VerticalAlignment="Center" shell:WorkbenchIcons.Source="{Binding Icon}" />
+                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <DockPanel Grid.Column="1" Background="{DynamicResource JewelCanvasBackgroundBrush}">
+        <Border DockPanel.Dock="Top"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="10,6">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox x:Name="FilterTextBox"
+                     Grid.Column="0"
+                     Classes="search"
+                     Text="{Binding FilterText, Mode=TwoWay}"
+                     PlaceholderText="{sdk:Localize path-picker-filter-placeholder}"
+                     MaxWidth="280"
+                     HorizontalAlignment="Left"
+                     MinWidth="180" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding SummaryText}"
+                       Classes="small info"
+                       FontFeatures="+tnum"
+                       VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Top"
+                IsVisible="{Binding IsCreatingFolder}"
+                Background="{DynamicResource JewelLayer1BackgroundBrush}"
+                BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="10,6">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+            <jewel:Icon Grid.Column="0" Key="{x:Static icons:AllIconsKeys+Nodes.Folder}" IconSize="14" VerticalAlignment="Center" />
+            <TextBox x:Name="NewFolderTextBox"
+                     Grid.Column="1"
+                     Text="{Binding NewFolderName, Mode=TwoWay}"
+                     PlaceholderText="{sdk:Localize path-picker-new-folder-placeholder}"
+                     jewel:OutlineAssist.Outline="{Binding NewFolderOutline}"
+                     jewel:OutlineAssist.ValidationMessage="{Binding NewFolderValidationMessage}"
+                     KeyDown="OnNewFolderKeyDown" />
+            <Button Grid.Column="2"
+                    Classes="default slim"
+                    Content="{sdk:Localize path-picker-new-folder-create}"
+                    Command="{Binding CommitNewFolderCommand}" />
+            <Button Grid.Column="3"
+                    Classes="slim"
+                    Content="{sdk:Localize common-cancel}"
+                    Command="{Binding CancelNewFolderCommand}" />
+          </Grid>
+        </Border>
+
+        <Panel>
+          <jewel:TreeDataGrid x:Name="EntriesGrid"
+                              ItemsSource="{Binding Entries}"
+                              SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                              SelectionMode="Row"
+                              CanUserResizeColumns="True"
+                              CanUserSortColumns="True"
+                              IsVisible="{Binding HasEntries}"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              DoubleTapped="OnEntriesDoubleTapped"
+                              KeyDown="OnEntriesKeyDown">
+            <jewel:TreeDataGridTemplateColumn Header="{sdk:Localize path-picker-column-name}" Width="*">
+              <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="pickers:PathPickerEntryItem">
+                  <Grid ColumnDefinitions="Auto,*,Auto"
+                        ColumnSpacing="7"
+                        VerticalAlignment="Center"
+                        Opacity="{Binding RowOpacity}">
+                    <jewel:Icon Grid.Column="0"
+                                IconSize="14"
+                                VerticalAlignment="Center"
+                                shell:WorkbenchIcons.Source="{Binding Icon}" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Name}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <jewel:Icon Grid.Column="2"
+                                Key="{x:Static icons:AllIconsKeys+General.Locked}"
+                                IconSize="14"
+                                VerticalAlignment="Center"
+                                Opacity="0.7"
+                                IsVisible="{Binding IsReadOnly}"
+                                ToolTip.Tip="{sdk:Localize explorer-badge-read-only}" />
+                  </Grid>
+                </DataTemplate>
+              </jewel:TreeDataGridTemplateColumn.CellTemplate>
+            </jewel:TreeDataGridTemplateColumn>
+
+            <jewel:TreeDataGridTemplateColumn Header="{sdk:Localize path-picker-column-modified}" Width="128">
+              <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="pickers:PathPickerEntryItem">
+                  <TextBlock Text="{Binding ModifiedText}"
+                             Classes="small info"
+                             FontFeatures="+tnum"
+                             VerticalAlignment="Center"
+                             Opacity="{Binding RowOpacity}" />
+                </DataTemplate>
+              </jewel:TreeDataGridTemplateColumn.CellTemplate>
+            </jewel:TreeDataGridTemplateColumn>
+
+            <jewel:TreeDataGridTemplateColumn Header="{sdk:Localize path-picker-column-size}" Width="78">
+              <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="pickers:PathPickerEntryItem">
+                  <TextBlock Text="{Binding SizeText}"
+                             Classes="small info"
+                             FontFeatures="+tnum"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Center"
+                             Opacity="{Binding RowOpacity}" />
+                </DataTemplate>
+              </jewel:TreeDataGridTemplateColumn.CellTemplate>
+            </jewel:TreeDataGridTemplateColumn>
+          </jewel:TreeDataGrid>
+
+          <jewel:EmptyState VerticalAlignment="Center"
+                            IsVisible="{Binding IsSchemeDisconnected}"
+                            Text="{Binding DisconnectedTitle}"
+                            Description="{Binding DisconnectedDescription}"
+                            ActionText="{sdk:Localize fs-connect}"
+                            ActionCommand="{Binding ConnectSchemeCommand}" />
+
+          <jewel:EmptyState VerticalAlignment="Center"
+                            IsVisible="{Binding IsSchemeConnecting}"
+                            Text="{sdk:Localize fs-connecting}" />
+
+          <jewel:EmptyState VerticalAlignment="Center"
+                            IsVisible="{Binding HasDirectoryError}"
+                            Text="{Binding DirectoryErrorTitle}"
+                            Description="{Binding DirectoryErrorDescription}"
+                            ActionText="{sdk:Localize path-picker-parent-tooltip}"
+                            ActionCommand="{Binding GoUpCommand}" />
+
+          <jewel:EmptyState VerticalAlignment="Center"
+                            IsVisible="{Binding IsEmptyDirectory}"
+                            Text="{sdk:Localize path-picker-empty}" />
+
+          <jewel:EmptyState VerticalAlignment="Center"
+                            IsVisible="{Binding IsNoMatches}"
+                            Text="{sdk:Localize path-picker-no-matches-title}"
+                            Description="{sdk:Localize path-picker-no-matches-description}"
+                            ActionText="{sdk:Localize path-picker-clear-filter}"
+                            ActionCommand="{Binding ClearFilterCommand}" />
+
+          <ProgressBar IsIndeterminate="True"
+                       IsVisible="{Binding IsLoading}"
+                       VerticalAlignment="Top" />
+        </Panel>
+      </DockPanel>
+
+      <Border Grid.Column="2"
+              Width="232"
+              IsVisible="{Binding IsDetailsOpen}"
+              Background="{DynamicResource JewelLayer1BackgroundBrush}"
+              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+              BorderThickness="1,0,0,0">
+        <Panel>
+          <jewel:EmptyState VerticalAlignment="Center"
+                            IsVisible="{Binding !HasDetailsSelection}"
+                            Description="{sdk:Localize path-picker-details-empty}" />
+
+          <ScrollViewer IsVisible="{Binding HasDetailsSelection}"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12" Margin="12">
+              <TextBlock Text="{sdk:Localize path-picker-details-title}"
+                         Classes="small info"
+                         FontWeight="SemiBold" />
+
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Border Grid.Column="0"
+                        Width="34"
+                        Height="34"
+                        CornerRadius="6"
+                        Background="{DynamicResource JewelCanvasBackgroundBrush}"
+                        BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                        BorderThickness="1">
+                  <jewel:Icon IconSize="18"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              shell:WorkbenchIcons.Source="{Binding DetailsIcon}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="{Binding DetailsName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding DetailsKind}" Classes="small info" />
+                </StackPanel>
+              </Grid>
+
+              <Border Height="1" Background="{DynamicResource JewelSubtleSeparatorBrush}" />
+
+              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{sdk:Localize path-picker-details-size}" Classes="small info" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DetailsSize}" Classes="small" FontFeatures="+tnum" HorizontalAlignment="Right" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="{sdk:Localize path-picker-details-created}" Classes="small info" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DetailsCreated}" Classes="small" FontFeatures="+tnum" HorizontalAlignment="Right" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{sdk:Localize path-picker-details-modified}" Classes="small info" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DetailsModified}" Classes="small" FontFeatures="+tnum" HorizontalAlignment="Right" />
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="{sdk:Localize path-picker-details-accessed}" Classes="small info" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DetailsAccessed}" Classes="small" FontFeatures="+tnum" HorizontalAlignment="Right" />
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{sdk:Localize path-picker-details-scheme}" Classes="small info" />
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DetailsScheme}" Classes="small" FontFamily="{DynamicResource JewelFontMono}" HorizontalAlignment="Right" />
+              </Grid>
+
+              <StackPanel Spacing="6">
+                <TextBlock Text="{sdk:Localize path-picker-details-attributes}" Classes="small info" />
+                <ItemsControl ItemsSource="{Binding DetailsAttributes}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Border Margin="0,0,4,4"
+                              Background="{DynamicResource JewelLayer2BackgroundBrush}"
+                              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                              BorderThickness="1"
+                              CornerRadius="4"
+                              Padding="6,1">
+                        <TextBlock Text="{Binding}" Classes="small" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="{sdk:Localize path-picker-details-uri}" Classes="small info" />
+                <Border Background="{DynamicResource JewelCanvasBackgroundBrush}"
+                        BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="6,4">
+                  <SelectableTextBlock Text="{Binding DetailsUri}"
+                                       Classes="small"
+                                       FontFamily="{DynamicResource JewelFontMono}"
+                                       TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

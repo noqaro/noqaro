@@ -1,0 +1,94 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <!-- Infrastructure & Primitives -->
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/AdornerLayer.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ContentControl.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ItemsControl.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/HeaderedContentControl.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TransitioningContentControl.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ThemeVariantScope.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/DataValidationErrors.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/EmbeddableControlRoot.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/PopupRoot.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/OverlayPopupHost.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/Label.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/SelectableTextBlock.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TextSelectionHandle.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/Separator.axaml" />
+
+        <!-- Native Interactive Controls -->
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/Button.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/RepeatButton.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ToggleButton.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/DropDownButton.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/SplitButton.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ToggleSplitButton.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/HyperlinkButton.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/CheckBox.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/RadioButton.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ToggleSwitch.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/Slider.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TextBox.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ComboBoxItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ComboBox.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ProgressBar.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ScrollBar.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ScrollViewer.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ToolTip.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/FlyoutPresenter.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/MenuItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/MenuFlyoutPresenter.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ContextMenu.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/Menu.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ListBoxItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ListBox.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TreeViewItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TreeView.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/TabScrollViewer.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TabItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TabControl.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TabStripItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/TabStrip.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/Expander.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/GridSplitter.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/ButtonSpinner.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/NumericUpDown.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/Window.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/ControlThemes/WindowDrawnDecorations.axaml" />
+
+        <!-- Extended Jewel Lookless Controls -->
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Window/DecoratedWindow.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Dialog/DialogFooter.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Dialog/DialogWindow.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/QuickPick/QuickPick.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/MessageBox/MessageBoxWindow.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Menu/CompactMenu.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/ToolBar/ToolBar.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/EmptyState/EmptyState.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Notification/NotificationBalloon.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/ClosableTabItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/ClosableTabControl.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/ClosableTabStripItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/ClosableTabStrip.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Chip/Chip.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Chip/ToggleChip.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Chip/RadioChip.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/SegmentedControl/SegmentedControlItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/SegmentedControl/SegmentedControl.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Banner/DefaultBanner.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Banner/InlineBanner.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/GroupHeader/GroupHeader.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Badge/Badge.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Kbd/Kbd.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Popup/PopupAd.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Popup/PopupContainer.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Popup/PopupWindow.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Popup/JewelPopup.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/GotIt/GotItTooltipPresenter.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/SpeedSearch/SpeedSearchBar.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/SplitLayout/SplitterBar.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/SplitLayout/SplitLayout.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Markdown/CodeBlock.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

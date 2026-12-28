@@ -1,0 +1,13 @@
+{
+  "solution": {
+    "path": "Noqaro.slnx",
+    "projects": [
+      "src\\Noqaro.Jewel\\Noqaro.Jewel.csproj",
+      "src\\Noqaro.Jewel.TreeDataGrid\\Noqaro.Jewel.TreeDataGrid.csproj",
+      "src\\Noqaro.Jewel.Fonts\\Noqaro.Jewel.Fonts.csproj",
+      "src\\Noqaro.Controls.Markdown\\Noqaro.Controls.Markdown.csproj",
+      "samples\\Noqaro.Jewel.Gallery\\Noqaro.Jewel.Gallery.csproj",
+      "tests\\Noqaro.Jewel.Tests\\Noqaro.Jewel.Tests.csproj"
+    ]
+  }
+}

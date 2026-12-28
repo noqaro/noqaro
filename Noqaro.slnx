@@ -1,0 +1,58 @@
+<Solution>
+  <Folder Name="/_Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="AGENTS.md" />
+    <File Path="build/Brand.props" />
+    <File Path="build/Versions.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="Settings.XamlStyler" />
+  </Folder>
+  <Folder Name="/Extensibility/">
+    <Project Path="src/Noqaro.Extensibility/Noqaro.Extensibility.csproj" />
+    <Project Path="src/Noqaro.Extensibility.Generators/Noqaro.Extensibility.Generators.csproj" />
+    <Project Path="src/Noqaro.Extensibility.Build/Noqaro.Extensibility.Build.csproj" />
+    <Project Path="src/Noqaro.Sdk/Noqaro.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/Workbench/">
+    <Project Path="src/Noqaro.Workbench/Noqaro.Workbench.csproj" />
+    <Project Path="src/Noqaro.App/Noqaro.App.csproj" />
+  </Folder>
+  <Folder Name="/InternalTooling/">
+    <Project Path="src/Noqaro.Identifiers.Generators/Noqaro.Identifiers.Generators.csproj" />
+  </Folder>
+  <Folder Name="/Jewel/">
+    <Project Path="src/Noqaro.Resvg/Noqaro.Resvg.csproj" />
+    <Project Path="src/Noqaro.Resvg.Avalonia/Noqaro.Resvg.Avalonia.csproj" />
+    <Project Path="src/Noqaro.Jewel/Noqaro.Jewel.csproj" />
+    <Project Path="src/Noqaro.Jewel.TreeDataGrid/Noqaro.Jewel.TreeDataGrid.csproj" />
+    <Project Path="src/Noqaro.Jewel.Fonts/Noqaro.Jewel.Fonts.csproj" />
+    <Project Path="src/Noqaro.Controls.Markdown/Noqaro.Controls.Markdown.csproj" />
+  </Folder>
+  <Folder Name="/Editor/">
+    <Project Path="src/Noqaro.Text/Noqaro.Text.csproj" />
+    <Project Path="src/Noqaro.Controls.Editor/Noqaro.Controls.Editor.csproj" />
+    <Project Path="src/Noqaro.Controls.Editor.TreeSitter/Noqaro.Controls.Editor.TreeSitter.csproj" />
+    <Project Path="benchmarks/Noqaro.Text.Benchmarks/Noqaro.Text.Benchmarks.csproj" />
+    <Project Path="benchmarks/Noqaro.Editor.Benchmarks/Noqaro.Editor.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/Samples/">
+    <Project Path="samples/01-HelloWorkbench/Noqaro.Samples.HelloWorkbench.csproj" />
+    <Project Path="samples/02-WorkbenchViews/Noqaro.Samples.WorkbenchViews.csproj" />
+    <Project Path="samples/03-CustomDocumentEditor/Noqaro.Samples.CustomDocumentEditor.csproj" />
+    <Project Path="samples/04-WorkspaceVfsAndSecrets/Noqaro.Samples.WorkspaceVfsAndSecrets.csproj" />
+    <Project Path="samples/05-MessagingAndWorkflows/Noqaro.Samples.MessagingAndWorkflows.csproj" />
+    <Project Path="samples/Noqaro.Jewel.Gallery/Noqaro.Jewel.Gallery.csproj" />
+    <Project Path="samples/Noqaro.Editor.Gallery/Noqaro.Editor.Gallery.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/Noqaro.Tests/Noqaro.Tests.csproj" />
+    <Project Path="tests/Noqaro.E2E.Tests/Noqaro.E2E.Tests.csproj" />
+    <Project Path="tests/Noqaro.Jewel.Tests/Noqaro.Jewel.Tests.csproj" />
+    <Project Path="tests/Noqaro.Text.Tests/Noqaro.Text.Tests.csproj" />
+    <Project Path="tests/Noqaro.Controls.Editor.Tests/Noqaro.Controls.Editor.Tests.csproj" />
+    <Project Path="tests/Noqaro.Controls.Editor.TreeSitter.Tests/Noqaro.Controls.Editor.TreeSitter.Tests.csproj" />
+    <Project Path="tests/Noqaro.Controls.Markdown.Tests/Noqaro.Controls.Markdown.Tests.csproj" />
+  </Folder>
+</Solution>

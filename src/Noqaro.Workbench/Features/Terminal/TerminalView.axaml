@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:term="using:Noqaro.Workbench.Features.Terminal"
+             x:Class="Noqaro.Workbench.Features.Terminal.TerminalView"
+             x:DataType="term:TerminalViewModel">
+  <Panel>
+    <Panel IsVisible="{Binding HasSessions}">
+      <term:TerminalSurfaceView x:Name="Surface"
+                                DataContext="{Binding ActiveSession}" />
+    </Panel>
+
+    <jewel:EmptyState IsVisible="{Binding !HasSessions}"
+                      Text="{sdk:Localize terminal-empty}"
+                      Description="{sdk:Localize terminal-empty-description}"
+                      ActionText="{sdk:Localize terminal-new-tab}"
+                      ActionCommand="{Binding NewDefaultSessionCommand}" />
+  </Panel>
+</UserControl>

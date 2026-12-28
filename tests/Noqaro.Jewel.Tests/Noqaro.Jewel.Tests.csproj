@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Noqaro.Jewel\Noqaro.Jewel.csproj" />
+    <ProjectReference Include="..\..\src\Noqaro.Jewel.TreeDataGrid\Noqaro.Jewel.TreeDataGrid.csproj" />
+    <ProjectReference Include="..\..\src\Noqaro.Jewel.Fonts\Noqaro.Jewel.Fonts.csproj" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

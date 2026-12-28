@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../../src/Noqaro.Extensibility/bin/Release/net11.0",
+          "files": [
+            "Noqaro.Extensibility.dll"
+          ]
+        }
+      ],
+      "output": "api",
+      "filter": "filterConfig.yml",
+      "includePrivateMembers": false,
+      "disableGitFeatures": false,
+      "disableDefaultFilter": false,
+      "shouldSkipMarkup": false,
+      "raw": false,
+      "force": false,
+      "useCompatibilityFileName": false,
+      "dest": ""
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "toc.yml",
+          "index.md",
+          "get-started/**/*.{md,yml}",
+          "concepts/**/*.{md,yml}",
+          "guides/**/*.{md,yml}",
+          "reference/**/*.{md,yml}",
+          "api/**/*.{md,yml}"
+        ],
+        "exclude": [
+          "_site/**",
+          "templates/**"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "src": "../../assets/brand",
+        "files": [
+          "noqaro-icon-badge.svg",
+          "noqaro.ico"
+        ],
+        "dest": "images"
+      }
+    ],
+    "output": "_site",
+    "sitemap": {
+      "baseUrl": "https://docs.noqaro.com/sdk"
+    },
+    "postProcessors": [
+      "ExtractSearchIndex"
+    ],
+    "template": [
+      "default",
+      "modern",
+      "templates/material"
+    ],
+    "globalMetadata": {
+      "_appTitle": "Noqaro SDK",
+      "_appName": "Noqaro SDK",
+      "_appLogoPath": "images/noqaro-icon-badge.svg",
+      "_appFaviconPath": "images/noqaro.ico",
+      "_enableSearch": true,
+      "_disableContribution": true
+    }
+  }
+}

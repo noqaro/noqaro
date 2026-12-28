@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:SplitLayout}" TargetType="jewel:SplitLayout">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:SplitLayout">
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        ClipToBounds="True">
+                    <Grid Name="PART_LayoutGrid">
+                        <ContentPresenter Name="PART_First"
+                                          Content="{TemplateBinding First}"
+                                          IsVisible="{TemplateBinding IsFirstVisible}"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch" />
+                        <jewel:SplitterBar Name="PART_Splitter" />
+                        <ContentPresenter Name="PART_Second"
+                                          Content="{TemplateBinding Second}"
+                                          IsVisible="{TemplateBinding IsSecondVisible}"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:horizontal /template/ ContentPresenter#PART_First">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="0" />
+        </Style>
+        <Style Selector="^:horizontal /template/ jewel|SplitterBar#PART_Splitter">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Width" Value="7" />
+            <Setter Property="Margin" Value="-3,0" />
+            <Setter Property="ZIndex" Value="2" />
+        </Style>
+        <Style Selector="^:horizontal /template/ ContentPresenter#PART_Second">
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Grid.Row" Value="0" />
+        </Style>
+
+        <Style Selector="^:vertical /template/ ContentPresenter#PART_First">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="0" />
+        </Style>
+        <Style Selector="^:vertical /template/ jewel|SplitterBar#PART_Splitter">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Height" Value="7" />
+            <Setter Property="Margin" Value="0,-3" />
+            <Setter Property="ZIndex" Value="2" />
+        </Style>
+        <Style Selector="^:vertical /template/ ContentPresenter#PART_Second">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.Row" Value="2" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
