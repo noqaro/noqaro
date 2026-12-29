@@ -19,7 +19,7 @@ dotnet nuget add source https://nuget.cnb.cool/noqaro/nuget/-/packages/v3/index.
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Noqaro.Sdk" Version="0.1.0" />
+    <PackageReference Include="Noqaro.Sdk" Version="0.X.0" />
   </ItemGroup>
 </Project>
 ```
