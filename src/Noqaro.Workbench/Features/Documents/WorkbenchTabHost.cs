@@ -66,6 +66,7 @@ internal sealed class WorkbenchTabHost : IDisposable
     }
 
     public ObservableCollection<WorkbenchTab> Tabs { get; } = [];
+    public ObservableCollection<WorkbenchTab> MountedTabs { get; } = [];
     public ObservableCollection<DocumentTab> DocumentTabs { get; } = [];
     public ReadOnlyReactiveProperty<WorkbenchTab?> ActiveTab => _activeTab;
     public ReadOnlyReactiveProperty<DocumentTab?> ActiveDocumentTab => _activeDocumentTab;
@@ -99,6 +100,28 @@ internal sealed class WorkbenchTabHost : IDisposable
 
         using (BeginSelectionMutation())
             ApplySelectedTabCore(tab);
+
+        _tabLayoutChanged.OnNext(Unit.Default);
+    }
+
+    public void MoveTab(int oldIndex, int newIndex)
+    {
+        if (!_ui.CheckAccess())
+        {
+            _ui.Post(() => MoveTab(oldIndex, newIndex));
+            return;
+        }
+
+        if (_closed ||
+            oldIndex < 0 || oldIndex >= Tabs.Count ||
+            newIndex < 0 || newIndex >= Tabs.Count ||
+            oldIndex == newIndex)
+        {
+            return;
+        }
+
+        using (BeginSelectionMutation())
+            Tabs.Move(oldIndex, newIndex);
 
         _tabLayoutChanged.OnNext(Unit.Default);
     }
@@ -341,6 +364,7 @@ internal sealed class WorkbenchTabHost : IDisposable
             {
                 tab.IsSelected = false;
                 Tabs.RemoveAt(index);
+                MountedTabs.Remove(tab);
 
                 if (tab is DocumentTab docTab)
                     DocumentTabs.Remove(docTab);
@@ -375,6 +399,7 @@ internal sealed class WorkbenchTabHost : IDisposable
 
             tab.IsSelected = true;
             Tabs.Add(tab);
+            MountedTabs.Add(tab);
 
             if (tab is DocumentTab docTab)
                 DocumentTabs.Add(docTab);

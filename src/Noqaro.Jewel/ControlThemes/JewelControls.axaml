@@ -69,8 +69,8 @@
         <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Notification/NotificationBalloon.axaml" />
         <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/ClosableTabItem.axaml" />
         <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/ClosableTabControl.axaml" />
-        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/ClosableTabStripItem.axaml" />
-        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/ClosableTabStrip.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/AdvancedTabStripItem.axaml" />
+        <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Tabs/AdvancedTabStrip.axaml" />
         <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Chip/Chip.axaml" />
         <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Chip/ToggleChip.axaml" />
         <MergeResourceInclude Source="avares://Noqaro.Jewel/Controls/Chip/RadioChip.axaml" />

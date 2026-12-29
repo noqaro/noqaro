@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:jewel="https://noqaro.com/jewel">
+    <ControlTheme x:Key="{x:Type jewel:AdvancedTabStrip}" TargetType="jewel:AdvancedTabStrip">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <jewel:AdvancedTabStripPanel />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate TargetType="jewel:AdvancedTabStrip">
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      Background="{TemplateBinding Background}">
+                    <Border Grid.ColumnSpan="3"
+                            Height="1"
+                            VerticalAlignment="Bottom"
+                            Background="{DynamicResource JewelDividerBrush}"
+                            IsVisible="{TemplateBinding ShowDivider}" />
+                    <ContentPresenter Name="PART_LeftContentPresenter"
+                                      Grid.Column="0"
+                                      Content="{TemplateBinding LeftContent}"
+                                      IsVisible="{TemplateBinding LeftContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,4,0" />
+                    <Panel Grid.Column="1">
+                        <jewel:TabScrollViewer Name="PART_TabScrollViewer">
+                            <ItemsPresenter Name="PART_ItemsPresenter"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </jewel:TabScrollViewer>
+                        <Border Name="PART_PinnedDivider"
+                                Width="1"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Stretch"
+                                Background="{DynamicResource JewelSubtleSeparatorBrush}"
+                                IsHitTestVisible="False"
+                                IsVisible="False" />
+                        <Border Name="PART_PinnedScrollThumb"
+                                Height="3"
+                                CornerRadius="1.5"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Background="{DynamicResource JewelScrollThumbBrush}"
+                                IsHitTestVisible="False"
+                                IsVisible="False" />
+                    </Panel>
+                    <ContentPresenter Name="PART_RightContentPresenter"
+                                      Grid.Column="2"
+                                      Content="{TemplateBinding RightContent}"
+                                      IsVisible="{TemplateBinding RightContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      VerticalAlignment="Center"
+                                      Margin="4,0,0,0" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

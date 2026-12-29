@@ -59,27 +59,28 @@
                                     VerticalAlignment="Center"
                                     IsVisible="False" />
                 </StackPanel>
-                <jewel:ClosableTabStrip Name="PART_TabStrip"
+                <jewel:AdvancedTabStrip Name="PART_TabStrip"
+                                        CanReorderTabs="False"
                                         ShowDivider="False"
                                         VerticalAlignment="Stretch"
                                         IsVisible="False">
-                  <jewel:ClosableTabStrip.ItemContainerTheme>
-                    <ControlTheme TargetType="jewel:ClosableTabStripItem"
-                                  BasedOn="{StaticResource {x:Type jewel:ClosableTabStripItem}}"
+                  <jewel:AdvancedTabStrip.ItemContainerTheme>
+                    <ControlTheme TargetType="jewel:AdvancedTabStripItem"
+                                  BasedOn="{StaticResource {x:Type jewel:AdvancedTabStripItem}}"
                                   x:DataType="dock:DockPaneTab">
                       <Setter Property="IsClosable" Value="{Binding IsClosable}" />
                       <Setter Property="IsPinned" Value="{Binding IsPinned}" />
                       <Setter Property="IsDirty" Value="{Binding IsDirty}" />
                     </ControlTheme>
-                  </jewel:ClosableTabStrip.ItemContainerTheme>
-                  <jewel:ClosableTabStrip.ItemTemplate>
+                  </jewel:AdvancedTabStrip.ItemContainerTheme>
+                  <jewel:AdvancedTabStrip.ItemTemplate>
                     <DataTemplate x:DataType="dock:DockPaneTab">
                       <TextBlock Text="{Binding Title}"
                                  ToolTip.Tip="{Binding ToolTip}"
                                  VerticalAlignment="Center" />
                     </DataTemplate>
-                  </jewel:ClosableTabStrip.ItemTemplate>
-                </jewel:ClosableTabStrip>
+                  </jewel:AdvancedTabStrip.ItemTemplate>
+                </jewel:AdvancedTabStrip>
               </Panel>
               <StackPanel Name="PART_ChromeHost"
                           Grid.Column="1"
@@ -124,7 +125,7 @@
     <Style Selector="^:has-tabs /template/ StackPanel#PART_TitleRow">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="^:has-tabs /template/ jewel|ClosableTabStrip#PART_TabStrip">
+    <Style Selector="^:has-tabs /template/ jewel|AdvancedTabStrip#PART_TabStrip">
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="^:pointerover /template/ StackPanel#PART_ChromeHost, ^.pane-focused /template/ StackPanel#PART_ChromeHost, ^:chrome-pinned /template/ StackPanel#PART_ChromeHost">

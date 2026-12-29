@@ -34,11 +34,21 @@ public partial class DocumentTabs : UserControl
             model.CloseTabCommand.Execute(tab);
     }
 
+    private void OnTabReordered(object? sender, TabReorderedEventArgs e)
+    {
+        if (ViewModel is not { } model)
+            return;
+
+        model.MoveDocument(e.OldIndex, e.NewIndex);
+        if (!ReferenceEquals(DocumentTabStrip.SelectedItem, model.SelectedDocument))
+            DocumentTabStrip.SelectedItem = model.SelectedDocument;
+    }
+
     private void OnTabPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.Source is not Control source ||
             source.FindAncestorOfType<Button>(includeSelf: true) is not null ||
-            source.FindAncestorOfType<ClosableTabStripItem>(includeSelf: true) is not { DataContext: WorkbenchTab tab } ||
+            source.FindAncestorOfType<AdvancedTabStripItem>(includeSelf: true) is not { DataContext: WorkbenchTab tab } ||
             ViewModel is not { } model)
         {
             return;
@@ -54,7 +64,7 @@ public partial class DocumentTabs : UserControl
     private void OnTabContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (e.Source is not Control source ||
-            source.FindAncestorOfType<ClosableTabStripItem>(includeSelf: true) is not { DataContext: WorkbenchTab tab } anchor ||
+            source.FindAncestorOfType<AdvancedTabStripItem>(includeSelf: true) is not { DataContext: WorkbenchTab tab } anchor ||
             ViewModel is not { } model)
         {
             return;

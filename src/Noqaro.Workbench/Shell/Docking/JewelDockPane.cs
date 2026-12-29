@@ -17,7 +17,7 @@ namespace Noqaro.Workbench.Shell.Docking;
 
 [PseudoClasses(":chrome-pinned", ":has-tabs", ":chromeless")]
 [TemplatePart("PART_Header", typeof(Border))]
-[TemplatePart("PART_TabStrip", typeof(ClosableTabStrip))]
+[TemplatePart("PART_TabStrip", typeof(AdvancedTabStrip))]
 [TemplatePart("PART_Subtitle", typeof(TextBlock))]
 [TemplatePart("PART_TitleAddHost", typeof(ContentPresenter))]
 [TemplatePart("PART_ActionsHost", typeof(StackPanel))]
@@ -80,7 +80,7 @@ public class JewelDockPane : HeaderedContentControl
         AvaloniaProperty.Register<JewelDockPane, bool>(nameof(IsAvailable), true);
 
     private Border? _header;
-    private ClosableTabStrip? _tabStrip;
+    private AdvancedTabStrip? _tabStrip;
     private TextBlock? _subtitle;
     private ContentPresenter? _titleAddHost;
     private StackPanel? _actionsHost;
@@ -274,7 +274,7 @@ public class JewelDockPane : HeaderedContentControl
         base.OnApplyTemplate(e);
 
         _header = e.NameScope.Find<Border>("PART_Header");
-        _tabStrip = e.NameScope.Find<ClosableTabStrip>("PART_TabStrip");
+        _tabStrip = e.NameScope.Find<AdvancedTabStrip>("PART_TabStrip");
         _subtitle = e.NameScope.Find<TextBlock>("PART_Subtitle");
         _titleAddHost = e.NameScope.Find<ContentPresenter>("PART_TitleAddHost");
         _actionsHost = e.NameScope.Find<StackPanel>("PART_ActionsHost");

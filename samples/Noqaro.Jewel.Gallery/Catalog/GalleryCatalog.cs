@@ -40,7 +40,7 @@ public static class GalleryCatalog
         new("speed-search", "SpeedSearch", "列表与树即时检索", GalleryCategory.CollectionsAndNavigation, ShowcaseIcons.Components.SpeedSearch, static () => new SpeedSearchPage()),
         new("tab-control", "TabControl", "轻量选项卡与导航条", GalleryCategory.CollectionsAndNavigation, ShowcaseIcons.Components.Tabs, static () => new TabControlPage()),
         new("closable-tab-control", "ClosableTabControl", "可关闭、固定与修改态选项卡", GalleryCategory.CollectionsAndNavigation, ShowcaseIcons.Components.Tabs, static () => new ClosableTabControlPage()),
-        new("tab-strip", "TabStrip & ClosableTabStrip", "无内容区标签条与可关闭标签条", GalleryCategory.CollectionsAndNavigation, ShowcaseIcons.Components.Tabs, static () => new TabStripPage()),
+        new("tab-strip", "TabStrip & AdvancedTabStrip", "无内容区标签条、左侧冻结固定区与横向拖拽调序标签条", GalleryCategory.CollectionsAndNavigation, ShowcaseIcons.Components.Tabs, static () => new TabStripPage()),
         new("menu", "Menu & ContextMenu", "顶栏菜单与右键菜单", GalleryCategory.CollectionsAndNavigation, ShowcaseIcons.Components.Menu, static () => new MenuPage()),
         new("compact-menu", "CompactMenu", "汉堡按钮折叠式顶栏主菜单", GalleryCategory.CollectionsAndNavigation, AllIconsKeys.General.WindowsMenu20x20, static () => new CompactMenuPage()),
 

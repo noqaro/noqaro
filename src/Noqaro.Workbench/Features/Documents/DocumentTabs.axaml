@@ -9,28 +9,28 @@
              Focusable="True"
              Background="{DynamicResource JewelCanvasBackgroundBrush}">
   <UserControl.Styles>
-    <Style Selector="editors|DocumentTabs jewel|ClosableTabStrip#DocumentTabStrip">
+    <Style Selector="editors|DocumentTabs jewel|AdvancedTabStrip#DocumentTabStrip">
       <Setter Property="IsActive" Value="False" />
     </Style>
-    <Style Selector="editors|DocumentTabs.pane-focused jewel|ClosableTabStrip#DocumentTabStrip">
+    <Style Selector="editors|DocumentTabs.pane-focused jewel|AdvancedTabStrip#DocumentTabStrip">
       <Setter Property="IsActive" Value="True" />
     </Style>
-    <Style Selector="editors|DocumentTabs.pane-focused.window-inactive jewel|ClosableTabStrip#DocumentTabStrip">
+    <Style Selector="editors|DocumentTabs.pane-focused.window-inactive jewel|AdvancedTabStrip#DocumentTabStrip">
       <Setter Property="IsActive" Value="False" />
     </Style>
-    <Style Selector="jewel|ClosableTabStripItem.external">
+    <Style Selector="jewel|AdvancedTabStripItem.external">
       <Setter Property="Background" Value="{DynamicResource JewelTabExternalBackgroundBrush}" />
     </Style>
-    <Style Selector="jewel|ClosableTabStripItem.external:pointerover">
+    <Style Selector="jewel|AdvancedTabStripItem.external:pointerover">
       <Setter Property="Background" Value="{DynamicResource JewelTabExternalHoverBackgroundBrush}" />
     </Style>
-    <Style Selector="jewel|ClosableTabStripItem.external:selected">
+    <Style Selector="jewel|AdvancedTabStripItem.external:selected, jewel|AdvancedTabStripItem.external:dragging">
       <Setter Property="Background" Value="{DynamicResource JewelTabExternalSelectedBackgroundBrush}" />
     </Style>
   </UserControl.Styles>
 
   <Grid RowDefinitions="Auto,Auto,*">
-    <jewel:ClosableTabStrip x:Name="DocumentTabStrip"
+    <jewel:AdvancedTabStrip x:Name="DocumentTabStrip"
                             Grid.Row="0"
                             Variant="Editor"
                             ShowDivider="True"
@@ -39,10 +39,11 @@
                             ItemsSource="{Binding Documents}"
                             SelectedItem="{Binding SelectedDocument, Mode=OneWay}"
                             SelectionChanged="OnTabSelectionChanged"
-                            TabClosed="OnTabClosed">
-      <jewel:ClosableTabStrip.ItemContainerTheme>
-        <ControlTheme TargetType="jewel:ClosableTabStripItem"
-                      BasedOn="{StaticResource {x:Type jewel:ClosableTabStripItem}}"
+                            TabClosed="OnTabClosed"
+                            TabReordered="OnTabReordered">
+      <jewel:AdvancedTabStrip.ItemContainerTheme>
+        <ControlTheme TargetType="jewel:AdvancedTabStripItem"
+                      BasedOn="{StaticResource {x:Type jewel:AdvancedTabStripItem}}"
                       x:DataType="editors:WorkbenchTab">
           <Setter Property="Height" Value="{DynamicResource JewelPaneHeaderHeight}" />
           <Setter Property="IconKey" Value="{Binding IconKey}" />
@@ -52,8 +53,8 @@
           <Setter Property="AutomationProperties.Name" Value="{Binding Header}" />
           <Setter Property="ToolTip.Tip" Value="{Binding ResourceAddress}" />
         </ControlTheme>
-      </jewel:ClosableTabStrip.ItemContainerTheme>
-      <jewel:ClosableTabStrip.ItemTemplate>
+      </jewel:AdvancedTabStrip.ItemContainerTheme>
+      <jewel:AdvancedTabStrip.ItemTemplate>
         <DataTemplate x:DataType="editors:WorkbenchTab">
           <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
             <TextBlock MaxWidth="180"
@@ -68,8 +69,8 @@
                          Text="{sdk:Localize common-external-deleted}" />
           </StackPanel>
         </DataTemplate>
-      </jewel:ClosableTabStrip.ItemTemplate>
-    </jewel:ClosableTabStrip>
+      </jewel:AdvancedTabStrip.ItemTemplate>
+    </jewel:AdvancedTabStrip>
 
     <StackPanel Grid.Row="1">
       <jewel:DefaultBanner Severity="Warning"
@@ -106,7 +107,7 @@
     </StackPanel>
 
     <Panel Grid.Row="2">
-      <ItemsControl IsVisible="{Binding HasDocuments}" ItemsSource="{Binding Documents}">
+      <ItemsControl IsVisible="{Binding HasDocuments}" ItemsSource="{Binding MountedDocuments}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <Panel />

@@ -327,9 +327,9 @@ public sealed class WorkbenchNavigationE2ETests
         await viewTabs.OpenAsync(viewTabId, instanceKey: "b");
         wb.RunJobs();
 
-        var tabStrip = wb.Window.FindControl<DocumentTabs>("DocumentTabs")!.FindControl<ClosableTabStrip>("DocumentTabStrip")!;
+        var tabStrip = wb.Window.FindControl<DocumentTabs>("DocumentTabs")!.FindControl<AdvancedTabStrip>("DocumentTabStrip")!;
         var tabs = tabStrip.GetVisualDescendants()
-            .OfType<ClosableTabStripItem>()
+            .OfType<AdvancedTabStripItem>()
             .ToArray();
 
         Assert.Equal(2, tabs.Length);
@@ -352,6 +352,69 @@ public sealed class WorkbenchNavigationE2ETests
         Assert.Equal(40d, selectedTab.Height);
         Assert.Equal(3d, selectedBar.Height);
         Assert.Equal(Avalonia.Layout.VerticalAlignment.Bottom, selectedBar.VerticalAlignment);
+
+        await wb.CloseWindowAsync(ct);
+    }
+
+    [AvaloniaFact]
+    public async Task DocumentTabs_DragReordersTabs_AndKeepsActiveEditorInSync()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var wb = await NoqaroTestWorkbench.StartAsync(ct: ct);
+
+        var viewTabId = MountStubViewTab(wb);
+        var viewTabs = wb.Get<IViewTabs>();
+        await viewTabs.OpenAsync(viewTabId, instanceKey: "ViewTests");
+        wb.RunJobs();
+        await viewTabs.OpenAsync(viewTabId, instanceKey: "LocalizationTests");
+        wb.RunJobs();
+        await viewTabs.OpenAsync(viewTabId, instanceKey: "Csproj");
+        wb.RunJobs();
+
+        var docTabs = wb.Window.FindControl<DocumentTabs>("DocumentTabs")!;
+        var tabStrip = docTabs.FindControl<AdvancedTabStrip>("DocumentTabStrip")!;
+        var tabHost = wb.Get<WorkbenchTabHost>();
+
+        void VerifySync(string step)
+        {
+            var active = Assert.IsAssignableFrom<WorkbenchTab>(tabHost.SelectedTab);
+            var stripSelected = Enumerable.Range(0, tabHost.Tabs.Count)
+                .Select(i => Assert.IsType<AdvancedTabStripItem>(tabStrip.ContainerFromIndex(i)))
+                .Where(c => c.IsSelected)
+                .ToArray();
+            var visibleTabsByView = tabHost.Tabs
+                .Where(t => TopLevel.GetTopLevel(t.View) is not null && t.View.IsEffectivelyVisible)
+                .ToArray();
+
+            var diag = $"[{step}] Host.Selected={active.Header}; StripSelected=[{string.Join(",", stripSelected.Select(c => ((WorkbenchTab)c.DataContext!).Header))}]; VisibleViews=[{string.Join(",", visibleTabsByView.Select(t => t.Header))}]";
+            Assert.True(stripSelected.Length == 1, diag);
+            Assert.True(ReferenceEquals(stripSelected[0].DataContext, active), diag);
+            Assert.True(visibleTabsByView.Length == 1 && ReferenceEquals(visibleTabsByView[0], active), diag);
+        }
+
+        // 1. Drag Tab 2 (Csproj) left across Tab 1 (LocalizationTests)
+        var item2 = Assert.IsType<AdvancedTabStripItem>(tabStrip.ContainerFromIndex(2));
+        var start = Avalonia.VisualExtensions.TranslatePoint(item2, new Avalonia.Point(30, 20), wb.Window)!.Value;
+        wb.Window.MouseMove(start);
+        wb.Window.MouseDown(start, Avalonia.Input.MouseButton.Left);
+        wb.Window.MouseMove(new Avalonia.Point(start.X - 140, start.Y), Avalonia.Input.RawInputModifiers.LeftMouseButton);
+        wb.RunJobs();
+        wb.Window.MouseUp(new Avalonia.Point(start.X - 140, start.Y), Avalonia.Input.MouseButton.Left);
+        wb.RunJobs();
+
+        VerifySync("After drag 1");
+
+        // 2. Drag UNSELECTED Tab 0 right across Tab 1
+        var item0 = Assert.IsType<AdvancedTabStripItem>(tabStrip.ContainerFromIndex(0));
+        var s0 = Avalonia.VisualExtensions.TranslatePoint(item0, new Avalonia.Point(30, 20), wb.Window)!.Value;
+        wb.Window.MouseMove(s0);
+        wb.Window.MouseDown(s0, Avalonia.Input.MouseButton.Left);
+        wb.Window.MouseMove(new Avalonia.Point(s0.X + 140, s0.Y), Avalonia.Input.RawInputModifiers.LeftMouseButton);
+        wb.RunJobs();
+        wb.Window.MouseUp(new Avalonia.Point(s0.X + 140, s0.Y), Avalonia.Input.MouseButton.Left);
+        wb.RunJobs();
+
+        VerifySync("After drag 2");
 
         await wb.CloseWindowAsync(ct);
     }

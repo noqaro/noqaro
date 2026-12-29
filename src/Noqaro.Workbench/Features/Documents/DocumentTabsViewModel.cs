@@ -55,6 +55,7 @@ internal sealed partial class DocumentTabsViewModel : ViewModelBase, IDisposable
 
     public WorkbenchCommands Commands { get; }
     public ObservableCollection<WorkbenchTab> Documents => _tabs.Tabs;
+    public ObservableCollection<WorkbenchTab> MountedDocuments => _tabs.MountedTabs;
     public WorkbenchTab? SelectedDocument => _tabs.SelectedTab;
     public DocumentTab? SelectedDocumentTab => _tabs.SelectedDocumentTab;
     public bool HasDocuments => Documents.Count > 0;
@@ -62,6 +63,8 @@ internal sealed partial class DocumentTabsViewModel : ViewModelBase, IDisposable
     internal bool IsMutatingSelection => _tabs.IsMutatingSelection;
 
     public void SelectDocument(WorkbenchTab tab) => _tabs.SelectTab(tab);
+
+    public void MoveDocument(int oldIndex, int newIndex) => _tabs.MoveTab(oldIndex, newIndex);
 
     [RelayCommand]
     private Task CloseTabAsync(WorkbenchTab? tab) =>
@@ -126,8 +129,12 @@ internal sealed partial class DocumentTabsViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private void OnTabsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+    private void OnTabsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
         OnPropertyChanged(nameof(HasDocuments));
+        if (e.Action is NotifyCollectionChangedAction.Move or NotifyCollectionChangedAction.Reset)
+            OnPropertyChanged(nameof(SelectedDocument));
+    }
 
     public void Dispose()
     {

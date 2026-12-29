@@ -12,7 +12,7 @@ using Noqaro.Jewel.Icons;
 namespace Noqaro.Jewel.Controls;
 
 /// <summary>
-/// Tab strip item supporting icon, dirty indicator, pin state, hover/selected close button, and middle-click close.
+/// Tab strip item supporting icon, dirty indicator, sticky pin state, drag state, hover/selected close button, and middle-click close.
 /// </summary>
 [TemplatePart("PART_LayoutRoot", typeof(Border))]
 [TemplatePart("PART_TabIconKey", typeof(Icon))]
@@ -23,53 +23,54 @@ namespace Noqaro.Jewel.Controls;
 [TemplatePart("PART_PinIcon", typeof(Icon))]
 [TemplatePart("PART_CloseButton", typeof(Button))]
 [TemplatePart("PART_SelectedPipe", typeof(Border))]
-[PseudoClasses(":closable", ":pinned", ":dirty", ":editor", ":active")]
-public class ClosableTabStripItem : TabStripItem
+[PseudoClasses(":closable", ":pinned", ":dirty", ":editor", ":active", ":dragging")]
+public class AdvancedTabStripItem : TabStripItem
 {
     public static readonly StyledProperty<IconKey?> IconKeyProperty =
-        AvaloniaProperty.Register<ClosableTabStripItem, IconKey?>(nameof(IconKey));
+        AvaloniaProperty.Register<AdvancedTabStripItem, IconKey?>(nameof(IconKey));
 
     public static readonly StyledProperty<bool> IsClosableProperty =
-        AvaloniaProperty.Register<ClosableTabStripItem, bool>(nameof(IsClosable), defaultValue: true);
+        AvaloniaProperty.Register<AdvancedTabStripItem, bool>(nameof(IsClosable), defaultValue: true);
 
     public static readonly StyledProperty<bool> IsPinnedProperty =
-        AvaloniaProperty.Register<ClosableTabStripItem, bool>(nameof(IsPinned));
+        AvaloniaProperty.Register<AdvancedTabStripItem, bool>(nameof(IsPinned));
 
     public static readonly StyledProperty<bool> IsDirtyProperty =
-        AvaloniaProperty.Register<ClosableTabStripItem, bool>(nameof(IsDirty));
+        AvaloniaProperty.Register<AdvancedTabStripItem, bool>(nameof(IsDirty));
 
     public static readonly StyledProperty<bool> IsActiveProperty =
-        AvaloniaProperty.Register<ClosableTabStripItem, bool>(nameof(IsActive), defaultValue: true);
+        AvaloniaProperty.Register<AdvancedTabStripItem, bool>(nameof(IsActive), defaultValue: true);
 
     public static readonly StyledProperty<TabVariant> VariantProperty =
-        AvaloniaProperty.Register<ClosableTabStripItem, TabVariant>(nameof(Variant), TabVariant.Default);
+        AvaloniaProperty.Register<AdvancedTabStripItem, TabVariant>(nameof(Variant), TabVariant.Default);
 
     public static readonly StyledProperty<ICommand?> CloseCommandProperty =
-        AvaloniaProperty.Register<ClosableTabStripItem, ICommand?>(nameof(CloseCommand));
+        AvaloniaProperty.Register<AdvancedTabStripItem, ICommand?>(nameof(CloseCommand));
 
     public static readonly StyledProperty<object?> CloseCommandParameterProperty =
-        AvaloniaProperty.Register<ClosableTabStripItem, object?>(nameof(CloseCommandParameter));
+        AvaloniaProperty.Register<AdvancedTabStripItem, object?>(nameof(CloseCommandParameter));
 
     public static readonly RoutedEvent<TabClosingEventArgs> ClosingEvent =
-        RoutedEvent.Register<ClosableTabStripItem, TabClosingEventArgs>(nameof(Closing), RoutingStrategies.Bubble);
+        RoutedEvent.Register<AdvancedTabStripItem, TabClosingEventArgs>(nameof(Closing), RoutingStrategies.Bubble);
 
     public static readonly RoutedEvent<RoutedEventArgs> ClosedEvent =
-        RoutedEvent.Register<ClosableTabStripItem, RoutedEventArgs>(nameof(Closed), RoutingStrategies.Bubble);
+        RoutedEvent.Register<AdvancedTabStripItem, RoutedEventArgs>(nameof(Closed), RoutingStrategies.Bubble);
 
     private Button? _closeButton;
+    private bool _isDragging;
 
-    static ClosableTabStripItem()
+    static AdvancedTabStripItem()
     {
-        IsClosableProperty.Changed.AddClassHandler<ClosableTabStripItem>((x, _) => x.UpdatePseudoClasses());
-        IsPinnedProperty.Changed.AddClassHandler<ClosableTabStripItem>((x, _) => x.UpdatePseudoClasses());
-        IsDirtyProperty.Changed.AddClassHandler<ClosableTabStripItem>((x, _) => x.UpdatePseudoClasses());
-        IsActiveProperty.Changed.AddClassHandler<ClosableTabStripItem>((x, _) => x.UpdatePseudoClasses());
-        VariantProperty.Changed.AddClassHandler<ClosableTabStripItem>((x, _) => x.UpdatePseudoClasses());
+        IsClosableProperty.Changed.AddClassHandler<AdvancedTabStripItem>((x, _) => x.UpdatePseudoClasses());
+        IsPinnedProperty.Changed.AddClassHandler<AdvancedTabStripItem>((x, e) => x.OnIsPinnedChanged(e));
+        IsDirtyProperty.Changed.AddClassHandler<AdvancedTabStripItem>((x, _) => x.UpdatePseudoClasses());
+        IsActiveProperty.Changed.AddClassHandler<AdvancedTabStripItem>((x, _) => x.UpdatePseudoClasses());
+        VariantProperty.Changed.AddClassHandler<AdvancedTabStripItem>((x, _) => x.UpdatePseudoClasses());
     }
 
-    public ClosableTabStripItem() => UpdatePseudoClasses();
+    public AdvancedTabStripItem() => UpdatePseudoClasses();
 
-    protected override Type StyleKeyOverride => typeof(ClosableTabStripItem);
+    protected override Type StyleKeyOverride => typeof(AdvancedTabStripItem);
 
     public event EventHandler<TabClosingEventArgs>? Closing
     {
@@ -91,6 +92,17 @@ public class ClosableTabStripItem : TabStripItem
     public TabVariant Variant { get => GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
     public ICommand? CloseCommand { get => GetValue(CloseCommandProperty); set => SetValue(CloseCommandProperty, value); }
     public object? CloseCommandParameter { get => GetValue(CloseCommandParameterProperty); set => SetValue(CloseCommandParameterProperty, value); }
+
+    internal AdvancedTabStrip? OwnerStrip { get; set; }
+
+    internal void SetDragging(bool isDragging)
+    {
+        if (_isDragging == isDragging)
+            return;
+
+        _isDragging = isDragging;
+        PseudoClasses.Set(":dragging", isDragging);
+    }
 
     public bool RequestClose() =>
         ClosableTabBehavior.RequestClose(this, IsClosable, IsPinned, ClosingEvent, ClosedEvent, CloseCommand, CloseCommandParameter);
@@ -114,6 +126,15 @@ public class ClosableTabStripItem : TabStripItem
         RequestClose();
     }
 
-    private void UpdatePseudoClasses() =>
+    private void OnIsPinnedChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        UpdatePseudoClasses();
+        OwnerStrip?.NotifyItemPinnedChanged(this);
+    }
+
+    private void UpdatePseudoClasses()
+    {
         ClosableTabBehavior.SyncPseudoClasses(PseudoClasses, IsClosable, IsPinned, IsDirty, IsActive, Variant);
+        PseudoClasses.Set(":dragging", _isDragging);
+    }
 }

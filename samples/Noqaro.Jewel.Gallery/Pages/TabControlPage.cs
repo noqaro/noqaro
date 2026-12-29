@@ -10,7 +10,7 @@ public sealed class TabControlPage : GalleryPageView
         : base(
             "TabControl",
             "Collections & Navigation",
-            "固定不可关闭的轻量选项卡控件（独立标签条见 TabStrip & ClosableTabStrip）。",
+            "固定不可关闭的轻量选项卡控件（独立标签条见 TabStrip & AdvancedTabStrip）。",
             BuildPlayground(),
             DocsMarkdown)
     {
