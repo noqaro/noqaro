@@ -158,12 +158,18 @@ internal sealed class OpenResourceWorkflow(
         var fileName = resource.Path.GetName();
         ResourceOpenResult? finalResult = null;
 
-        var items = candidates.Select(c => new QuickPickItem<EditorCandidate>(
-            Value: c,
-            Title: localization[c.EditorName],
-            Detail: localization[c.Source],
-            Tooltip: $"{localization[c.EditorName]} ({localization[c.Source]})",
-            IconContent: CreateQuickPickIcon(c.Icon))).ToArray();
+        var items = candidates.Select(c =>
+        {
+            var title = localization[c.EditorName];
+            var provider = c.Origin.FormatProviderSubtitle(localization);
+            var tooltip = provider is not null ? $"{title} ({provider})" : title;
+            return new QuickPickItem<EditorCandidate>(
+                Value: c,
+                Title: title,
+                Detail: provider,
+                Tooltip: tooltip,
+                IconContent: CreateQuickPickIcon(c.Icon));
+        }).ToArray();
 
         var initial = items.FirstOrDefault(i => i.Value.IsPatternMatched) ?? items.FirstOrDefault();
 

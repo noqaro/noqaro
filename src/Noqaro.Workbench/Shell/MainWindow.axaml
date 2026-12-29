@@ -279,6 +279,9 @@
               <MenuItem x:Name="GearKeymapMenuItem"
                         Header="{sdk:Localize menu-gear-keymap}"
                         Command="{chrome:WorkbenchCommand 'noqaro.workbench/keymap.open'}" />
+              <MenuItem x:Name="GearFileAssociationsMenuItem"
+                        Header="{sdk:Localize menu-gear-file-associations}"
+                        Command="{chrome:WorkbenchCommand 'noqaro.workbench/file-associations.open'}" />
             </MenuFlyout>
           </jewel:IconActionButton.Flyout>
         </jewel:IconActionButton>

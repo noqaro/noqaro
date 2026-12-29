@@ -9,6 +9,7 @@ using Noqaro.Workbench.Features.Commands;
 using Noqaro.Workbench.Features.Diagnostics;
 using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.Extensions;
+using Noqaro.Workbench.Features.FileAssociations;
 using Noqaro.Workbench.Features.Keymap;
 using Noqaro.Workbench.Features.Knowledge;
 using Noqaro.Workbench.Features.Logging;
@@ -88,13 +89,6 @@ public sealed class WorkbenchExtension : NoqaroExtension
                 Title = L10n.SettingsPageWorkspace,
                 Description = L10n.SettingsPageWorkspaceDescription,
                 Order = 20
-            })
-            .AddSettingsPage<EditorAssociationsViewModel, EditorAssociationsView>("file-associations", new SettingsPageOptions
-            {
-                Title = L10n.SettingsPageFileAssociations,
-                Description = L10n.SettingsPageFileAssociationsDescription,
-                Order = 30,
-                Layout = SettingsPageLayout.Fill
             })
             .AddSettingsPage<TextEditorSettingsViewModel, TextEditorSettingsView>("text-editor", new SettingsPageOptions
             {
@@ -216,6 +210,12 @@ public sealed class WorkbenchExtension : NoqaroExtension
             Icon = IntellijIcons.General.Keyboard
         });
 
+        builder.AddViewTab<FileAssociationsViewModel, FileAssociationsView>(KnownWorkbenchIds.ViewTabs.FileAssociations.LocalName, new ViewTabOptions
+        {
+            Title = L10n.ViewFileAssociationsTitle,
+            Icon = IntellijIcons.FileTypes.AnyType
+        });
+
         builder.Services.AddSingleton<TextEncodingPreferenceStore>();
         builder.AddDocument<TextDocument, TextDocumentFormat, TextDocumentContent>("text", new DocumentOptions
         {
@@ -251,6 +251,7 @@ public sealed class WorkbenchExtension : NoqaroExtension
             .Add<AboutCommands>("about.open", c => c.OpenCommand, new CommandOptions { Title = L10n.CommandAboutOpen, Description = L10n.CommandAboutOpenDescription, Order = 0, Icon = IntellijIcons.Status.Info })
             .Add<SettingsCommands>("settings.open", c => c.OpenCommand, new CommandOptions { Title = L10n.CommandSettingsOpen, Description = L10n.CommandSettingsOpenDescription, Order = 0, KeyBindings = ["Ctrl+Comma"], Icon = IntellijIcons.General.Settings })
             .Add<KeymapCommands>("keymap.open", c => c.OpenCommand, new CommandOptions { Title = L10n.CommandKeymapOpen, Description = L10n.CommandKeymapOpenDescription, Order = 1, Icon = IntellijIcons.General.Keyboard })
+            .Add<FileAssociationsCommands>("file-associations.open", c => c.OpenCommand, new CommandOptions { Title = L10n.CommandFileAssociationsOpen, Description = L10n.CommandFileAssociationsOpenDescription, Order = 2, Icon = IntellijIcons.FileTypes.AnyType })
             .Add<ViewCommands>(commands => commands
                 .Add("search-everywhere", c => c.SearchEverywhereCommand, new CommandOptions { Title = L10n.CommandSearchEverywhere, Description = L10n.CommandSearchEverywhereDescription, Order = 5, KeyBindings = ["Ctrl+T"], Icon = IntellijIcons.General.Search })
                 .Add("command-palette", c => c.OpenCommandPaletteCommand, new CommandOptions { Title = L10n.CommandCommandPalette, Description = L10n.CommandCommandPaletteDescription, Order = 10, KeyBindings = ["Ctrl+Shift+P"], Icon = IntellijIcons.General.Search })

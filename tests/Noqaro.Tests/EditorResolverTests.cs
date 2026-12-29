@@ -46,26 +46,40 @@ public sealed class EditorResolverTests
         var reason = Assert.IsType<ResourceResolutionReason.AmbiguousPatterns>(tied.Reason);
         Assert.Equal(2, reason.TiedEditors.Length);
 
-        var previewConflict = resolver.ResolveSamplePath("README.md");
-        Assert.True(previewConflict.IsConflict);
+        var previewConflict = Assert.IsType<SamplePathConflict>(resolver.ResolveSamplePath("README.md").Value);
+        Assert.Equal("*.md", previewConflict.MatchedPattern);
         Assert.Equal(2, previewConflict.ConflictingEditors.Length);
 
         // User rule resolves the tie directly to editorA
-        await associations.ApplyAsync(new AddEditorAssociation(new EditorAssociationRule("*.md", editorA, Priority: 10)));
+        await associations.ApplyAsync(new SetEditorAssociation(new EditorAssociationRule("*.md", editorA)));
+        Assert.Single(associations.Rules);
 
         var resolved = Assert.IsType<ResourceResolution.Automatic>(
             resolver.Resolve(ResourceUri.File("/notes/README.md")));
         Assert.Equal(editorA, resolved.Editor.EditorId);
 
-        var previewResolved = resolver.ResolveSamplePath("README.md");
-        Assert.False(previewResolved.IsConflict);
-        Assert.Equal(editorA, previewResolved.ResolvedEditor?.EditorId);
+        var previewResolved = Assert.IsType<SamplePathMatched>(resolver.ResolveSamplePath("README.md").Value);
+        Assert.True(previewResolved.IsUserRule);
+        Assert.Equal(editorA, previewResolved.Editor.EditorId);
 
-        // Higher-priority user rule overrides lower-priority user rule
-        await associations.ApplyAsync(new AddEditorAssociation(new EditorAssociationRule("*.md", editorB, Priority: 20)));
+        // Re-setting the same pattern updates in-place (1 pattern = 1 rule, no duplicates)
+        await associations.ApplyAsync(new SetEditorAssociation(new EditorAssociationRule("*.md", editorB)));
+        Assert.Single(associations.Rules);
         var overridden = Assert.IsType<ResourceResolution.Automatic>(
             resolver.Resolve(ResourceUri.File("/notes/README.md")));
         Assert.Equal(editorB, overridden.Editor.EditorId);
+
+        // More specific path rule naturally wins over general extension rule without integer priority
+        await associations.ApplyAsync(new SetEditorAssociation(new EditorAssociationRule("docs/**/*.md", editorA)));
+        Assert.Equal(2, associations.Rules.Length);
+        var pathScoped = Assert.IsType<ResourceResolution.Automatic>(
+            resolver.Resolve(ResourceUri.File("/repo/docs/api/guide.md")));
+        // Note: without workspace mount, path rule requires workspace-relative path; sample path matches relative directly:
+        var samplePathScoped = Assert.IsType<SamplePathMatched>(resolver.ResolveSamplePath("docs/api/guide.md").Value);
+        Assert.Equal(editorA, samplePathScoped.Editor.EditorId);
+        Assert.Equal("docs/**/*.md", samplePathScoped.MatchedPattern);
+
+        Assert.IsType<SamplePathUnmatched>(resolver.ResolveSamplePath("unknown.toml").Value);
     }
 
     [Fact]
@@ -77,6 +91,7 @@ public sealed class EditorResolverTests
         var rawEditor = new EditorId("samples.todo-editor/raw");
         var dummyAdapter = CreateAdapter<CreatableTextDocument, PlainStringFormat, string>(ext);
 
+        var origin = ContributionOrigin.Extension(ext, "Todo Sample");
         var set = new ExtensionContributionSet(
             ext,
             Commands: [],
@@ -86,7 +101,7 @@ public sealed class EditorResolverTests
             Documents:
             [
                 new DocumentContributionItem(
-                    new DocumentModelDescriptor(sharedModel, "Todo", "Todo Sample"),
+                    new DocumentModelDescriptor(sharedModel, "Todo", origin),
                     typeof(CreatableTextDocument),
                     typeof(PlainStringFormat),
                     typeof(string),
@@ -95,16 +110,16 @@ public sealed class EditorResolverTests
             ],
             Associations:
             [
-                new EditorAssociationDescriptor(boardEditor, "*.noqtodo", "Todo Sample"),
-                new EditorAssociationDescriptor(rawEditor, "*.raw.noqtodo", "Todo Sample")
+                new EditorAssociationDescriptor(boardEditor, "*.noqtodo", origin),
+                new EditorAssociationDescriptor(rawEditor, "*.raw.noqtodo", origin)
             ],
             Editors:
             [
                 new EditorContributionItem(
-                    new EditorDescriptor(sharedModel, boardEditor, "Todo", "Todo Board", SupportsConcurrentEditors: true, Source: "Todo Sample"),
+                    new EditorDescriptor(sharedModel, boardEditor, "Todo", "Todo Board", origin, SupportsConcurrentEditors: true),
                     typeof(object)),
                 new EditorContributionItem(
-                    new EditorDescriptor(sharedModel, rawEditor, "Todo", "Todo Raw", SupportsConcurrentEditors: true, Source: "Todo Sample"),
+                    new EditorDescriptor(sharedModel, rawEditor, "Todo", "Todo Raw", origin, SupportsConcurrentEditors: true),
                     typeof(object))
             ],
             Diagnostics: []);
@@ -186,14 +201,14 @@ public sealed class EditorResolverTests
                 Documents =
                 [
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(creatableId, "Text", "Test", CanCreateNew: true),
+                        new DocumentModelDescriptor(creatableId, "Text", ContributionOrigin.Extension(ext, "Test"), CanCreateNew: true),
                         typeof(CreatableTextDocument),
                         typeof(PlainStringFormat),
                         typeof(string),
                         creatableAdapter,
                         sp => new DocumentSessionFactory(creatableAdapter, sp, storage, "Text")),
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(readOnlyId, "Viewer", "Test", CanCreateNew: false),
+                        new DocumentModelDescriptor(readOnlyId, "Viewer", ContributionOrigin.Extension(ext, "Test"), CanCreateNew: false),
                         typeof(ReadOnlyViewerDocument),
                         typeof(PlainStringFormat),
                         typeof(string),
@@ -356,6 +371,7 @@ public sealed class EditorResolverTests
             ? CreateAdapter<CreatableTextDocument, PlainStringFormat, string>(owner)
             : CreateAdapter<ReadOnlyViewerDocument, PlainStringFormat, string>(owner);
 
+        var origin = ContributionOrigin.Extension(owner, source);
         return new(
             owner,
             Commands: [],
@@ -365,18 +381,18 @@ public sealed class EditorResolverTests
             Documents:
             [
                 new DocumentContributionItem(
-                    new DocumentModelDescriptor(modelId, source, source, CanCreateNew: canCreateNew),
+                    new DocumentModelDescriptor(modelId, source, origin, CanCreateNew: canCreateNew),
                     canCreateNew ? typeof(CreatableTextDocument) : typeof(ReadOnlyViewerDocument),
                     typeof(PlainStringFormat),
                     typeof(string),
                     adapter,
                     _ => null!)
             ],
-            Associations: [.. patterns.Select(p => new EditorAssociationDescriptor(editorId, p, source))],
+            Associations: [.. patterns.Select(p => new EditorAssociationDescriptor(editorId, p, origin))],
             Editors:
             [
                 new EditorContributionItem(
-                    new EditorDescriptor(modelId, editorId, source, editorName, Source: source, CanCreateNew: canCreateNew),
+                    new EditorDescriptor(modelId, editorId, source, editorName, origin, CanCreateNew: canCreateNew),
                     typeof(object))
             ],
             Diagnostics: []);

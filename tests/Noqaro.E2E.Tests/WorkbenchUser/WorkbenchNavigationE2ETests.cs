@@ -18,6 +18,7 @@ using Noqaro.Workbench.Editors;
 using Noqaro.Workbench.Features.CommandPalette;
 using Noqaro.Workbench.Features.Commands;
 using Noqaro.Workbench.Features.Diagnostics;
+using Noqaro.Workbench.Features.FileAssociations;
 using Noqaro.Workbench.Features.Keymap;
 using Noqaro.Workbench.Features.Settings;
 using Noqaro.Workbench.Features.Workspace;
@@ -518,17 +519,16 @@ public sealed class WorkbenchNavigationE2ETests
         var rootGroup = Assert.Single(tree.ItemsSource!.Cast<SettingsNavNode>());
         var navTitles = rootGroup.Children.Select(static n => n.Title).ToArray();
         var l10n = wb.Get<ILocalization>();
-        Assert.Equal(10, navTitles.Length);
+        Assert.Equal(9, navTitles.Length);
         Assert.Equal(l10n["settings-page-appearance"], navTitles[0]);
         Assert.Equal(l10n["settings-page-workspace"], navTitles[1]);
-        Assert.Equal(l10n["settings-page-file-associations"], navTitles[2]);
-        Assert.Equal(l10n["settings-page-text-editor"], navTitles[3]);
-        Assert.Equal(l10n["settings-page-terminal"], navTitles[4]);
-        Assert.Equal(l10n["settings-page-accounts"], navTitles[5]);
-        Assert.Equal(l10n["settings-page-vault"], navTitles[6]);
-        Assert.Equal(l10n["settings-page-privacy"], navTitles[7]);
-        Assert.Equal(l10n["settings-page-logging"], navTitles[8]);
-        Assert.Equal(l10n["settings-page-system"], navTitles[9]);
+        Assert.Equal(l10n["settings-page-text-editor"], navTitles[2]);
+        Assert.Equal(l10n["settings-page-terminal"], navTitles[3]);
+        Assert.Equal(l10n["settings-page-accounts"], navTitles[4]);
+        Assert.Equal(l10n["settings-page-vault"], navTitles[5]);
+        Assert.Equal(l10n["settings-page-privacy"], navTitles[6]);
+        Assert.Equal(l10n["settings-page-logging"], navTitles[7]);
+        Assert.Equal(l10n["settings-page-system"], navTitles[8]);
 
         var appearanceView = settingsView.FindDescendantOfType<AppearanceSettingsView>()!;
         var appearanceVm = Assert.IsType<AppearanceSettingsViewModel>(appearanceView.DataContext);
@@ -667,8 +667,9 @@ public sealed class WorkbenchNavigationE2ETests
         });
         var adapter = builder.RegisteredDocuments[0].Adapter;
         var extSp = builder.Services.BuildServiceProvider();
-        var modelDescriptor = new DocumentModelDescriptor(modelId, "XML");
-        var editorDescriptor = new EditorDescriptor(modelId, editorId, "XML", "XML Editor");
+        var origin = ContributionOrigin.Extension(owner, "XML Extension");
+        var modelDescriptor = new DocumentModelDescriptor(modelId, "XML", origin);
+        var editorDescriptor = new EditorDescriptor(modelId, editorId, "XML", "XML Editor", origin);
 
         wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
         {
@@ -682,7 +683,7 @@ public sealed class WorkbenchNavigationE2ETests
                     adapter,
                     sp => new DocumentSessionFactory(adapter, extSp, sp.GetRequiredService<Workbench.Storage.VfsResourceStorage>(), "XML"))
             ],
-            Associations = [new EditorAssociationDescriptor(editorId, "*.xml")],
+            Associations = [new EditorAssociationDescriptor(editorId, "*.xml", origin)],
             Editors =
             [
                 new EditorContributionItem(
@@ -729,11 +730,27 @@ public sealed class WorkbenchNavigationE2ETests
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
+    private sealed class StubFillSettingsPageViewModel : ISettingsPage;
+    private sealed class StubFillSettingsPageView : Border;
+
     [AvaloniaFact]
     public async Task SettingsView_ReenteringFillPagesAfterScrollablePage_RendersContentEveryTime()
     {
         var ct = TestContext.Current.CancellationToken;
         await using var wb = await NoqaroTestWorkbench.StartAsync(ct: ct);
+
+        var fillOwner = new ExtensionId("test.fillsettings");
+        var fillPageId = new SettingsPageId(fillOwner, "fill-page");
+        wb.Get<ContributionRegistry>().Mount(fillOwner, ExtensionContributionSet.Empty(fillOwner) with
+        {
+            SettingsPages =
+            [
+                new SettingsPageContributionItem(
+                    new SettingsPageEntry(fillPageId, "Fill Page", "Fill Description", Order: 10, Layout: SettingsPageLayout.Fill),
+                    typeof(StubFillSettingsPageViewModel),
+                    (_, _) => new ViewActivation(new StubFillSettingsPageViewModel(), static () => new StubFillSettingsPageView()))
+            ]
+        });
 
         var launcher = wb.Get<SettingsDialogLauncher>();
         await launcher.ShowOrActivateAsync(cancellationToken: ct);
@@ -743,11 +760,11 @@ public sealed class WorkbenchNavigationE2ETests
         var settingsView = settingsWindow.GetVisualDescendants().OfType<SettingsView>().Single();
         var vm = Assert.IsType<SettingsViewModel>(settingsView.DataContext);
 
-        // 1st visit to File Associations (Fill layout)
-        settingsView.SelectTarget("section:noqaro.workbench/file-associations");
+        // 1st visit to Fill layout page
+        settingsView.SelectTarget("section:test.fillsettings/fill-page");
         wb.RunJobs();
         Assert.True(vm.IsFullHeightPage);
-        Assert.NotNull(settingsView.FindDescendantOfType<EditorAssociationsView>());
+        Assert.NotNull(settingsView.FindDescendantOfType<StubFillSettingsPageView>());
 
         // Switch back to Appearance (Scrollable layout)
         settingsView.SelectTarget("section:noqaro.workbench/appearance");
@@ -755,27 +772,161 @@ public sealed class WorkbenchNavigationE2ETests
         Assert.False(vm.IsFullHeightPage);
         Assert.NotNull(settingsView.FindDescendantOfType<AppearanceSettingsView>());
 
-        // 2nd visit to File Associations (Fill layout) — must still render cleanly
-        settingsView.SelectTarget("section:noqaro.workbench/file-associations");
+        // 2nd visit to Fill layout page — must still render cleanly
+        settingsView.SelectTarget("section:test.fillsettings/fill-page");
         wb.RunJobs();
         Assert.True(vm.IsFullHeightPage);
-        var editorAssoc2 = settingsView.FindDescendantOfType<EditorAssociationsView>();
-        Assert.NotNull(editorAssoc2);
-        Assert.True(editorAssoc2.IsEffectivelyVisible);
+        var fillView2 = settingsView.FindDescendantOfType<StubFillSettingsPageView>();
+        Assert.NotNull(fillView2);
+        Assert.True(fillView2.IsEffectivelyVisible);
 
-        // Switch back to Appearance, then 3rd visit to File Associations
+        // Switch back to Appearance, then 3rd visit to Fill layout page
         settingsView.SelectTarget("section:noqaro.workbench/appearance");
         wb.RunJobs();
         Assert.False(vm.IsFullHeightPage);
-        settingsView.SelectTarget("section:noqaro.workbench/file-associations");
+        settingsView.SelectTarget("section:test.fillsettings/fill-page");
         wb.RunJobs();
         Assert.True(vm.IsFullHeightPage);
-        var editorAssoc3 = settingsView.FindDescendantOfType<EditorAssociationsView>();
-        Assert.NotNull(editorAssoc3);
-        Assert.True(editorAssoc3.IsEffectivelyVisible);
+        var fillView3 = settingsView.FindDescendantOfType<StubFillSettingsPageView>();
+        Assert.NotNull(fillView3);
+        Assert.True(fillView3.IsEffectivelyVisible);
 
         settingsWindow.Close();
         wb.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public async Task FileAssociationsViewTab_MultiFacetFilters_ConflictResolution_CreateRenameResetAndPathTester_EndToEnd()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var wb = await NoqaroTestWorkbench.StartAsync(ct: ct);
+
+        // Mount two competing extensions claiming *.md so we exercise unresolved conflict + resolution without duplicate rows
+        MountCompetingEditor(wb, "acme.md", "Markdown Preview", "Acme Markdown", "*.md");
+        MountCompetingEditor(wb, "beta.mindmap", "MindMap Canvas", "Beta MindMap", "*.md");
+
+        await wb.Get<CommandService>().ExecuteAsync(KnownWorkbenchIds.Commands.OpenFileAssociations, ct);
+        wb.RunJobs();
+
+        var view = wb.Window.GetVisualDescendants().OfType<FileAssociationsView>().Single();
+        var vm = Assert.IsType<FileAssociationsViewModel>(view.DataContext);
+
+        // Built-in rows never leak "Host"
+        Assert.DoesNotContain(vm.FlatRows, static r => r.SourceSummary.Contains("Host", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(vm.SourceFilterOptions, static o => o.Label.Contains("Host", StringComparison.OrdinalIgnoreCase));
+
+        // *.md appears once as an unresolved conflict at the top
+        var mdConflictRow = Assert.Single(vm.FlatRows, static r => r.Pattern == "*.md");
+        Assert.True(mdConflictRow.Entry.IsConflict);
+        Assert.Equal("*.md", vm.Inspector.SelectedPattern);
+
+        // Test Path strip reflects conflict for README.md and offers Locate
+        vm.PathTester.TestPathText = "docs/README.md";
+        Assert.True(vm.PathTester.ShowConflict);
+
+        // Resolving *.md by picking Markdown Preview updates *.md in-place (still a single *.md row!)
+        var previewChoice = vm.Inspector.FilteredEditorPickerItems.Single(static i => i.DisplayName == "Markdown Preview");
+        vm.Inspector.SelectedAssignedEditor = previewChoice;
+        await NoqaroTestWorkbench.WaitUntilAsync(
+            () => vm.FlatRows.Single(r => r.Pattern == "*.md").Entry.State.Value is ModifiedPatternAssociation,
+            ct);
+        wb.RunJobs();
+
+        Assert.Single(vm.FlatRows, static r => r.Pattern == "*.md");
+        Assert.True(vm.PathTester.ShowMatched);
+        Assert.Equal("Markdown Preview", vm.PathTester.MatchedEditorName);
+
+        // Create a custom path-scoped rule via New Association mode with live OutlineAssist validation
+        vm.StartCreateCommand.Execute(null);
+        Assert.True(vm.Inspector.IsCreatingNew);
+
+        vm.Inspector.NewPatternText = @"docs\bad:pattern";
+        Assert.Equal(Noqaro.Jewel.OutlineKind.Error, vm.Inspector.NewPatternOutline);
+        Assert.False(vm.Inspector.CanCommitCreate);
+
+        vm.Inspector.NewPatternText = "docs/**/*.md";
+        Assert.Equal(Noqaro.Jewel.OutlineKind.None, vm.Inspector.NewPatternOutline);
+        vm.Inspector.NewSelectedEditor = vm.Inspector.FilteredEditorPickerItems.First(static i => i.Editor.IsBuiltIn);
+        Assert.True(vm.Inspector.CanCommitCreate);
+        await vm.Inspector.CommitCreateCommand.ExecuteAsync(null);
+        wb.RunJobs();
+
+        Assert.Contains(vm.FlatRows, static r => r.Pattern == "docs/**/*.md" && r.Entry.IsCustomPattern);
+        Assert.Equal("docs/**/*.md", vm.PathTester.MatchedPattern);
+
+        // Rename custom pattern in-place
+        vm.Inspector.EditCustomPatternText = "notes/**/*.md";
+        Assert.True(await vm.Inspector.CommitCustomPatternRenameAsync());
+        wb.RunJobs();
+        Assert.DoesNotContain(vm.FlatRows, static r => r.Pattern == "docs/**/*.md");
+        Assert.Contains(vm.FlatRows, static r => r.Pattern == "notes/**/*.md");
+
+        // Switch to Grouped-by-Editor mode and verify hierarchical groups
+        vm.SetGroupedByEditorCommand.Execute(null);
+        wb.RunJobs();
+        Assert.True(vm.IsGroupedByEditor);
+        Assert.NotEmpty(vm.GroupNodes);
+
+        // Status filter (Customized) shows only customized rules
+        vm.SetFlatModeCommand.Execute(null);
+        vm.SelectedStatusFilter = AssociationStatusFilter.Customized;
+        wb.RunJobs();
+        Assert.Equal(2, vm.FlatRows.Count);
+
+        // Reset single modified rule (*.md) returns it back to conflict without leaving orphan user rule
+        vm.ClearFiltersCommand.Execute(null);
+        vm.SelectedFlatRow = vm.FlatRows.Single(static r => r.Pattern == "*.md");
+        await vm.Inspector.ResetSelectedCommand.ExecuteAsync(null);
+        wb.RunJobs();
+        Assert.True(vm.FlatRows.Single(static r => r.Pattern == "*.md").Entry.IsConflict);
+
+        await wb.CloseWindowAsync(ct);
+    }
+
+    private static void MountCompetingEditor(
+        NoqaroTestWorkbench wb,
+        string extIdText,
+        string editorDisplayName,
+        string sourceDisplayName,
+        string pattern)
+    {
+        var owner = new ExtensionId(extIdText);
+        var modelId = new DocumentModelId(owner, "doc");
+        var editorId = new EditorId(owner, "editor");
+        var builder = new ExtensionBuilder(owner);
+        builder.AddDocument<StubXmlDocument, StubXmlFormat, string>("doc", new DocumentOptions
+        {
+            DisplayName = new LocalizationKey("doc-name")
+        });
+        var adapter = builder.RegisteredDocuments[0].Adapter;
+        var extSp = builder.Services.BuildServiceProvider();
+        var origin = ContributionOrigin.Extension(owner, sourceDisplayName);
+        var modelDescriptor = new DocumentModelDescriptor(modelId, sourceDisplayName, origin);
+        var editorDescriptor = new EditorDescriptor(modelId, editorId, sourceDisplayName, editorDisplayName, origin);
+
+        wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
+        {
+            Documents =
+            [
+                new DocumentContributionItem(
+                    modelDescriptor,
+                    typeof(StubXmlDocument),
+                    typeof(StubXmlFormat),
+                    typeof(string),
+                    adapter,
+                    sp => new DocumentSessionFactory(adapter, extSp, sp.GetRequiredService<Workbench.Storage.VfsResourceStorage>(), sourceDisplayName))
+            ],
+            Associations = [new EditorAssociationDescriptor(editorId, pattern, origin)],
+            Editors =
+            [
+                new EditorContributionItem(
+                    editorDescriptor,
+                    typeof(StubXmlSession),
+                    SessionFactory: (_, _, _) => new ViewActivation(new StubXmlSession(), static () => new Border()),
+                    ServiceProviderSelector: static sp => sp,
+                    OpenInvoker: (docs, editors, resource, ct) => EditorOpenHelper.OpenAsync(editorDescriptor, docs, editors, resource, ct))
+            ]
+        });
     }
 
     [AvaloniaFact]
@@ -1124,15 +1275,16 @@ public sealed class WorkbenchNavigationE2ETests
         var ct = TestContext.Current.CancellationToken;
         await using var wb = await NoqaroTestWorkbench.StartAsync(ct: ct);
 
-        // Verify top-right gear button replaces standalone ExtensionsToolbarButton and exposes Settings / Extensions / --- / Keymap
+        // Verify top-right gear button replaces standalone ExtensionsToolbarButton and exposes Settings / Extensions / --- / Keymap / File Associations
         Assert.Null(wb.Window.FindControl<Button>("ExtensionsToolbarButton"));
         var gearButton = Assert.IsType<IconActionButton>(wb.Window.FindControl<IconActionButton>("SettingsGearButton"));
         var gearFlyout = Assert.IsType<MenuFlyout>(gearButton.Flyout);
-        Assert.Equal(4, gearFlyout.Items.Count);
+        Assert.Equal(5, gearFlyout.Items.Count);
         Assert.IsType<MenuItem>(gearFlyout.Items[0]);
         Assert.IsType<MenuItem>(gearFlyout.Items[1]);
         Assert.IsType<Separator>(gearFlyout.Items[2]);
         Assert.IsType<MenuItem>(gearFlyout.Items[3]);
+        Assert.IsType<MenuItem>(gearFlyout.Items[4]);
 
         var wsDir = wb.CreateWorkspaceDir("shortcuts-palette");
         var txtPath = Path.Combine(wsDir, "notes.txt");

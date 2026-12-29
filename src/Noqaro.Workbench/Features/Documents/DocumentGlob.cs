@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using DotNet.Globbing;
 using Zio;
 
@@ -41,18 +42,38 @@ public sealed class DocumentGlob
 
     private readonly bool _matchWorkspacePath;
     private readonly Glob _glob;
+    private readonly Glob? _rootFallbackGlob;
 
     public DocumentGlob(string pattern)
     {
-        var normalized = pattern.Trim().TrimStart(Separator);
-        Pattern = pattern;
+        if (!IsValid(pattern))
+            throw new ArgumentException($"Invalid document glob pattern '{pattern}'.", nameof(pattern));
+
+        var normalized = pattern.Trim();
+        Pattern = normalized;
         _matchWorkspacePath = normalized.Contains(Separator);
         _glob = Glob.Parse(normalized, GlobOpts);
+        // Leading "**/" globs (e.g. "**/*.ext") must also match root-level files without re-parsing per check.
+        _rootFallbackGlob = normalized.StartsWith("**/", StringComparison.Ordinal)
+            ? Glob.Parse(normalized[3..], GlobOpts)
+            : null;
         Specificity = GetSpecificity(normalized);
     }
 
     public string Pattern { get; }
     public DocumentGlobSpecificity Specificity { get; }
+
+    public static bool TryCreate(string? pattern, [NotNullWhen(true)] out DocumentGlob? glob)
+    {
+        if (!IsValid(pattern))
+        {
+            glob = null;
+            return false;
+        }
+
+        glob = new DocumentGlob(pattern!);
+        return true;
+    }
 
     public static bool IsValid(string? pattern)
     {
@@ -142,15 +163,7 @@ public sealed class DocumentGlob
         return candidate.Length > 0 && IsGlobMatch(candidate);
     }
 
-    private bool IsGlobMatch(string candidate)
-    {
-        if (_glob.IsMatch(candidate))
-            return true;
-
-        // Pattern "**/*.ext" in standard globs should also match root-level "foo.ext".
-        ReadOnlySpan<char> p = Pattern.AsSpan().Trim().TrimStart(Separator);
-        return p.StartsWith("**/", StringComparison.Ordinal) &&
-               !candidate.Contains(Separator) &&
-               Glob.Parse(p[3..].ToString(), GlobOpts).IsMatch(candidate);
-    }
+    private bool IsGlobMatch(string candidate) =>
+        _glob.IsMatch(candidate) ||
+        (_rootFallbackGlob is not null && !candidate.Contains(Separator) && _rootFallbackGlob.IsMatch(candidate));
 }

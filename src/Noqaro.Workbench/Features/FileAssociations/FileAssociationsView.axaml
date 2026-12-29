@@ -1,0 +1,695 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:jewel="https://noqaro.com/jewel"
+             xmlns:icons="using:Noqaro.Jewel.Icons"
+             xmlns:assoc="using:Noqaro.Workbench.Features.FileAssociations"
+             xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
+             xmlns:shell="using:Noqaro.Workbench.Shell"
+             x:Class="Noqaro.Workbench.Features.FileAssociations.FileAssociationsView"
+             x:DataType="assoc:FileAssociationsViewModel"
+             Background="{DynamicResource JewelCanvasBackgroundBrush}"
+             Focusable="True">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding StartCreateCommand}" />
+  </UserControl.KeyBindings>
+
+  <UserControl.Styles>
+    <Style Selector="jewel|Badge.status-warn">
+      <Setter Property="Background" Value="{DynamicResource JewelBannerWarningBackgroundBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource JewelBannerWarningBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource JewelTextNormalBrush}" />
+    </Style>
+    <Style Selector="TextBlock.group-title">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <!-- Single-line compact format compatibility warning -->
+    <jewel:DefaultBanner DockPanel.Dock="Top"
+                         Severity="Warning"
+                         Padding="12,5"
+                         BorderThickness="0,0,0,1"
+                         Text="{sdk:Localize file-types-risk-warning-message}" />
+
+    <!-- Left Vertical ToolBar: Flat vs Grouped-by-Editor mode switch -->
+    <jewel:ToolBar DockPanel.Dock="Left" Orientation="Vertical">
+      <jewel:ToggleIconActionButton Icon="{x:Static icons:AllIconsKeys+General.ListFiles}"
+                                    IsChecked="{Binding IsFlatMode, Mode=OneWay}"
+                                    Command="{Binding SetFlatModeCommand}"
+                                    ToolTip.Tip="{sdk:Localize file-assoc-mode-flat}"
+                                    AutomationProperties.Name="{sdk:Localize file-assoc-mode-flat}" />
+      <jewel:ToggleIconActionButton Icon="{x:Static icons:AllIconsKeys+General.Groups}"
+                                    IsChecked="{Binding IsGroupedByEditor, Mode=OneWay}"
+                                    Command="{Binding SetGroupedByEditorCommand}"
+                                    ToolTip.Tip="{sdk:Localize file-assoc-mode-grouped}"
+                                    AutomationProperties.Name="{sdk:Localize file-assoc-mode-grouped}" />
+      <jewel:ToolBarSeparator />
+      <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.ExpandAll}"
+                              Command="{Binding ExpandAllCommand}"
+                              ToolTip.Tip="{sdk:Localize contributions-expand-all}"
+                              AutomationProperties.Name="{sdk:Localize contributions-expand-all}" />
+      <jewel:IconActionButton Icon="{x:Static icons:AllIconsKeys+General.CollapseAll}"
+                              Command="{Binding CollapseAllCommand}"
+                              ToolTip.Tip="{sdk:Localize contributions-collapse-all}"
+                              AutomationProperties.Name="{sdk:Localize contributions-collapse-all}" />
+    </jewel:ToolBar>
+
+    <!-- Main Content: Full-width 40px First-Level Filter & Action Bar + SplitLayout -->
+    <Grid RowDefinitions="40,*">
+      <Border Grid.Row="0"
+              Padding="10,0"
+              Background="{DynamicResource JewelPanelBackgroundBrush}"
+              BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+              BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto"
+              ColumnSpacing="8"
+              VerticalAlignment="Center">
+          <jewel:SegmentedControl Grid.Column="0"
+                                  FontFeatures="+tnum"
+                                  SelectedIndex="{Binding SelectedStatusIndex, Mode=TwoWay}"
+                                  VerticalAlignment="Center">
+            <jewel:SegmentedControlItem Content="{Binding AllSegmentLabel}" />
+            <jewel:SegmentedControlItem Content="{Binding CustomSegmentLabel}" />
+            <jewel:SegmentedControlItem Content="{Binding ConflictsSegmentLabel}" />
+          </jewel:SegmentedControl>
+
+          <ComboBox Grid.Column="1"
+                    MinWidth="152"
+                    ItemsSource="{Binding SourceFilterOptions}"
+                    SelectedItem="{Binding SelectedSourceFilter, Mode=TwoWay}"
+                    VerticalAlignment="Center" />
+
+          <ComboBox Grid.Column="2"
+                    MinWidth="166"
+                    ItemsSource="{Binding EditorFilterOptions}"
+                    SelectedItem="{Binding SelectedEditorFilter, Mode=TwoWay}"
+                    VerticalAlignment="Center" />
+
+          <TextBox Grid.Column="3"
+                   Classes="search clearButton"
+                   Text="{Binding FilterText, Mode=TwoWay}"
+                   PlaceholderText="{sdk:Localize file-assoc-filter-placeholder}"
+                   VerticalAlignment="Center" />
+
+          <Button Grid.Column="4"
+                  Classes="slim"
+                  Command="{Binding ResetAllCommand}"
+                  jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Undo}"
+                  jewel:ButtonAssist.IconSize="13"
+                  Content="{sdk:Localize file-assoc-reset-all}"
+                  VerticalAlignment="Center" />
+
+          <Button Grid.Column="5"
+                  Classes="default slim"
+                  Click="OnNewAssociationButtonClicked"
+                  Command="{Binding StartCreateCommand}"
+                  jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Add}"
+                  jewel:ButtonAssist.IconSize="13"
+                  Content="{sdk:Localize file-assoc-new}"
+                  VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+
+      <jewel:SplitLayout Grid.Row="1"
+                         Orientation="Horizontal"
+                         SplitFraction="0.62"
+                         MinFirstSize="400"
+                         MinSecondSize="310">
+        <!-- Left Pane: Pattern Table / Grouped Tree + Always-Visible Bottom Path Tester -->
+        <jewel:SplitLayout.First>
+          <Grid RowDefinitions="*,Auto">
+            <Panel Grid.Row="0">
+              <jewel:EmptyState VerticalAlignment="Center"
+                                IsVisible="{Binding ShowFilteredEmptyState}"
+                                Text="{sdk:Localize file-assoc-empty-filtered-title}"
+                                Description="{sdk:Localize file-assoc-empty-filtered-description}"
+                                ActionText="{sdk:Localize file-assoc-clear-filters}"
+                                ActionCommand="{Binding ClearFiltersCommand}" />
+
+              <jewel:EmptyState VerticalAlignment="Center"
+                                IsVisible="{Binding ShowTrulyEmptyState}"
+                                Text="{sdk:Localize file-assoc-empty-title}"
+                                ActionText="{sdk:Localize file-assoc-new}"
+                                ActionCommand="{Binding StartCreateCommand}" />
+
+              <!-- Flat Pattern Table -->
+              <jewel:TreeDataGrid x:Name="FlatGrid"
+                                  ItemsSource="{Binding FlatRows}"
+                                  SelectedItem="{Binding SelectedFlatRow, Mode=TwoWay}"
+                                  SelectionMode="Row"
+                                  CanUserResizeColumns="True"
+                                  CanUserSortColumns="False"
+                                  jewel:SpeedSearch.IsEnabled="True"
+                                  IsVisible="{Binding IsFlatMode}">
+                <jewel:TreeDataGrid.ContextMenu>
+                  <ContextMenu IsEnabled="{Binding Inspector.HasSelectedPattern}">
+                    <MenuItem Header="{Binding Inspector.SelectedResetButtonLabel}"
+                              Command="{Binding Inspector.ResetSelectedCommand}"
+                              IsEnabled="{Binding Inspector.SelectedCanReset}" />
+                    <MenuItem Header="{sdk:Localize file-assoc-action-remove}"
+                              Command="{Binding Inspector.RemoveSelectedCommand}"
+                              IsEnabled="{Binding Inspector.SelectedCanRemove}" />
+                  </ContextMenu>
+                </jewel:TreeDataGrid.ContextMenu>
+
+                <jewel:TreeDataGridTemplateColumn x:DataType="assoc:PatternRowViewModel"
+                                                  Header="{sdk:Localize file-assoc-column-pattern}"
+                                                  Width="1.15*">
+                  <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="assoc:PatternRowViewModel">
+                      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <jewel:Icon IconSize="14"
+                                    shell:WorkbenchIcons.Source="{Binding Icon}"
+                                    VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Pattern}"
+                                   Classes="mono"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </jewel:TreeDataGridTemplateColumn.CellTemplate>
+                </jewel:TreeDataGridTemplateColumn>
+
+                <jewel:TreeDataGridTemplateColumn x:DataType="assoc:PatternRowViewModel"
+                                                  Header="{sdk:Localize file-assoc-column-editor}"
+                                                  Width="1.45*">
+                  <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="assoc:PatternRowViewModel">
+                      <TextBlock Text="{Binding EditorSummary}"
+                                 Classes.warning="{Binding IsWarningEditorText}"
+                                 TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center" />
+                    </DataTemplate>
+                  </jewel:TreeDataGridTemplateColumn.CellTemplate>
+                </jewel:TreeDataGridTemplateColumn>
+
+                <jewel:TreeDataGridTemplateColumn x:DataType="assoc:PatternRowViewModel"
+                                                  Header="{sdk:Localize file-assoc-column-source}"
+                                                  Width="1.05*">
+                  <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="assoc:PatternRowViewModel">
+                      <TextBlock Text="{Binding SourceSummary}"
+                                 Classes="small info"
+                                 TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center" />
+                    </DataTemplate>
+                  </jewel:TreeDataGridTemplateColumn.CellTemplate>
+                </jewel:TreeDataGridTemplateColumn>
+
+                <jewel:TreeDataGridTemplateColumn x:DataType="assoc:PatternRowViewModel"
+                                                  Header="{sdk:Localize file-assoc-column-status}"
+                                                  Width="82">
+                  <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="assoc:PatternRowViewModel">
+                      <Panel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusBadge.Text}"
+                                   Classes="small info"
+                                   IsVisible="{Binding StatusBadge.IsPlain}"
+                                   VerticalAlignment="Center" />
+                        <jewel:Badge Classes="blue-secondary square"
+                                     Text="{Binding StatusBadge.Text}"
+                                     IsVisible="{Binding StatusBadge.IsAccent}"
+                                     VerticalAlignment="Center" />
+                        <jewel:Badge Classes="square status-warn"
+                                     Text="{Binding StatusBadge.Text}"
+                                     IsVisible="{Binding StatusBadge.IsWarning}"
+                                     VerticalAlignment="Center" />
+                      </Panel>
+                    </DataTemplate>
+                  </jewel:TreeDataGridTemplateColumn.CellTemplate>
+                </jewel:TreeDataGridTemplateColumn>
+              </jewel:TreeDataGrid>
+
+              <!-- Grouped-by-Editor Tree -->
+              <jewel:TreeDataGrid x:Name="GroupedGrid"
+                                  ItemsSource="{Binding GroupNodes}"
+                                  SelectedItem="{Binding SelectedTreeNode, Mode=TwoWay}"
+                                  SelectionMode="Row"
+                                  CanUserResizeColumns="True"
+                                  CanUserSortColumns="False"
+                                  jewel:SpeedSearch.IsEnabled="True"
+                                  IsVisible="{Binding IsGroupedByEditor}">
+                <jewel:TreeDataGrid.ContextMenu>
+                  <ContextMenu IsEnabled="{Binding Inspector.HasSelectedPattern}">
+                    <MenuItem Header="{Binding Inspector.SelectedResetButtonLabel}"
+                              Command="{Binding Inspector.ResetSelectedCommand}"
+                              IsEnabled="{Binding Inspector.SelectedCanReset}" />
+                    <MenuItem Header="{sdk:Localize file-assoc-action-remove}"
+                              Command="{Binding Inspector.RemoveSelectedCommand}"
+                              IsEnabled="{Binding Inspector.SelectedCanRemove}" />
+                  </ContextMenu>
+                </jewel:TreeDataGrid.ContextMenu>
+
+                <jewel:TreeDataGridHierarchicalExpanderColumn x:DataType="assoc:AssociationTreeNodeViewModel"
+                                                              Header="{sdk:Localize file-assoc-column-group-header}"
+                                                              Width="1.9*"
+                                                              ChildrenBinding="{Binding Children}"
+                                                              HasChildrenBinding="{Binding IsGroup}"
+                                                              IsExpandedBinding="{Binding IsExpanded}">
+                  <jewel:TreeDataGridTemplateColumn>
+                    <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="assoc:AssociationTreeNodeViewModel">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <jewel:Icon IconSize="14"
+                                      shell:WorkbenchIcons.Source="{Binding Icon}"
+                                      VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Title}"
+                                     Classes.group-title="{Binding IsGroup}"
+                                     Classes.mono="{Binding IsLeaf}"
+                                     Classes.warning="{Binding IsWarningTitle}"
+                                     TextTrimming="CharacterEllipsis"
+                                     VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Subtitle}"
+                                     Classes="small info"
+                                     IsVisible="{Binding HasSubtitle}"
+                                     TextTrimming="CharacterEllipsis"
+                                     VerticalAlignment="Center" />
+                          <jewel:Badge Classes="gray-secondary square"
+                                       Text="{Binding CountText}"
+                                       IsVisible="{Binding IsGroup}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </jewel:TreeDataGridTemplateColumn.CellTemplate>
+                  </jewel:TreeDataGridTemplateColumn>
+                </jewel:TreeDataGridHierarchicalExpanderColumn>
+
+                <jewel:TreeDataGridTemplateColumn x:DataType="assoc:AssociationTreeNodeViewModel"
+                                                  Header="{sdk:Localize file-assoc-column-group-detail}"
+                                                  Width="1.25*">
+                  <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="assoc:AssociationTreeNodeViewModel">
+                      <TextBlock Text="{Binding Detail}"
+                                 Classes="small info"
+                                 IsVisible="{Binding IsLeaf}"
+                                 TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center" />
+                    </DataTemplate>
+                  </jewel:TreeDataGridTemplateColumn.CellTemplate>
+                </jewel:TreeDataGridTemplateColumn>
+
+                <jewel:TreeDataGridTemplateColumn x:DataType="assoc:AssociationTreeNodeViewModel"
+                                                  Header="{sdk:Localize file-assoc-column-status}"
+                                                  Width="82">
+                  <jewel:TreeDataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="assoc:AssociationTreeNodeViewModel">
+                      <Panel VerticalAlignment="Center" IsVisible="{Binding IsLeaf}">
+                        <TextBlock Text="{Binding StatusBadge.Text}"
+                                   Classes="small info"
+                                   IsVisible="{Binding StatusBadge.IsPlain}"
+                                   VerticalAlignment="Center" />
+                        <jewel:Badge Classes="blue-secondary square"
+                                     Text="{Binding StatusBadge.Text}"
+                                     IsVisible="{Binding StatusBadge.IsAccent}"
+                                     VerticalAlignment="Center" />
+                        <jewel:Badge Classes="square status-warn"
+                                     Text="{Binding StatusBadge.Text}"
+                                     IsVisible="{Binding StatusBadge.IsWarning}"
+                                     VerticalAlignment="Center" />
+                      </Panel>
+                    </DataTemplate>
+                  </jewel:TreeDataGridTemplateColumn.CellTemplate>
+                </jewel:TreeDataGridTemplateColumn>
+              </jewel:TreeDataGrid>
+            </Panel>
+
+            <!-- Always-Visible First-Level Path Match Test Strip -->
+            <Border Grid.Row="1"
+                    Height="38"
+                    Padding="10,0"
+                    DataContext="{Binding PathTester}"
+                    x:DataType="assoc:AssociationPathTesterViewModel"
+                    Background="{DynamicResource JewelPanelBackgroundBrush}"
+                    BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                    BorderThickness="0,1,0,0">
+              <Grid ColumnDefinitions="Auto,210,*"
+                    ColumnSpacing="8"
+                    VerticalAlignment="Center">
+                <TextBlock Grid.Column="0"
+                           Text="{sdk:Localize file-assoc-test-label}"
+                           Classes="small info"
+                           FontWeight="Medium"
+                           VerticalAlignment="Center" />
+
+                <TextBox Grid.Column="1"
+                         Classes="clearButton"
+                         MinHeight="26"
+                         FontFamily="{DynamicResource JewelFontMono}"
+                         Text="{Binding TestPathText, Mode=TwoWay}"
+                         PlaceholderText="{sdk:Localize file-assoc-test-placeholder}"
+                         VerticalAlignment="Center" />
+
+                <Panel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Text="{sdk:Localize file-assoc-test-hint}"
+                             Classes="small info"
+                             TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding ShowHint}"
+                             VerticalAlignment="Center" />
+
+                  <Grid ColumnDefinitions="Auto,*,Auto"
+                        ColumnSpacing="8"
+                        IsVisible="{Binding ShowMatched}"
+                        VerticalAlignment="Center">
+                    <TextBlock Grid.Column="0"
+                               Text="→"
+                               Classes="info"
+                               VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                ClipToBounds="True"
+                                VerticalAlignment="Center">
+                      <jewel:Icon IconSize="14"
+                                  shell:WorkbenchIcons.Source="{Binding MatchedIcon}"
+                                  VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding MatchedEditorName}"
+                                 FontWeight="Medium"
+                                 TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center" />
+                      <TextBlock Text="{sdk:Localize file-assoc-test-matched-rule}"
+                                 Classes="small info"
+                                 VerticalAlignment="Center" />
+                      <jewel:Badge Classes="gray-secondary square"
+                                   Text="{Binding MatchedPattern}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Grid.Column="2"
+                            Classes="slim"
+                            Content="{sdk:Localize file-assoc-test-locate}"
+                            Command="{Binding LocateRuleCommand}"
+                            VerticalAlignment="Center" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="Auto,*,Auto"
+                        ColumnSpacing="8"
+                        IsVisible="{Binding ShowConflict}"
+                        VerticalAlignment="Center">
+                    <TextBlock Grid.Column="0"
+                               Text="→"
+                               Classes="info"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding ConflictSummary}"
+                               Classes="warning"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="2"
+                            Classes="slim"
+                            Content="{sdk:Localize file-assoc-test-resolve}"
+                            Command="{Binding LocateRuleCommand}"
+                            VerticalAlignment="Center" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="Auto,*,Auto"
+                        ColumnSpacing="8"
+                        IsVisible="{Binding ShowUnmatched}"
+                        VerticalAlignment="Center">
+                    <TextBlock Grid.Column="0"
+                               Text="→"
+                               Classes="info"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="{sdk:Localize file-assoc-test-unmatched}"
+                               Classes="small info"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="2"
+                            Classes="slim"
+                            Content="{Binding QuickCreateLabel}"
+                            Click="OnNewAssociationButtonClicked"
+                            Command="{Binding QuickCreateCommand}"
+                            VerticalAlignment="Center" />
+                  </Grid>
+                </Panel>
+              </Grid>
+            </Border>
+          </Grid>
+        </jewel:SplitLayout.First>
+
+        <!-- Right Pane: Searchable Multi-Editor Assignment & New Association Panel -->
+        <jewel:SplitLayout.Second>
+          <Border Background="{DynamicResource JewelPanelBackgroundBrush}"
+                  DataContext="{Binding Inspector}"
+                  x:DataType="assoc:AssociationInspectorViewModel">
+            <Panel>
+              <!-- Mode 1: Selected Pattern Assignment -->
+              <Grid RowDefinitions="34,*"
+                    IsVisible="{Binding ShowSelectedPatternInspector}">
+                <Border Grid.Row="0"
+                        Padding="12,0"
+                        BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                        BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                Spacing="7"
+                                ClipToBounds="True"
+                                VerticalAlignment="Center">
+                      <jewel:Icon IconSize="14"
+                                  shell:WorkbenchIcons.Source="{Binding SelectedPatternIcon}"
+                                  VerticalAlignment="Center" />
+                      <SelectableTextBlock Text="{Binding SelectedPattern}"
+                                           Classes="mono"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding SelectedStatusBadge.Text}"
+                                 Classes="small info"
+                                 IsVisible="{Binding SelectedStatusBadge.IsPlain}"
+                                 VerticalAlignment="Center" />
+                      <jewel:Badge Classes="blue-secondary square"
+                                   Text="{Binding SelectedStatusBadge.Text}"
+                                   IsVisible="{Binding SelectedStatusBadge.IsAccent}"
+                                   VerticalAlignment="Center" />
+                      <jewel:Badge Classes="square status-warn"
+                                   Text="{Binding SelectedStatusBadge.Text}"
+                                   IsVisible="{Binding SelectedStatusBadge.IsWarning}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                VerticalAlignment="Center">
+                      <Button Classes="slim"
+                              Command="{Binding ResetSelectedCommand}"
+                              IsVisible="{Binding SelectedCanReset}"
+                              jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Undo}"
+                              jewel:ButtonAssist.IconSize="13"
+                              Content="{Binding SelectedResetButtonLabel}"
+                              VerticalAlignment="Center" />
+
+                      <Button Classes="slim"
+                              Command="{Binding RemoveSelectedCommand}"
+                              IsVisible="{Binding SelectedCanRemove}"
+                              jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Delete}"
+                              jewel:ButtonAssist.IconSize="13"
+                              Content="{sdk:Localize file-assoc-action-remove}"
+                              VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <Grid Grid.Row="1"
+                      RowDefinitions="Auto,Auto,*"
+                      RowSpacing="8"
+                      Margin="12,10">
+                  <!-- Custom pattern rename box (only for user-created patterns) -->
+                  <Grid Grid.Row="0"
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="8"
+                        IsVisible="{Binding SelectedIsCustomPattern}">
+                    <TextBlock Grid.Column="0"
+                               Text="{sdk:Localize file-assoc-pattern-label}"
+                               Classes="small info"
+                               VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             FontFamily="{DynamicResource JewelFontMono}"
+                             Text="{Binding EditCustomPatternText, Mode=TwoWay}"
+                             jewel:OutlineAssist.Outline="{Binding EditPatternOutline}"
+                             jewel:OutlineAssist.ValidationMessage="{Binding EditPatternValidationMessage}"
+                             KeyDown="OnEditCustomPatternKeyDown"
+                             LostFocus="OnEditCustomPatternLostFocus" />
+                  </Grid>
+
+                  <TextBox Grid.Row="1"
+                           Classes="search clearButton"
+                           Text="{Binding EditorPickerSearchText, Mode=TwoWay}"
+                           PlaceholderText="{Binding EditorPickerSearchPlaceholder}" />
+
+                  <ListBox x:Name="AssignedEditorList"
+                           Grid.Row="2"
+                           ItemsSource="{Binding FilteredEditorPickerItems}"
+                           SelectedItem="{Binding SelectedAssignedEditor, Mode=TwoWay}"
+                           Background="{DynamicResource JewelCanvasBackgroundBrush}"
+                           BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                           BorderThickness="1"
+                           CornerRadius="4"
+                           jewel:SpeedSearch.IsEnabled="True">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="assoc:EditorPickerItemViewModel">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="2,1">
+                          <jewel:Icon Grid.Column="0"
+                                      IconSize="14"
+                                      shell:WorkbenchIcons.Source="{Binding Icon}"
+                                      VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="1"
+                                      Orientation="Horizontal"
+                                      Spacing="6"
+                                      ClipToBounds="True"
+                                      VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DisplayName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ProviderSubtitle}"
+                                       Classes="small info"
+                                       IsVisible="{Binding HasProviderSubtitle}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                          </StackPanel>
+                          <Panel Grid.Column="2" VerticalAlignment="Center">
+                            <jewel:Badge Classes="green-secondary square"
+                                         Text="{Binding SupportBadgeText}"
+                                         IsVisible="{Binding ShowDefaultBadge}" />
+                            <jewel:Badge Classes="blue-secondary square"
+                                         Text="{Binding SupportBadgeText}"
+                                         IsVisible="{Binding ShowSupportedBadge}" />
+                          </Panel>
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </Grid>
+
+              <!-- Mode 2: Create New Association -->
+              <Grid RowDefinitions="34,*"
+                    IsVisible="{Binding IsCreatingNew}">
+                <Border Grid.Row="0"
+                        Padding="12,0"
+                        BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                        BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0"
+                               Text="{sdk:Localize file-assoc-new-header}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1"
+                            Classes="slim"
+                            Content="{sdk:Localize common-cancel}"
+                            Command="{Binding CancelCreateCommand}"
+                            VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+
+                <Grid Grid.Row="1"
+                      RowDefinitions="Auto,Auto,*,Auto"
+                      RowSpacing="8"
+                      Margin="12,10">
+                  <TextBox x:Name="NewPatternBox"
+                           Grid.Row="0"
+                           FontFamily="{DynamicResource JewelFontMono}"
+                           Text="{Binding NewPatternText, Mode=TwoWay}"
+                           PlaceholderText="{sdk:Localize file-assoc-pattern-placeholder}"
+                           jewel:OutlineAssist.Outline="{Binding NewPatternOutline}"
+                           jewel:OutlineAssist.ValidationMessage="{Binding NewPatternValidationMessage}"
+                           KeyDown="OnNewPatternKeyDown" />
+
+                  <TextBox Grid.Row="1"
+                           Classes="search clearButton"
+                           Text="{Binding EditorPickerSearchText, Mode=TwoWay}"
+                           PlaceholderText="{Binding EditorPickerSearchPlaceholder}" />
+
+                  <ListBox x:Name="NewEditorList"
+                           Grid.Row="2"
+                           ItemsSource="{Binding FilteredEditorPickerItems}"
+                           SelectedItem="{Binding NewSelectedEditor, Mode=TwoWay}"
+                           Background="{DynamicResource JewelCanvasBackgroundBrush}"
+                           BorderBrush="{DynamicResource JewelSubtleSeparatorBrush}"
+                           BorderThickness="1"
+                           CornerRadius="4"
+                           jewel:SpeedSearch.IsEnabled="True">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="assoc:EditorPickerItemViewModel">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="2,1">
+                          <jewel:Icon Grid.Column="0"
+                                      IconSize="14"
+                                      shell:WorkbenchIcons.Source="{Binding Icon}"
+                                      VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="1"
+                                      Orientation="Horizontal"
+                                      Spacing="6"
+                                      ClipToBounds="True"
+                                      VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DisplayName}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ProviderSubtitle}"
+                                       Classes="small info"
+                                       IsVisible="{Binding HasProviderSubtitle}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                          </StackPanel>
+                          <Panel Grid.Column="2" VerticalAlignment="Center">
+                            <jewel:Badge Classes="green-secondary square"
+                                         Text="{Binding SupportBadgeText}"
+                                         IsVisible="{Binding ShowDefaultBadge}" />
+                            <jewel:Badge Classes="blue-secondary square"
+                                         Text="{Binding SupportBadgeText}"
+                                         IsVisible="{Binding ShowSupportedBadge}" />
+                          </Panel>
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+
+                  <Button Grid.Row="3"
+                          Classes="default"
+                          HorizontalAlignment="Right"
+                          Command="{Binding CommitCreateCommand}"
+                          jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Add}"
+                          jewel:ButtonAssist.IconSize="13"
+                          Content="{Binding CommitCreateButtonLabel}" />
+                </Grid>
+              </Grid>
+
+              <!-- Mode 3: Group Selected or Empty State -->
+              <StackPanel Spacing="10"
+                          Margin="16,20"
+                          IsVisible="{Binding ShowGroupOrEmptyInspector}">
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8"
+                            IsVisible="{Binding HasSelectedEditorGroup}">
+                  <jewel:Icon IconSize="16"
+                              shell:WorkbenchIcons.Source="{Binding ActiveGroupNode.Icon}"
+                              VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding ActiveGroupNode.Title, FallbackValue=''}"
+                             Classes="h3"
+                             TextTrimming="CharacterEllipsis"
+                             VerticalAlignment="Center" />
+                  <jewel:Badge Classes="gray-secondary square"
+                               Text="{Binding ActiveGroupNode.CountText, FallbackValue=''}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBlock Text="{sdk:Localize file-assoc-no-selection}"
+                           Classes="info"
+                           TextWrapping="Wrap" />
+
+                <Button Classes="default slim"
+                        HorizontalAlignment="Left"
+                        Click="OnNewAssociationButtonClicked"
+                        Command="{Binding StartCreateForSelectedGroupCommand}"
+                        IsVisible="{Binding HasSelectedEditorGroup}"
+                        jewel:ButtonAssist.Icon="{x:Static icons:AllIconsKeys+General.Add}"
+                        jewel:ButtonAssist.IconSize="13"
+                        Content="{sdk:Localize file-assoc-new-for-editor}" />
+              </StackPanel>
+            </Panel>
+          </Border>
+        </jewel:SplitLayout.Second>
+      </jewel:SplitLayout>
+    </Grid>
+  </DockPanel>
+</UserControl>

@@ -467,13 +467,13 @@ public sealed class ContributionSnapshot
             orderedSets.SelectMany(static kv => kv.Value.Documents),
             static d => d.Descriptor.ModelId,
             static (existing, incoming) =>
-                $"Duplicate document model '{incoming.Descriptor.ModelId}' registered by '{existing.Descriptor.Source}' and '{incoming.Descriptor.Source}'.");
+                $"Duplicate document model '{incoming.Descriptor.ModelId}' registered by '{existing.Descriptor.Origin.Owner}' and '{incoming.Descriptor.Origin.Owner}'.");
 
         var editors = ContributionIndex<EditorId, EditorContributionItem>.Build(
             orderedSets.SelectMany(static kv => kv.Value.Editors),
             static e => e.Descriptor.EditorId,
             static (existing, incoming) =>
-                $"Duplicate editor ID '{incoming.Descriptor.EditorId}' registered by '{existing.Descriptor.Source}' and '{incoming.Descriptor.Source}'.");
+                $"Duplicate editor ID '{incoming.Descriptor.EditorId}' registered by '{existing.Descriptor.Origin.Owner}' and '{incoming.Descriptor.Origin.Owner}'.");
 
         var allFileSystems = orderedSets.SelectMany(static kv => kv.Value.FileSystems).ToImmutableArray();
         var fileSystemProvidersByScheme = allFileSystems

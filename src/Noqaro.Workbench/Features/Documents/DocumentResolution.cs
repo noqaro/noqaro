@@ -3,32 +3,68 @@ using Noqaro.Extensibility;
 
 namespace Noqaro.Workbench.Documents;
 
+public readonly record struct ContributionOrigin(bool IsBuiltIn, ExtensionId Owner, string? ProviderName)
+{
+    public static ContributionOrigin BuiltIn(ExtensionId owner = default) =>
+        new(IsBuiltIn: true, owner.IsInitialized ? owner : HostContract.WorkbenchOwner, ProviderName: null);
+
+    public static ContributionOrigin Extension(ExtensionId owner, string? providerName = null) =>
+        new(IsBuiltIn: false, owner, string.IsNullOrWhiteSpace(providerName) ? owner.Value : providerName);
+
+    public string? FormatProviderSubtitle(ILocalization localization) =>
+        IsBuiltIn || string.IsNullOrWhiteSpace(ProviderName)
+            ? null
+            : localization[ProviderName];
+
+    public string FormatDisplayName(ILocalization localization, LocalizationKey builtInKey) =>
+        IsBuiltIn
+            ? localization[builtInKey]
+            : (string.IsNullOrWhiteSpace(ProviderName) ? Owner.Value : localization[ProviderName]);
+}
+
 public sealed record DocumentModelDescriptor(
     DocumentModelId ModelId,
     string DisplayName,
-    string Source = "Host",
+    ContributionOrigin Origin,
     bool CanCreateNew = false);
 
-public sealed record EditorAssociationDescriptor(
-    EditorId EditorId,
-    string Pattern,
-    string Source = "Host");
+public sealed record EditorAssociationDescriptor
+{
+    public EditorAssociationDescriptor(EditorId editorId, string pattern, ContributionOrigin origin)
+    {
+        if (!DocumentGlob.TryCreate(pattern, out var glob))
+            throw new ArgumentException($"Invalid file association pattern '{pattern}'.", nameof(pattern));
+
+        EditorId = editorId;
+        Glob = glob;
+        Pattern = glob.Pattern;
+        Origin = origin;
+    }
+
+    public EditorId EditorId { get; }
+    public string Pattern { get; }
+    public DocumentGlob Glob { get; }
+    public ContributionOrigin Origin { get; }
+}
 
 public sealed record EditorDescriptor(
     DocumentModelId ModelId,
     EditorId EditorId,
     string ModelName,
     string EditorName,
+    ContributionOrigin Origin,
     bool SupportsConcurrentEditors = false,
     IconSource Icon = default,
-    string Source = "Host",
     bool CanCreateNew = false)
 {
     public string ModeSummary => SupportsConcurrentEditors
         ? $"{ModelName} (Concurrent)"
         : $"{ModelName} (Exclusive)";
 
-    public override string ToString() => $"{EditorName} ({Source})";
+    public override string ToString() =>
+        Origin.IsBuiltIn || string.IsNullOrWhiteSpace(Origin.ProviderName)
+            ? EditorName
+            : $"{EditorName} ({Origin.ProviderName})";
 }
 
 public sealed record EditorCandidate(
@@ -39,12 +75,11 @@ public sealed record EditorCandidate(
     public DocumentModelId ModelId => Editor.ModelId;
     public string EditorName => Editor.EditorName;
     public string ModelName => Editor.ModelName;
-    public string Source => Editor.Source;
+    public ContributionOrigin Origin => Editor.Origin;
     public IconSource Icon => Editor.Icon;
     public string ModeSummary => Editor.ModeSummary;
-    public string TooltipText => $"{EditorName} ({Source}) - {ModeSummary}";
 
-    public override string ToString() => $"{EditorName} ({Source})";
+    public override string ToString() => Editor.ToString();
 }
 
 public closed record ResourceResolutionReason
@@ -79,13 +114,100 @@ public closed record ResourceResolution
         ImmutableArray<EditorCandidate> Candidates) : ResourceResolution;
 }
 
-public sealed record AssociationMatchPreview(
-    string SamplePath,
-    EditorDescriptor? ResolvedEditor,
+public sealed record SamplePathMatched(
+    EditorDescriptor Editor,
+    string MatchedPattern,
+    bool IsUserRule);
+
+public sealed record SamplePathConflict(
     string? MatchedPattern,
-    string? RuleSource,
-    ImmutableArray<EditorDescriptor> ConflictingEditors,
-    string Summary)
+    ImmutableArray<EditorDescriptor> ConflictingEditors);
+
+public sealed record SamplePathUnmatched
 {
-    public bool IsConflict => !ConflictingEditors.IsDefaultOrEmpty;
+    private SamplePathUnmatched() { }
+    public static SamplePathUnmatched Instance { get; } = new();
+}
+
+public union SamplePathResolution(
+    SamplePathMatched,
+    SamplePathConflict,
+    SamplePathUnmatched);
+
+public sealed record DefaultPatternAssociation(
+    EditorDescriptor Editor,
+    ImmutableArray<EditorDescriptor> DeclaredEditors);
+
+public sealed record ModifiedPatternAssociation(
+    EditorDescriptor Editor,
+    EditorAssociationRule UserRule,
+    ImmutableArray<EditorDescriptor> DeclaredEditors,
+    ImmutableArray<EditorDescriptor> WinningDefaultEditors);
+
+public sealed record CustomPatternAssociation(
+    EditorDescriptor Editor,
+    EditorAssociationRule UserRule);
+
+public sealed record ConflictingPatternAssociation(
+    ImmutableArray<EditorDescriptor> ConflictingEditors,
+    ImmutableArray<EditorDescriptor> DeclaredEditors);
+
+public sealed record UnavailablePatternAssociation(
+    EditorAssociationRule UserRule,
+    ImmutableArray<EditorDescriptor> DeclaredEditors,
+    ImmutableArray<EditorDescriptor> WinningDefaultEditors);
+
+public union PatternAssociationState(
+    DefaultPatternAssociation,
+    ModifiedPatternAssociation,
+    CustomPatternAssociation,
+    ConflictingPatternAssociation,
+    UnavailablePatternAssociation);
+
+public sealed record PatternAssociationEntry(
+    string Pattern,
+    PatternAssociationState State)
+{
+    public EditorDescriptor? ResolvedEditor => State.Value switch
+    {
+        DefaultPatternAssociation(var ed, _) => ed,
+        ModifiedPatternAssociation(var ed, _, _, _) => ed,
+        CustomPatternAssociation(var ed, _) => ed,
+        _ => null
+    };
+
+    public EditorAssociationRule? UserRule => State.Value switch
+    {
+        ModifiedPatternAssociation(_, var rule, _, _) => rule,
+        CustomPatternAssociation(_, var rule) => rule,
+        UnavailablePatternAssociation(var rule, _, _) => rule,
+        _ => null
+    };
+
+    public ImmutableArray<EditorDescriptor> DeclaredEditors => State.Value switch
+    {
+        DefaultPatternAssociation(_, var declared) => declared,
+        ModifiedPatternAssociation(_, _, var declared, _) => declared,
+        ConflictingPatternAssociation(_, var declared) => declared,
+        UnavailablePatternAssociation(_, var declared, _) => declared,
+        _ => []
+    };
+
+    public ImmutableArray<EditorDescriptor> WinningDefaultEditors => State.Value switch
+    {
+        DefaultPatternAssociation(var ed, _) => [ed],
+        ModifiedPatternAssociation(_, _, _, var winning) => winning,
+        ConflictingPatternAssociation(var conflicting, _) => conflicting,
+        UnavailablePatternAssociation(_, _, var winning) => winning,
+        _ => []
+    };
+
+    public bool IsUserCustomized => UserRule is not null;
+    public bool IsConflict => State.Value is ConflictingPatternAssociation;
+    public bool IsUnavailable => State.Value is UnavailablePatternAssociation;
+    public bool IsCustomPattern =>
+        State.Value is CustomPatternAssociation ||
+        (State.Value is UnavailablePatternAssociation(_, var declared, _) && declared.IsEmpty);
+    public bool CanReset => UserRule is not null && !DeclaredEditors.IsEmpty;
+    public bool CanRemove => UserRule is not null && DeclaredEditors.IsEmpty;
 }

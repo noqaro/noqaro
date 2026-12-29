@@ -92,12 +92,18 @@ internal sealed partial class DocumentCommands : IDisposable
         }
         else
         {
-            var items = creatable.Select(e => new QuickPickItem<EditorDescriptor>(
-                Value: e,
-                Title: _localization[e.EditorName],
-                Detail: _localization[e.Source],
-                Tooltip: $"{_localization[e.EditorName]} — {_localization[e.Source]}",
-                IconContent: OpenResourceWorkflow.CreateQuickPickIcon(e.Icon))).ToArray();
+            var items = creatable.Select(e =>
+            {
+                var title = _localization[e.EditorName];
+                var provider = e.Origin.FormatProviderSubtitle(_localization);
+                var tooltip = provider is not null ? $"{title} — {provider}" : title;
+                return new QuickPickItem<EditorDescriptor>(
+                    Value: e,
+                    Title: title,
+                    Detail: provider,
+                    Tooltip: tooltip,
+                    IconContent: OpenResourceWorkflow.CreateQuickPickIcon(e.Icon));
+            }).ToArray();
 
             var picked = await _dialogs.ShowQuickPickAsync(
                 items,

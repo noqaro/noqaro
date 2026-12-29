@@ -19,7 +19,7 @@ public sealed record DocumentRegistrationMetadata(
     Type DocumentType,
     Type FormatType,
     Type ContentType,
-    string Source = "Host",
+    ContributionOrigin Origin,
     bool CanCreateNew = false);
 
 public sealed class ContributionSetCollector
@@ -271,7 +271,9 @@ public static class ContributionRegistration
     {
         var manifest = module.Manifest;
         var ownerId = manifest.Id;
-        var source = assembly == builtInAssembly ? "Host" : manifest.DisplayName;
+        var origin = assembly == builtInAssembly
+            ? ContributionOrigin.BuiltIn(ownerId)
+            : ContributionOrigin.Extension(ownerId, manifest.DisplayName);
 
         foreach (var doc in module.Documents)
         {
@@ -281,12 +283,12 @@ public static class ContributionRegistration
                 doc.DocumentType,
                 doc.FormatType,
                 doc.ContentType,
-                source,
+                origin,
                 canCreateNew);
             if (!documents.TryAdd(doc.Id, registration))
                 throw new InvalidOperationException($"Duplicate document model '{doc.Id}'.");
 
-            var descriptor = new DocumentModelDescriptor(doc.Id, doc.DisplayName, source, canCreateNew);
+            var descriptor = new DocumentModelDescriptor(doc.Id, doc.DisplayName, origin, canCreateNew);
 
             DocumentSessionFactory CreateSessionFactory(IServiceProvider hostServices)
             {
@@ -400,28 +402,31 @@ public static class ContributionRegistration
             RegisterCommand(collector, ownerId, assembly, cmd, selectContributionProvider, commandIds, builtInAssembly);
         }
 
-        var source = assembly == builtInAssembly ? "Host" : manifest.DisplayName;
+        var origin = assembly == builtInAssembly
+            ? ContributionOrigin.BuiltIn(ownerId)
+            : ContributionOrigin.Extension(ownerId, manifest.DisplayName);
         foreach (var ed in module.Editors)
         {
-            RegisterEditor(collector, ownerId, assembly, ed, documents, editorIds, selectContributionProvider, builtInAssembly);
+            RegisterEditor(collector, ownerId, origin, assembly, ed, documents, editorIds, selectContributionProvider, builtInAssembly);
 
             foreach (var pattern in ed.FileAssociations)
             {
-                if (string.IsNullOrWhiteSpace(pattern))
-                    throw new InvalidOperationException($"Invalid empty file association pattern on '{ed.SessionType.FullName}'.");
+                if (!DocumentGlob.IsValid(pattern))
+                    throw new InvalidOperationException($"Invalid file association pattern '{pattern}' on '{ed.SessionType.FullName}'.");
 
-                collector.AddAssociation(ownerId, new EditorAssociationDescriptor(ed.Id, pattern, source));
+                var association = new EditorAssociationDescriptor(ed.Id, pattern, origin);
+                collector.AddAssociation(ownerId, association);
                 collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
                     ContributionKind.DocumentAssociation,
-                    $"{pattern} -> {ed.Id.Value}",
-                    pattern,
+                    $"{association.Pattern} -> {ed.Id.Value}",
+                    association.Pattern,
                     [ed.Id.Value],
                     assembly,
                     builtInAssembly,
                     ed.SessionType.FullName ?? ed.SessionType.Name,
                     "FileAssociation",
                     [
-                        new ContributionDetailProperty("Pattern", pattern),
+                        new ContributionDetailProperty("Pattern", association.Pattern),
                         new ContributionDetailProperty("Editor", ed.Id.Value),
                         new ContributionDetailProperty("Display Name", ed.DisplayName)
                     ]));
@@ -619,6 +624,7 @@ public static class ContributionRegistration
     private static void RegisterEditor(
         ContributionSetCollector collector,
         ExtensionId ownerId,
+        ContributionOrigin origin,
         Assembly assembly,
         EditorRegistration editor,
         IReadOnlyDictionary<DocumentModelId, DocumentRegistrationMetadata> documents,
@@ -643,9 +649,9 @@ public static class ContributionRegistration
             editor.Id,
             document.DisplayName,
             editor.DisplayName,
+            origin,
             editor.SupportsConcurrentEditors,
             editor.Icon,
-            document.Source,
             document.CanCreateNew);
 
         collector.AddEditor(ownerId, new EditorContributionItem(

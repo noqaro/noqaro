@@ -25,12 +25,11 @@ While a file is open in Noqaro, another program—such as Git switching branches
 
 ## Choose default editors for file types
 
-When installed extensions register multiple editors for the same file extension (for example, a preview or structured editor), you can define custom rules:
+When installed extensions register multiple editors for the same file extension (for example, a preview or structured editor), you can configure default associations:
 
-1. Open [File Associations](noqaro://settings/noqaro.workbench/file-associations).
-2. Add an association rule using an extension or wildcard pattern (such as `*.md` or `docs/**/*.txt`).
-3. Pick the default editor for that rule and adjust rule priority if needed.
-4. Enter any sample path in the preview box at the top of the page to verify which editor matches.
+1. Click **File Associations…** in the top-right gear menu, or open the [File Associations](noqaro://command/noqaro.workbench/file-associations.open) tab.
+2. Select an existing pattern on the left (or click **New Association** to add a file or folder wildcard pattern such as `*.md`, `Dockerfile`, or `docs/**/*.txt`), then select its default editor on the right. More specific path patterns automatically take precedence over general extension patterns.
+3. Enter any sample path in the **Test Path** bar at the bottom to verify which editor matches and locate the winning rule.
 
 ## See also
 

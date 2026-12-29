@@ -7,7 +7,7 @@ keywords: [text editor, plain text, go to line, indentation, line numbers, find,
 
 # Text Editor and Display Settings
 
-The built-in Text Editor is associated with `*.txt` files by default and can also be used for other text files via [File Associations](noqaro://settings/noqaro.workbench/file-associations) or the **Open With** picker.
+The built-in Text Editor is associated with `*.txt` files by default and can also be used for other text files via [File Associations](noqaro://command/noqaro.workbench/file-associations.open) or the **Open With** picker.
 
 The right side of the status bar displays the caret position, indentation, line endings, and encoding. Click the caret position (or press ++ctrl+g++) for **Go to Line…** (`line` or `line:column`), and click the indentation indicator to adjust tab width or convert between spaces and tabs. **Find** (++ctrl+f++), **Replace** (++ctrl+h++), **Select Next Match** (++ctrl+d++), and multi-caret editing are available via shortcuts or the command palette (++ctrl+shift+p++) while the editor has focus.
 

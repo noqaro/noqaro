@@ -22,6 +22,7 @@ public static class KnownWorkbenchIds
         public static ViewTabId Contributions { get; } = new(HostContract.WorkbenchOwner, "contributions.view");
         public static ViewTabId Services { get; } = new(HostContract.WorkbenchOwner, "services.view");
         public static ViewTabId Keymap { get; } = new(HostContract.WorkbenchOwner, "keymap.view");
+        public static ViewTabId FileAssociations { get; } = new(HostContract.WorkbenchOwner, "file-associations.view");
     }
 
     public static class Commands
@@ -35,6 +36,7 @@ public static class KnownWorkbenchIds
         public static CommandId SaveDocumentAs { get; } = new(HostContract.WorkbenchOwner, "document.save-as");
         public static CommandId OpenSettings { get; } = new(HostContract.WorkbenchOwner, "settings.open");
         public static CommandId OpenKeymap { get; } = new(HostContract.WorkbenchOwner, "keymap.open");
+        public static CommandId OpenFileAssociations { get; } = new(HostContract.WorkbenchOwner, "file-associations.open");
         public static CommandId OpenAbout { get; } = new(HostContract.WorkbenchOwner, "about.open");
         public static CommandId OpenContributions { get; } = new(HostContract.WorkbenchOwner, "contributions.open");
         public static CommandId OpenServices { get; } = new(HostContract.WorkbenchOwner, "services.open");

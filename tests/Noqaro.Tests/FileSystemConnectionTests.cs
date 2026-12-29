@@ -318,7 +318,7 @@ public sealed class FileSystemConnectionTests
                 Documents =
                 [
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(TextDocument.Id, "Text", "Workbench", CanCreateNew: true),
+                        new DocumentModelDescriptor(TextDocument.Id, "Text", ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
                         typeof(TextDocument),
                         typeof(TextDocumentFormat),
                         typeof(TextDocumentContent),

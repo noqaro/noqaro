@@ -1581,8 +1581,10 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
             case EditorCommandScope(var editorId):
                 if (snapshot.TryGetEditor(editorId, out var editor))
                 {
-                    var isBuiltIn = editorId.Owner == HostContract.WorkbenchOwner;
-                    var origin = isBuiltIn ? (_product?.DisplayName ?? "Noqaro") : ResolveText(editor.Descriptor.Source, editorId.Owner.Value);
+                    var isBuiltIn = editor.Descriptor.Origin.IsBuiltIn;
+                    var origin = isBuiltIn
+                        ? (_product?.DisplayName ?? "Noqaro")
+                        : ResolveText(editor.Descriptor.Origin.ProviderName, editorId.Owner.Value);
                     return (
                         ResolveText(editor.Descriptor.EditorName, editorId.LocalName),
                         origin,
