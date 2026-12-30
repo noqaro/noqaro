@@ -164,8 +164,8 @@ public sealed class WorkbenchNavigationE2ETests
         paletteVm.SelectScope(CommandPaletteScope.Tools);
         wb.RunJobs();
         var loc = wb.Get<ILocalization>();
-        var expectedExplorerTitle = loc["tool-window-explorer"];
-        var expectedExplorerDesc = loc["tool-window-explorer.description"];
+        var expectedExplorerTitle = loc[new LocalizationKey("tool-window-explorer")];
+        var expectedExplorerDesc = loc[new LocalizationKey("tool-window-explorer.description")];
         var explorerEntry = Assert.Single(paletteVm.Items, item => item.Title == expectedExplorerTitle);
         Assert.Contains(expectedExplorerDesc, explorerEntry.Subtitle);
         Assert.NotEmpty(palette.GetVisualDescendants().OfType<SpeedSearchHighlightText>());
@@ -230,8 +230,8 @@ public sealed class WorkbenchNavigationE2ETests
         var resolver = wb.Get<EditorResolver>();
         var resolution = Assert.IsType<ResourceResolution.RequiresSelection>(
             resolver.Resolve(ResourceUri.File("/tmp/tsk.txt"), chooseEditor: true));
-        Assert.DoesNotContain(resolution.Candidates, c => c.EditorName.Contains("Dashboard", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(resolver.GetEditors(), e => e.EditorName.Contains("Dashboard", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(resolution.Candidates, c => c.EditorName.Key.Value.Contains("dashboard", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(resolver.GetEditors(), e => e.EditorName.Key.Value.Contains("dashboard", StringComparison.OrdinalIgnoreCase));
 
         var viewTabs = wb.Get<IViewTabs>();
         await viewTabs.OpenAsync(viewTabId);
@@ -257,7 +257,7 @@ public sealed class WorkbenchNavigationE2ETests
     public void ToolWindowItem_CreatesViewOnceAndServiceProjectsActiveState()
     {
         var toolId = new ToolWindowId("test.pkg/tool");
-        var registration = new ToolWindowEntry(toolId, "Test Tool", ToolWindowLocation.Left);
+        var registration = new ToolWindowEntry(toolId, new ScopedLocalizationKey(toolId.Owner, "test-tool"), ToolWindowLocation.Left);
         var item = new ToolWindowItemViewModel(registration, null, _ => { });
         var createCount = 0;
 
@@ -583,15 +583,15 @@ public sealed class WorkbenchNavigationE2ETests
         var navTitles = rootGroup.Children.Select(static n => n.Title).ToArray();
         var l10n = wb.Get<ILocalization>();
         Assert.Equal(9, navTitles.Length);
-        Assert.Equal(l10n["settings-page-appearance"], navTitles[0]);
-        Assert.Equal(l10n["settings-page-workspace"], navTitles[1]);
-        Assert.Equal(l10n["settings-page-text-editor"], navTitles[2]);
-        Assert.Equal(l10n["settings-page-terminal"], navTitles[3]);
-        Assert.Equal(l10n["settings-page-accounts"], navTitles[4]);
-        Assert.Equal(l10n["settings-page-vault"], navTitles[5]);
-        Assert.Equal(l10n["settings-page-privacy"], navTitles[6]);
-        Assert.Equal(l10n["settings-page-logging"], navTitles[7]);
-        Assert.Equal(l10n["settings-page-system"], navTitles[8]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-appearance")], navTitles[0]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-workspace")], navTitles[1]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-text-editor")], navTitles[2]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-terminal")], navTitles[3]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-accounts")], navTitles[4]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-vault")], navTitles[5]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-privacy")], navTitles[6]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-logging")], navTitles[7]);
+        Assert.Equal(l10n[new LocalizationKey("settings-page-system")], navTitles[8]);
 
         var appearanceView = settingsView.FindDescendantOfType<AppearanceSettingsView>()!;
         var appearanceVm = Assert.IsType<AppearanceSettingsViewModel>(appearanceView.DataContext);
@@ -626,7 +626,7 @@ public sealed class WorkbenchNavigationE2ETests
             ct);
 
         var closeBtn = settingsWindow.Footer.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PART_OKButton");
-        Assert.Equal(l10n["common-close"], closeBtn.Content);
+        Assert.Equal(l10n[new LocalizationKey("common-close")], closeBtn.Content);
         closeBtn.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         wb.RunJobs();
 
@@ -730,9 +730,11 @@ public sealed class WorkbenchNavigationE2ETests
         });
         var adapter = builder.RegisteredDocuments[0].Adapter;
         var extSp = builder.Services.BuildServiceProvider();
-        var origin = ContributionOrigin.Extension(owner, "XML Extension");
-        var modelDescriptor = new DocumentModelDescriptor(modelId, "XML", origin);
-        var editorDescriptor = new EditorDescriptor(modelId, editorId, "XML", "XML Editor", origin);
+        var origin = ContributionOrigin.Extension(owner, new LocalizationKey("xml-extension"));
+        var xmlDocKey = new ScopedLocalizationKey(owner, "doc-xml");
+        var xmlEditorKey = new ScopedLocalizationKey(owner, "editor-xml");
+        var modelDescriptor = new DocumentModelDescriptor(modelId, xmlDocKey, origin);
+        var editorDescriptor = new EditorDescriptor(modelId, editorId, xmlDocKey, xmlEditorKey, origin);
 
         wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
         {
@@ -744,7 +746,7 @@ public sealed class WorkbenchNavigationE2ETests
                     typeof(StubXmlFormat),
                     typeof(string),
                     adapter,
-                    sp => new DocumentSessionFactory(adapter, extSp, sp.GetRequiredService<Workbench.Storage.VfsResourceStorage>(), "XML"))
+                    sp => new DocumentSessionFactory(adapter, extSp, sp.GetRequiredService<Workbench.Storage.VfsResourceStorage>(), xmlDocKey))
             ],
             Associations = [new EditorAssociationDescriptor(editorId, "*.xml", origin)],
             Editors =
@@ -809,7 +811,7 @@ public sealed class WorkbenchNavigationE2ETests
             SettingsPages =
             [
                 new SettingsPageContributionItem(
-                    new SettingsPageEntry(fillPageId, "Fill Page", "Fill Description", Order: 10, Layout: SettingsPageLayout.Fill),
+                    new SettingsPageEntry(fillPageId, new ScopedLocalizationKey(fillOwner, "fill-page"), new ScopedLocalizationKey(fillOwner, "fill-desc"), Order: 10, Layout: SettingsPageLayout.Fill),
                     typeof(StubFillSettingsPageViewModel),
                     (_, _) => new ViewActivation(new StubFillSettingsPageViewModel(), static () => new StubFillSettingsPageView()))
             ]
@@ -963,9 +965,15 @@ public sealed class WorkbenchNavigationE2ETests
         });
         var adapter = builder.RegisteredDocuments[0].Adapter;
         var extSp = builder.Services.BuildServiceProvider();
-        var origin = ContributionOrigin.Extension(owner, sourceDisplayName);
-        var modelDescriptor = new DocumentModelDescriptor(modelId, sourceDisplayName, origin);
-        var editorDescriptor = new EditorDescriptor(modelId, editorId, sourceDisplayName, editorDisplayName, origin);
+        wb.Get<Noqaro.Workbench.Localization.LocalizationService>().MountResources(owner, new Dictionary<string, string>
+        {
+            ["en"] = $"source-name = {sourceDisplayName}\neditor-name = {editorDisplayName}\n"
+        });
+        var sourceKey = new ScopedLocalizationKey(owner, "source-name");
+        var editorKey = new ScopedLocalizationKey(owner, "editor-name");
+        var origin = ContributionOrigin.Extension(owner, sourceKey);
+        var modelDescriptor = new DocumentModelDescriptor(modelId, sourceKey, origin);
+        var editorDescriptor = new EditorDescriptor(modelId, editorId, sourceKey, editorKey, origin);
 
         wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
         {
@@ -977,7 +985,7 @@ public sealed class WorkbenchNavigationE2ETests
                     typeof(StubXmlFormat),
                     typeof(string),
                     adapter,
-                    sp => new DocumentSessionFactory(adapter, extSp, sp.GetRequiredService<Workbench.Storage.VfsResourceStorage>(), sourceDisplayName))
+                    sp => new DocumentSessionFactory(adapter, extSp, sp.GetRequiredService<Workbench.Storage.VfsResourceStorage>(), sourceKey))
             ],
             Associations = [new EditorAssociationDescriptor(editorId, pattern, origin)],
             Editors =
@@ -1073,7 +1081,7 @@ public sealed class WorkbenchNavigationE2ETests
         var id = new ViewTabId(owner, "dashboard");
         wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
         {
-            ViewTabs = [new ViewTabContributionItem(new ViewTabEntry(id, "Dashboard"), typeof(Border), ViewFactory: (_, _) => new ViewActivation(new object(), static () => new Border()))]
+            ViewTabs = [new ViewTabContributionItem(new ViewTabEntry(id, new ScopedLocalizationKey(owner, "dashboard")), typeof(Border), ViewFactory: (_, _) => new ViewActivation(new object(), static () => new Border()))]
         });
         return id;
     }
@@ -1121,7 +1129,7 @@ public sealed class WorkbenchNavigationE2ETests
             ToolWindows =
             [
                 new ToolWindowContributionItem(
-                    new ToolWindowEntry(toolId, "acme.chrome/tw-title", ToolWindowLocation.Right),
+                    new ToolWindowEntry(toolId, new ScopedLocalizationKey(owner, "tw-title"), ToolWindowLocation.Right),
                     typeof(TestChromeToolViewModel),
                     ViewFactory: _ => new ViewActivation(vm, () => new Border { DataContext = vm }, ownsViewModel: false))
             ]
@@ -1233,7 +1241,7 @@ public sealed class WorkbenchNavigationE2ETests
                     ContextualToolWindows =
                     [
                         new ContextualToolWindowContributionItem(
-                            new ContextualToolWindowEntry(ctxId, "Contextual Helper"),
+                            new ContextualToolWindowEntry(ctxId, new ScopedLocalizationKey(ctxOwner, "contextual-helper")),
                             ctxOwner,
                             typeof(TestContextualViewModel),
                             ViewModelFactory: _ => ctxVm,

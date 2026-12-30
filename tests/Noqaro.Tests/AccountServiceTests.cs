@@ -151,7 +151,7 @@ public sealed class AccountServiceTests : IDisposable
     {
         var registry = new ContributionRegistry();
         var item = new AccountProviderContributionItem(
-            new AccountProviderEntry(providerId, "Acme Cloud"),
+            new AccountProviderEntry(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
             owner,
             _ => provider);
         var set = ExtensionContributionSet.Empty(owner) with { AccountProviders = [item] };

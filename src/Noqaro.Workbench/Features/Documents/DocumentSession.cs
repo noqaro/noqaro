@@ -107,13 +107,14 @@ public sealed class DocumentSessionFactory(
     IDocumentRuntimeAdapter adapter,
     IServiceProvider services,
     VfsResourceStorage storage,
-    string modelName,
+    ScopedLocalizationKey modelName,
     WorkspaceAccessPolicy? accessPolicy = null,
-    IUiDispatcher? ui = null)
+    IUiDispatcher? ui = null,
+    ILocalization? localization = null)
 {
     private readonly IUiDispatcher _ui = ui ?? ImmediateUiDispatcher.Instance;
 
-    public string ModelName { get; } = modelName;
+    public ScopedLocalizationKey ModelName { get; } = modelName;
     public IDocumentRuntimeAdapter Adapter => adapter;
     public bool CanCreateNew => adapter.CanCreateNew;
 
@@ -148,7 +149,8 @@ public sealed class DocumentSessionFactory(
             isFileReadOnly,
             isMountReadOnly,
             initialContent,
-            runtimeAccessPolicy ?? accessPolicy));
+            runtimeAccessPolicy ?? accessPolicy,
+            localization));
 
     internal async Task<DocumentSession?> TryCreateRecoveredSessionAsync(
         IDocumentSessionHost host,
@@ -180,7 +182,8 @@ public sealed class DocumentSessionFactory(
             isMountReadOnly,
             externalStatus,
             content,
-            runtimeAccessPolicy ?? accessPolicy)).ConfigureAwait(false);
+            runtimeAccessPolicy ?? accessPolicy,
+            localization)).ConfigureAwait(false);
     }
 }
 
@@ -192,7 +195,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
     private sealed record ViewSlot(
         Guid LeaseId,
         EditorId EditorId,
-        string EditorName,
+        ScopedLocalizationKey EditorName,
         bool SupportsConcurrentEditors,
         bool IsCommitted,
         Func<Task>? Flusher = null,
@@ -204,6 +207,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
     private readonly IDocumentSessionHost _host;
     private readonly IUiDispatcher _ui;
     private readonly WorkspaceAccessPolicy? _accessPolicy;
+    private readonly ILocalization? _localization;
     private readonly SemaphoreSlim _ioGate = new(1, 1);
     private readonly Lock _stateGate = new();
     private readonly Dictionary<Guid, ViewSlot> _views = [];
@@ -214,7 +218,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
     private ContentVersion _savedVersion;
     private ContentFingerprint _persistedFingerprint;
     private ResourceUri _resource;
-    private string? _customTitle;
+    private LocalizedText? _customTitle;
     private bool _isContentReadOnly;
     private bool _isFileReadOnly;
     private bool _isMountReadOnly;
@@ -226,13 +230,14 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
     private DocumentSession(
         DocumentId id,
         DocumentModelId modelId,
-        string modelName,
+        ScopedLocalizationKey modelName,
         IDocumentRuntimeAdapter adapter,
         IServiceProvider services,
         VfsResourceStorage storage,
         IDocumentSessionHost host,
         IUiDispatcher ui,
         WorkspaceAccessPolicy? accessPolicy,
+        ILocalization? localization,
         ResourceUri resource,
         ContentFingerprint persistedFingerprint,
         bool isFileReadOnly,
@@ -248,6 +253,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
         _host = host;
         _ui = ui;
         _accessPolicy = accessPolicy;
+        _localization = localization;
         _resource = resource;
         _persistedFingerprint = persistedFingerprint;
         _isFileReadOnly = isFileReadOnly;
@@ -255,7 +261,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
         _externalStatus = externalStatus;
         _activation = null!;
         _infoFeed = new SynchronizedReactiveProperty<DocumentInfo>(
-            new DocumentInfo(id, default, resource, modelId, DefaultTitle(resource)));
+            new DocumentInfo(id, default, resource, modelId, ResolveEffectiveTitle(resource, customTitle: null)));
     }
 
     internal static DocumentSession CreateInitial(
@@ -265,13 +271,14 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
         IDocumentSessionHost host,
         IUiDispatcher ui,
         DocumentModelId modelId,
-        string modelName,
+        ScopedLocalizationKey modelName,
         ResourceUri resource,
         ContentFingerprint fingerprint,
         bool isFileReadOnly,
         bool isMountReadOnly,
         object? initialContent,
-        WorkspaceAccessPolicy? accessPolicy)
+        WorkspaceAccessPolicy? accessPolicy,
+        ILocalization? localization = null)
     {
         var session = new DocumentSession(
             DocumentId.New(),
@@ -283,6 +290,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
             host,
             ui,
             accessPolicy,
+            localization,
             resource,
             fingerprint,
             isFileReadOnly,
@@ -300,14 +308,15 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
         IDocumentSessionHost host,
         IUiDispatcher ui,
         DocumentModelId modelId,
-        string modelName,
+        ScopedLocalizationKey modelName,
         ResourceUri resource,
         ContentFingerprint persistedFingerprint,
         bool isFileReadOnly,
         bool isMountReadOnly,
         DocumentExternalStatus externalStatus,
         object? recoveredContent,
-        WorkspaceAccessPolicy? accessPolicy)
+        WorkspaceAccessPolicy? accessPolicy,
+        ILocalization? localization = null)
     {
         var session = new DocumentSession(
             DocumentId.New(),
@@ -319,6 +328,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
             host,
             ui,
             accessPolicy,
+            localization,
             resource,
             persistedFingerprint,
             isFileReadOnly,
@@ -331,7 +341,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
 
     internal DocumentId Id { get; }
     internal DocumentModelId ModelId { get; }
-    internal string ModelName { get; }
+    internal ScopedLocalizationKey ModelName { get; }
     internal IDocument Document => Volatile.Read(ref _activation).Document;
     internal DocumentInfo Info => _infoFeed.CurrentValue;
     internal ReadOnlyReactiveProperty<DocumentInfo> InfoFeed => _infoFeed;
@@ -363,18 +373,32 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
     internal ImmutableArray<string> GetOpenEditorNames()
     {
         lock (_stateGate)
-            return [.. _views.Values.Select(static v => v.EditorName).Distinct(StringComparer.Ordinal)];
+        {
+            return
+            [
+                .. _views.Values
+                    .Select(v => ResolveKeyOrRaw(v.EditorName))
+                    .Distinct(StringComparer.Ordinal)
+            ];
+        }
     }
+
+    internal string GetResolvedModelName() => ResolveKeyOrRaw(ModelName);
+
+    internal string ResolveKeyOrRaw(ScopedLocalizationKey key) =>
+        _localization is not null && key.IsInitialized
+            ? _localization[key]
+            : (key.Key.IsInitialized ? key.Key.Value : key.ToString());
 
     internal IDisposable SubscribeInfo(Action<DocumentInfo> onChanged) =>
         _infoFeed.Skip(1).Subscribe(onChanged);
 
-    void IDocumentHostCallbacks.SetTitle(string? customTitle)
+    void IDocumentHostCallbacks.SetTitle(LocalizedText? customTitle)
     {
         DocumentInfo? next = null;
         lock (_stateGate)
         {
-            if (_isClosed || string.Equals(_customTitle, customTitle, StringComparison.Ordinal))
+            if (_isClosed || _customTitle == customTitle)
                 return;
 
             _customTitle = customTitle;
@@ -428,6 +452,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
         var doc = activation.Document;
 
         doc.Version.Skip(1).Subscribe(_ => RefreshAndPublishIfChanged(activation)).AddTo(bag);
+        _localization?.Culture.Skip(1).Subscribe(_ => RefreshAndPublishIfChanged(activation)).AddTo(bag);
 
         Interlocked.Exchange(ref _docSubscriptions, bag).Dispose();
     }
@@ -453,7 +478,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
         var version = doc.Version.CurrentValue;
         var reasons = ComputeReadOnlyReasons(_isContentReadOnly, _isFileReadOnly, _isMountReadOnly, _externalStatus);
         var isDirty = version != _savedVersion;
-        var title = !string.IsNullOrWhiteSpace(_customTitle) ? _customTitle! : DefaultTitle(_resource);
+        var title = ResolveEffectiveTitle(_resource, _customTitle);
 
         var candidate = new DocumentInfo(
             Id,
@@ -496,6 +521,48 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
             (isContentReadOnly ? DocumentReadOnlyReasons.ContentModel : DocumentReadOnlyReasons.None) |
             (effectiveFileReadOnly ? DocumentReadOnlyReasons.FileAttribute : DocumentReadOnlyReasons.None) |
             (isMountReadOnly ? DocumentReadOnlyReasons.MountPolicy : DocumentReadOnlyReasons.None);
+    }
+
+    private string ResolveEffectiveTitle(ResourceUri resource, LocalizedText? customTitle)
+    {
+        if (customTitle is { IsEmpty: false } custom)
+        {
+            return custom.Value switch
+            {
+                LocalizationKey key when key.IsInitialized =>
+                    _localization is not null
+                        ? _localization[new ScopedLocalizationKey(ModelId.Owner, key)]
+                        : key.Value,
+                string literal => literal,
+                _ => DefaultTitle(resource)
+            };
+        }
+
+        if (resource.Scheme == ResourceScheme.Untitled &&
+            _localization is not null &&
+            TryParseCanonicalUntitledName(resource.Path.GetName(), out var index, out var extension))
+        {
+            return _localization.Format(L10n.EditorUntitledTitle, ("index", index)) + extension;
+        }
+
+        return DefaultTitle(resource);
+    }
+
+    private static bool TryParseCanonicalUntitledName(string? name, out int index, out string extension)
+    {
+        index = 0;
+        extension = string.Empty;
+        if (string.IsNullOrEmpty(name) || !name.StartsWith("Untitled-", StringComparison.Ordinal))
+            return false;
+
+        var rest = name.AsSpan("Untitled-".Length);
+        var dot = rest.IndexOf('.');
+        var digits = dot >= 0 ? rest[..dot] : rest;
+        if (digits.IsEmpty || !int.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out index) || index <= 0)
+            return false;
+
+        extension = dot >= 0 ? rest[dot..].ToString() : string.Empty;
+        return true;
     }
 
     private static string DefaultTitle(ResourceUri resource)
@@ -813,7 +880,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
                 isMountReadOnly,
                 DocumentExternalStatus.InSync) != DocumentReadOnlyReasons.None;
 
-            string? stagedTitle = null;
+            LocalizedText? stagedTitle = null;
             bool stagedContentRo = false;
             var stagingCallbacks = new StagingHostCallbacks(
                 t => stagedTitle = t,
@@ -1032,7 +1099,7 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
 
     internal Task<ViewReservationResult> ReserveViewAsync(
         EditorId editorId,
-        string editorName,
+        ScopedLocalizationKey editorName,
         bool supportsConcurrentEditors) =>
         RunSerializedIoAsync(_ =>
         {
@@ -1175,14 +1242,14 @@ internal sealed class DocumentSession : IDocumentHostCallbacks
     }
 
     private sealed class StagingHostCallbacks(
-        Action<string?> onTitle,
+        Action<LocalizedText?> onTitle,
         Action<bool> onReadOnly) : IDocumentHostCallbacks
     {
         private IDocumentHostCallbacks? _target;
 
         public void ForwardTo(IDocumentHostCallbacks target) => _target = target;
 
-        public void SetTitle(string? customTitle)
+        public void SetTitle(LocalizedText? customTitle)
         {
             if (_target is not null)
                 _target.SetTitle(customTitle);

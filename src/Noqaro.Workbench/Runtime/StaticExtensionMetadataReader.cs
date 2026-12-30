@@ -40,25 +40,25 @@ public static class StaticExtensionMetadataReader
                 SchemaVersion: meta.SchemaVersion,
                 Id: new ExtensionId(meta.Id),
                 Version: meta.Version,
-                DisplayName: meta.DisplayName,
+                DisplayName: ScopedLocalizationKey.Parse(meta.DisplayName),
                 Publisher: meta.Publisher,
                 License: meta.License,
                 Support: meta.Support,
                 SdkRange: meta.SdkRange,
                 EntryAssembly: meta.EntryAssembly,
                 EntryPointType: meta.EntryPointType,
-                Description: meta.Description,
+                Description: meta.Description is not null ? ScopedLocalizationKey.Parse(meta.Description) : null,
                 HomepageUrl: meta.HomepageUrl,
                 ReadmeRelativePath: meta.ReadmeRelativePath,
                 TermsRelativePath: meta.TermsRelativePath,
                 RuntimeIdentifier: meta.RuntimeIdentifier,
                 IconRelativePath: meta.IconRelativePath,
                 ChangelogRelativePath: meta.ChangelogRelativePath,
-                Dependencies: [.. meta.Dependencies.Select(static d => new ExtensionDependency(new ExtensionId(d.Id), d.Reason))],
-                Recommendations: [.. meta.Recommendations.Select(static r => new ExtensionRecommendation(new ExtensionId(r.Id), r.Reason))]);
+                Dependencies: [.. meta.Dependencies.Select(static d => new ExtensionDependency(new ExtensionId(d.Id), ScopedLocalizationKey.Parse(d.Reason)))],
+                Recommendations: [.. meta.Recommendations.Select(static r => new ExtensionRecommendation(new ExtensionId(r.Id), ScopedLocalizationKey.Parse(r.Reason)))]);
             return true;
         }
-        catch (ArgumentException)
+        catch (Exception ex) when (ex is ArgumentException or FormatException)
         {
             manifest = null;
             return false;

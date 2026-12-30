@@ -77,7 +77,17 @@ public readonly struct FluentArg
     public static implicit operator FluentArg(long value) => new(value);
     public static implicit operator FluentArg(double value) => new(value);
     public static implicit operator FluentArg(decimal value) => new((double)value);
-    public static implicit operator FluentArg(DateTime value) => new(new DateTimeOffset(value));
+    public static implicit operator FluentArg(DateTime value)
+    {
+        if (value.Kind == DateTimeKind.Utc)
+            return new(new DateTimeOffset(value, TimeSpan.Zero));
+
+        var offset = TimeZoneInfo.Local.GetUtcOffset(value);
+        var utcTicks = value.Ticks - offset.Ticks;
+        return utcTicks < DateTimeOffset.MinValue.Ticks || utcTicks > DateTimeOffset.MaxValue.Ticks
+            ? new(new DateTimeOffset(value.Ticks, TimeSpan.Zero))
+            : new(new DateTimeOffset(value, offset));
+    }
     public static implicit operator FluentArg(DateTimeOffset value) => new(value);
     public static implicit operator FluentArg(ResourceUri value) => new(value.ToString());
     public static implicit operator FluentArg(UPath value) => new(value.FullName);
@@ -90,25 +100,13 @@ public interface ILocalization
     /// </summary>
     ReadOnlyReactiveProperty<CultureInfo> Culture { get; }
 
-    /// <summary>Returns <paramref name="key"/> if not found.</summary>
-    string this[string key] { get; }
+    /// <summary>Returns <see cref="LocalizationKey.Value"/> if not found.</summary>
+    string this[LocalizationKey key] { get; }
 
-    /// <summary>Returns <paramref name="key"/> if not found.</summary>
-    string this[LocalizationKey key] => this[key.Value];
-
-    string Format(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args);
-
-    string Format(LocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
-        Format(key.Value, args);
-
-    bool TryFormat(
-        string key,
-        ReadOnlySpan<(string Name, FluentArg Value)> args,
-        [NotNullWhen(true)] out string? result);
+    string Format(LocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args);
 
     bool TryFormat(
         LocalizationKey key,
         ReadOnlySpan<(string Name, FluentArg Value)> args,
-        [NotNullWhen(true)] out string? result) =>
-        TryFormat(key.Value, args, out result);
+        [NotNullWhen(true)] out string? result);
 }

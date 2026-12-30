@@ -23,16 +23,14 @@ public sealed class EditorResolver(
     public ImmutableArray<EditorDescriptor> GetEditors() =>
     [
         .. contributions.Current.EditorDescriptors
-            .OrderBy(static e => e.EditorName, StringComparer.CurrentCulture)
-            .ThenBy(static e => e.EditorId.Value, StringComparer.Ordinal)
+            .OrderBy(static e => e.EditorId.Value, StringComparer.Ordinal)
     ];
 
     public ImmutableArray<EditorDescriptor> GetCreatableEditors() =>
     [
         .. contributions.Current.EditorDescriptors
             .Where(static e => e.CanCreateNew)
-            .OrderBy(static e => e.EditorName, StringComparer.CurrentCulture)
-            .ThenBy(static e => e.EditorId.Value, StringComparer.Ordinal)
+            .OrderBy(static e => e.EditorId.Value, StringComparer.Ordinal)
     ];
 
     public ImmutableArray<EditorAssociationDescriptor> GetExtensionAssociations() =>
@@ -80,8 +78,7 @@ public sealed class EditorResolver(
         foreach (var (_, (pattern, declaredList, userRule)) in buckets)
         {
             var declared = declaredList
-                .OrderBy(static e => e.EditorName, StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(static e => e.EditorId.Value, StringComparer.Ordinal)
+                .OrderBy(static e => e.EditorId.Value, StringComparer.Ordinal)
                 .ToImmutableArray();
 
             var winningDefaults = SelectWinningDefaults(declared);
@@ -158,7 +155,6 @@ public sealed class EditorResolver(
             .Where(editor => !requireCreatable || editor.CanCreateNew)
             .Select(editor => new EditorCandidate(editor, matchedEditors.Contains(editor.EditorId)))
             .OrderByDescending(static c => c.IsPatternMatched)
-            .ThenBy(static c => c.EditorName, StringComparer.CurrentCulture)
             .ThenBy(static c => c.EditorId.Value, StringComparer.Ordinal)
             .ToImmutableArray();
 
@@ -184,8 +180,7 @@ public sealed class EditorResolver(
 
         var tiedEditors = winningEditors
             .Select(id => snapshot.EditorsById[id].Descriptor)
-            .OrderBy(static e => e.EditorName, StringComparer.CurrentCulture)
-            .ThenBy(static e => e.EditorId.Value, StringComparer.Ordinal)
+            .OrderBy(static e => e.EditorId.Value, StringComparer.Ordinal)
             .ToImmutableArray();
 
         return new ResourceResolution.RequiresSelection(
@@ -226,8 +221,7 @@ public sealed class EditorResolver(
 
         var tied = extMatch.WinningEditors
             .Select(id => snapshot.EditorsById[id].Descriptor)
-            .OrderBy(static e => e.EditorName, StringComparer.CurrentCulture)
-            .ThenBy(static e => e.EditorId.Value, StringComparer.Ordinal)
+            .OrderBy(static e => e.EditorId.Value, StringComparer.Ordinal)
             .ToImmutableArray();
         var matchedPattern = extMatch.WinningEditors
             .Select(id => extMatch.WinningPatternByEditor.GetValueOrDefault(id))

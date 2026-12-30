@@ -39,7 +39,7 @@ internal sealed partial class StatusBarViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EditorStatusLabel))]
-    public partial string EditorNameKey { get; private set; } = string.Empty;
+    public partial ScopedLocalizationKey EditorNameKey { get; private set; }
 
     [ObservableProperty]
     public partial bool IsEditorReadOnly { get; private set; }
@@ -47,7 +47,7 @@ internal sealed partial class StatusBarViewModel : ViewModelBase, IDisposable
     public bool HasBreadcrumbs => BreadcrumbSegments.Count > 0;
 
     public string EditorStatusLabel =>
-        !string.IsNullOrEmpty(EditorNameKey) ? _localization[EditorNameKey] : _localization[L10n.EditorToolbarOpenWith];
+        EditorNameKey.IsInitialized ? _localization[EditorNameKey] : _localization[L10n.EditorToolbarOpenWith];
 
     public StatusBarViewModel(
         WorkbenchTabHost editors,
@@ -212,7 +212,7 @@ internal sealed partial class StatusBarViewModel : ViewModelBase, IDisposable
     private void RefreshEditorMetrics()
     {
         ShowFileStatus = _observedTab is not null;
-        EditorNameKey = _observedTab?.EditorNameKey ?? string.Empty;
+        EditorNameKey = _observedTab?.EditorNameKey ?? default;
         IsEditorReadOnly = _observedTab?.IsEditorReadOnly ?? false;
     }
 

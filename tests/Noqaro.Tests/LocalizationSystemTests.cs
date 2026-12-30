@@ -60,11 +60,30 @@ public sealed class LocalizationSystemTests
         Assert.Equal(1, notifications);
 
         var scoped = l10n.CreateScoped(extId);
-        Assert.Equal("项目 3 位于 /docs/readme.md", scoped.Format("item", ("count", 3), ("path", (UPath)"/docs/readme.md")));
-        Assert.Equal("English hint", scoped["item.hint"]);
+        var itemKey = new LocalizationKey("item");
+        var itemHintKey = new LocalizationKey("item.hint");
+        Assert.Equal("项目 3 位于 /docs/readme.md", scoped.Format(itemKey, ("count", 3), ("path", (UPath)"/docs/readme.md")));
+        Assert.Equal("English hint", scoped[itemHintKey]);
 
-        Assert.Equal("English hint", l10n["acme.ext/item.hint"]);
-        Assert.False(l10n.TryFormat("item.hint", [], out _));
+        Assert.Equal("English hint", l10n[new ScopedLocalizationKey(extId, itemHintKey)]);
+        Assert.False(l10n.TryFormat(itemHintKey, [], out _));
+    }
+
+    [Fact]
+    public void FluentArg_DateTimeExtremes_And_LocalizationKeyValueSemantics_AreSafe()
+    {
+        FluentArg minUnspecified = default(DateTime);
+        FluentArg minUtc = DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc);
+        FluentArg maxUnspecified = DateTime.MaxValue;
+        Assert.Equal(FluentArg.ArgKind.DateTimeOffset, minUnspecified.Kind);
+        Assert.Equal(FluentArg.ArgKind.DateTimeOffset, minUtc.Kind);
+        Assert.Equal(FluentArg.ArgKind.DateTimeOffset, maxUnspecified.Kind);
+
+        Assert.False(default(LocalizationKey).IsInitialized);
+        Assert.True(LocalizationKey.TryCreate("menu-file", out var validKey));
+        Assert.True(validKey.IsInitialized);
+        Assert.Equal("menu-file", validKey.Value);
+        Assert.False(LocalizationKey.TryCreate("noqaro.workbench/menu-file", out _));
     }
 
     [Fact]
@@ -114,14 +133,15 @@ public sealed class LocalizationSystemTests
         var instant = new DateTimeOffset(2026, 12, 24, 15, 45, 0, TimeSpan.Zero);
         var expectedEn = $"Updated {instant.ToLocalTime().ToString("g", CultureInfo.GetCultureInfo("en-US"))}";
         var scoped = l10n.CreateScoped(extId);
+        var updatedKey = new LocalizationKey("updated");
         var cultureChanges = new List<string>();
         using var cultureSub = scoped.Culture.Skip(1).Subscribe(c => cultureChanges.Add(c.Name));
-        Assert.Equal(expectedEn, scoped.Format("updated", ("ts", instant)));
+        Assert.Equal(expectedEn, scoped.Format(updatedKey, ("ts", instant)));
         Assert.Equal("en-US", scoped.Culture.CurrentValue.Name);
 
         await settings.SetAsync(AppearanceSettings.Language, new LocalePreference("zh-Hans"), TestContext.Current.CancellationToken);
         var expectedZh = $"更新于 {instant.ToLocalTime().ToString("g", CultureInfo.GetCultureInfo("zh-CN"))}";
-        Assert.Equal(expectedZh, scoped.Format("updated", ("ts", instant)));
+        Assert.Equal(expectedZh, scoped.Format(updatedKey, ("ts", instant)));
         Assert.Equal("zh-CN", scoped.Culture.CurrentValue.Name);
         Assert.Contains("zh-CN", cultureChanges);
     }

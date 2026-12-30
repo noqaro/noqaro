@@ -970,20 +970,22 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
         DetailsModified = FormatTimestamp(entry.ModifiedAt);
         DetailsAccessed = FormatTimestamp(entry.AccessedAt);
         DetailsScheme = state.IsCurrentDirectoryReadOnly
-            ? $"{state.Scheme.Value}: (RO)"
+            ? _localization.Format(L10n.PathPickerSchemeReadonly, ("scheme", state.Scheme.Value))
             : $"{state.Scheme.Value}:";
         DetailsUri = uri.ToString();
 
         if (entry.IsReadOnly)
-            DetailsAttributes.Add("ReadOnly");
+            DetailsAttributes.Add(_localization[L10n.PathPickerAttrReadonly]);
         if (entry.IsHidden || entry.Attributes.HasFlag(FileAttributes.Hidden))
-            DetailsAttributes.Add("Hidden");
+            DetailsAttributes.Add(_localization[L10n.PathPickerAttrHidden]);
         if (entry.Attributes.HasFlag(FileAttributes.System))
-            DetailsAttributes.Add("System");
+            DetailsAttributes.Add(_localization[L10n.PathPickerAttrSystem]);
         if (entry.Attributes.HasFlag(FileAttributes.Archive))
-            DetailsAttributes.Add("Archive");
+            DetailsAttributes.Add(_localization[L10n.PathPickerAttrArchive]);
         if (DetailsAttributes.Count == 0)
-            DetailsAttributes.Add(entry.IsDirectory ? "Directory" : "Normal");
+            DetailsAttributes.Add(entry.IsDirectory
+                ? _localization[L10n.PathPickerAttrDirectory]
+                : _localization[L10n.PathPickerAttrNormal]);
     }
 
     private void SetAddressValidation(string message)

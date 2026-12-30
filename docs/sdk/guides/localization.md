@@ -20,16 +20,17 @@ greet-user = Hello, { $user }! Invoked { $count } times.
 | :--- | :--- | :--- |
 | `[Extension(...)]` 特性参数 | 编译期 `string` 常量 | `L10n.Keys.ExtName` |
 | `CommandOptions` / `ToolWindowOptions` 等注册项 | `LocalizationKey` | `L10n.CmdGreet` |
+| `ToolWindowChrome` / `ViewTabHeader` / `IDocumentContext.SetTitle` 动态标题 | `LocalizedText`（`LocalizationKey` 或 `string`） | `L10n.CmdGreet`（自动随语言切换重译）或运行时 `string` |
 | 运行时无参取词 | `string` | `loc.ExtName`（或 `loc[L10n.ExtName]`） |
 | 运行时带参格式化 | `string` | `loc.GreetUser(user, count)` |
-| AXAML 控件属性动态绑定 | `MarkupExtension` | `{sdk:Localize cmd-greet}` |
+| AXAML 控件属性动态绑定 | `MarkupExtension` | `{sdk:Localize cmd-greet}`（或 `{sdk:Localize Key=cmd-greet}`） |
 
 > 若修改了 `en.ftl` 中的变量占位符名称或删除了某个键，旧代码中的 `loc.GreetUser(...)` 或 `L10n.CmdGreet` 会在编译期直接报错（`CS0117` / `CS1061`），不会留到运行时才回退成原始键名。
 
 ## 语言切换与回退链
 
 - 每个扩展有独立的 `ILocalization` 作用域，词条键名不会和宿主或其他扩展冲突。
-- 用户在设置里切换界面语言时，`ILocalization.Culture`（`ReadOnlyReactiveProperty<CultureInfo>`）会立刻推送新区域。AXAML 里的 `{sdk:Localize ...}` 会自动刷新；代码里缓存的动态标题或格式化文本可以订阅 `loc.Culture` 重新计算。
+- 用户在设置里切换界面语言时，`ILocalization.Culture`（`ReadOnlyReactiveProperty<CultureInfo>`）会立刻推送新区域。AXAML 里的 `{sdk:Localize ...}` 以及传入 `LocalizationKey` 分支的 `LocalizedText`（工具窗口动作/副标题、视图标签页 `ViewTabHeader`、文档自定义标题 `SetTitle`）会自动重译刷新；带参格式化文本可以订阅 `loc.Culture` 重新计算。
 - 缺少译文时按 BCP-47 链逐级回退，例如 `zh-TW` → `zh-Hant` → `zh-Hans` → `en`。
 
 完整示例：`samples/01-HelloWorkbench`。

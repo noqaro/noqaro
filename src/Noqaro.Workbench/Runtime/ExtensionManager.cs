@@ -102,8 +102,8 @@ public sealed class ExtensionManager : IAsyncDisposable, IDisposable
     public ExtensionRecord? TryGetRecord(ExtensionId id) =>
         Current.Records.GetValueOrDefault(id);
 
-    public string ResolveDisplayName(ExtensionId id) =>
-        _stateStore.ResolveDisplayName(id);
+    public string ResolveDisplayName(ExtensionId id, ILocalization localization) =>
+        _stateStore.ResolveDisplayName(id, localization);
 
     public (ExtensionId? ProviderId, bool IsInstalledDisabled) ResolveSchemeProvider(ResourceScheme scheme) =>
         _stateStore.ResolveSchemeProvider(scheme);
@@ -858,8 +858,7 @@ public sealed class ExtensionManager : IAsyncDisposable, IDisposable
     private IEnumerable<CatalogExtensionEntry> EnumerateOrderedBootCandidates(ExtensionCatalogState catalog)
     {
         foreach (var bundled in _bundledById.Values
-            .OrderBy(static b => b.Manifest.DisplayName, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(static b => b.Id.Value, StringComparer.Ordinal))
+            .OrderBy(static b => b.Id.Value, StringComparer.Ordinal))
         {
             yield return bundled.ToCatalogEntry(!catalog.DisabledBundledExtensions.Contains(bundled.Id));
         }

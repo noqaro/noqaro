@@ -108,7 +108,7 @@ internal sealed partial class AccountsSettingsViewModel : ViewModelBase, ISettin
 
             Providers.Add(new AccountProviderItemViewModel(
                 provider,
-                _localization[provider.DisplayName],
+                provider.DisplayName,
                 status,
                 rows.MoveToImmutable(),
                 SignInAsync));
@@ -122,13 +122,11 @@ internal sealed partial class AccountsSettingsViewModel : ViewModelBase, ISettin
         Grants.Clear();
         var providerNames = _accounts.Current.Providers.ToDictionary(
             static p => p.Id,
-            p => _localization[p.DisplayName]);
+            static p => p.DisplayName);
 
         foreach (var grant in grants)
         {
-            var extName = _extensions.Current.Records.TryGetValue(grant.ExtensionId, out var rec) && !string.IsNullOrWhiteSpace(rec.DisplayName)
-                ? rec.DisplayName
-                : grant.ExtensionId.Value;
+            var extName = _extensions.ResolveDisplayName(grant.ExtensionId, _localization);
 
             var providerName = providerNames.TryGetValue(grant.ProviderId, out var name)
                 ? name

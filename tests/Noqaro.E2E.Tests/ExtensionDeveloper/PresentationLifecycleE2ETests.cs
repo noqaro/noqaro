@@ -114,7 +114,7 @@ public sealed class PresentationLifecycleE2ETests
             ViewTabs =
             [
                 new ViewTabContributionItem(
-                    new ViewTabEntry(vtReg.Id, vtReg.Title, vtReg.Icon),
+                    new ViewTabEntry(vtReg.Id, new ScopedLocalizationKey(owner, vtReg.Title), vtReg.Icon),
                     vtReg.ViewModelType,
                     (_, ctx) => vtReg.Factory(extSp, ctx))
             ]
@@ -245,7 +245,7 @@ public sealed class PresentationLifecycleE2ETests
             SettingsPages =
             [
                 new SettingsPageContributionItem(
-                    new SettingsPageEntry(pageReg.Id, pageReg.Title, pageReg.Description, pageReg.Layout, pageReg.Order),
+                    new SettingsPageEntry(pageReg.Id, new ScopedLocalizationKey(owner, pageReg.Title), new ScopedLocalizationKey(owner, pageReg.Description), pageReg.Layout, pageReg.Order),
                     pageReg.ViewModelType,
                     (_, ctx) => pageReg.Factory(extSp, ctx))
             ]

@@ -67,7 +67,7 @@ public sealed class NotesToolViewModel : IToolWindow
 }
 ```
 
-`ToolWindowChrome` 的按钮标题、子标签和副标题都接收 `ToolWindowText`：传 `L10n.*` 本地化键时，用户切语言会自动重译；动态计数这类运行时文本直接传 `string` 就行。顶栏头部支持副标题（`SetSubtitle`）和内部标签栏（`SetTabs`）两种模式；用 `SetTabs` 且标签列表为空时，只要传了 `addTabAction`，新建按钮仍会显示在标题旁边。
+`ToolWindowChrome` 的按钮标题、子标签和副标题，以及 `ViewTabHeader` 与 `IDocumentContext.SetTitle` 都接收 `LocalizedText`：传 `L10n.*` 本地化键时，用户切语言会自动重译；动态计数这类运行时文本直接传 `string` 就行。顶栏头部支持副标题（`SetSubtitle`）和内部标签栏（`SetTabs`）两种模式；用 `SetTabs` 且标签列表为空时，只要传了 `addTabAction`，新建按钮仍会显示在标题旁边。
 
 ## 上下文工具窗口（`IContextualToolWindow`）
 

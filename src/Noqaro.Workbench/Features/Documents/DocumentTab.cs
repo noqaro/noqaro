@@ -92,7 +92,7 @@ public sealed partial class DocumentTab : WorkbenchTab
     }
 
     internal EditorId EditorId { get; }
-    internal string EditorNameKey { get; }
+    internal ScopedLocalizationKey EditorNameKey { get; }
     internal DocumentModelId ModelId => _info.ModelId;
     internal DocumentId DocumentId => _info.Id;
     internal ResourceUri Resource => _info.Resource;
@@ -231,7 +231,8 @@ internal sealed class WorkbenchViewTabContext(
     public void SetHeader(ViewTabHeader header)
     {
         ArgumentNullException.ThrowIfNull(header);
-        ArgumentException.ThrowIfNullOrWhiteSpace(header.Title, nameof(header));
+        if (header.Title.IsEmpty)
+            throw new ArgumentException("ViewTabHeader Title must not be empty.", nameof(header));
         setHeader(header);
     }
 
@@ -260,7 +261,7 @@ public sealed partial class ViewTabItem : WorkbenchTab
 {
     private readonly WorkbenchViewTabContext _context;
     private readonly ViewLifecycleSlot _lifecycleSlot;
-    private readonly string _titleKey;
+    private readonly ScopedLocalizationKey _titleKey;
     private readonly IconSource _defaultIcon;
     private readonly IUiDispatcher _ui;
     private readonly ILocalization _localization;
@@ -274,7 +275,7 @@ public sealed partial class ViewTabItem : WorkbenchTab
     internal ViewTabItem(
         ViewTabId id,
         string instanceKey,
-        string titleKey,
+        ScopedLocalizationKey titleKey,
         ViewActivation viewActivation,
         WorkbenchViewTabContext context,
         IUiDispatcher ui,
@@ -292,7 +293,9 @@ public sealed partial class ViewTabItem : WorkbenchTab
         _ui = ui;
         _localization = localization;
         _customHeader = initialCustomHeader;
-        _title = initialCustomHeader is not null ? initialCustomHeader.Title : localization[titleKey];
+        _title = initialCustomHeader is not null
+            ? localization.Resolve(id.Owner, initialCustomHeader.Title)
+            : localization[titleKey];
         _icon = initialCustomHeader is not null && !IsEmptyIcon(initialCustomHeader.Icon)
             ? initialCustomHeader.Icon
             : _defaultIcon;
@@ -316,7 +319,16 @@ public sealed partial class ViewTabItem : WorkbenchTab
             ui.OnUi<System.Globalization.CultureInfo>(_ =>
             {
                 if (_customHeader is null)
+                {
                     UpdateTitle(_localization[_titleKey]);
+                }
+                else
+                {
+                    if (_customHeader.Title.Value is LocalizationKey)
+                        UpdateTitle(_localization.Resolve(Id.Owner, _customHeader.Title));
+                    if (_customHeader.Tooltip.Value is LocalizationKey)
+                        OnPropertyChanged(nameof(ResourceAddress));
+                }
             }));
     }
 
@@ -326,7 +338,9 @@ public sealed partial class ViewTabItem : WorkbenchTab
 
     public override string Title => _title;
     public override string ResourceAddress =>
-        _customHeader is { Tooltip.Length: > 0 } h ? h.Tooltip : _title;
+        _customHeader is { Tooltip.IsEmpty: false } h
+            ? _localization.Resolve(Id.Owner, h.Tooltip)
+            : _title;
     public override IconSource Icon => _icon;
     public override IconKey? IconKey => _iconKey;
     public override Control View => _currentControl;
@@ -345,7 +359,7 @@ public sealed partial class ViewTabItem : WorkbenchTab
         _customHeader = header;
         var nextIcon = IsEmptyIcon(header.Icon) ? _defaultIcon : header.Icon;
         UpdateIcon(nextIcon);
-        UpdateTitle(header.Title);
+        UpdateTitle(_localization.Resolve(Id.Owner, header.Title));
         OnPropertyChanged(nameof(ResourceAddress));
     }
 

@@ -108,16 +108,16 @@ internal sealed partial class ExplorerNodeViewModel : ViewModelBase
     public string DegradedLabel => Mount.Resolution.Value switch
     {
         HostMountConnectionRequired { State.Value: FileSystemDisconnected { RequiresInteraction: true } } =>
-            _callbacks.FormatText(L10n.Keys.FsInteractionRequiredBadge),
+            _callbacks.FormatText(L10n.FsInteractionRequiredBadge),
         HostMountConnectionRequired =>
-            _callbacks.FormatText(L10n.Keys.FsDisconnectedTitle),
+            _callbacks.FormatText(L10n.FsDisconnectedTitle),
         HostMountUnresolvedVariables missingVars => string.Join(", ", missingVars.VariableNames.Select(static v => $"${{{v}}}")),
         HostMountMissingFileSystem missing => missing.ProviderExtensionId is { } extId && missing.IsExtensionInstalledDisabled
-            ? _callbacks.FormatText(L10n.Keys.ExplorerDegradedDisabled, ("id", extId.Value))
-            : _callbacks.FormatText(L10n.Keys.ExplorerDegradedMissingScheme, ("scheme", missing.Scheme.Value)),
-        HostMountAmbiguousFileSystem => _callbacks.FormatText(L10n.Keys.FsAmbiguousBadge),
-        HostMountTargetUnavailable => _callbacks.FormatText(L10n.Keys.ExplorerDegradedUnavailable),
-        HostMountConflict => _callbacks.FormatText(L10n.Keys.ExplorerDegradedConflict),
+            ? _callbacks.FormatText(L10n.ExplorerDegradedDisabled, ("id", extId.Value))
+            : _callbacks.FormatText(L10n.ExplorerDegradedMissingScheme, ("scheme", missing.Scheme.Value)),
+        HostMountAmbiguousFileSystem => _callbacks.FormatText(L10n.FsAmbiguousBadge),
+        HostMountTargetUnavailable => _callbacks.FormatText(L10n.ExplorerDegradedUnavailable),
+        HostMountConflict => _callbacks.FormatText(L10n.ExplorerDegradedConflict),
         _ => string.Empty
     };
 
@@ -135,18 +135,18 @@ internal sealed partial class ExplorerNodeViewModel : ViewModelBase
             HostMountReady ready => isMountRoot ? $"{mount.Source} → {ready.ResolvedSource} ({mount.Mode})" : workspacePath.FullName,
             HostMountConnectionRequired conn => conn.State.Value switch
             {
-                FileSystemConnecting => callbacks.FormatText(L10n.Keys.FsConnecting),
+                FileSystemConnecting => callbacks.FormatText(L10n.FsConnecting),
                 FileSystemDisconnected { Reason: { Length: > 0 } reason } => reason,
-                FileSystemDisconnected { RequiresInteraction: true } => callbacks.FormatText(L10n.Keys.FsInteractionRequiredDescription, ("scheme", conn.Target.Scheme.Value)),
-                _ => callbacks.FormatText(L10n.Keys.FsDisconnectedDescription, ("scheme", conn.Target.Scheme.Value))
+                FileSystemDisconnected { RequiresInteraction: true } => callbacks.FormatText(L10n.FsInteractionRequiredDescription, ("scheme", conn.Target.Scheme.Value)),
+                _ => callbacks.FormatText(L10n.FsDisconnectedDescription, ("scheme", conn.Target.Scheme.Value))
             },
             HostMountUnresolvedVariables missingVars => callbacks.FormatText(
-                L10n.Keys.ExplorerTooltipUnresolvedVariable,
+                L10n.ExplorerTooltipUnresolvedVariable,
                 ("name", string.Join(", ", missingVars.VariableNames))),
             HostMountMissingFileSystem missing => missing.ProviderExtensionId is { } extId && missing.IsExtensionInstalledDisabled
-                ? callbacks.FormatText(L10n.Keys.ExplorerTooltipEnableExtension, ("id", extId.Value), ("scheme", missing.Scheme.Value), ("source", mount.Source.ToString()))
-                : callbacks.FormatText(L10n.Keys.ExplorerTooltipInstallExtension, ("scheme", missing.Scheme.Value), ("source", mount.Source.ToString())),
-            HostMountAmbiguousFileSystem amb => callbacks.FormatText(L10n.Keys.FsAmbiguousDescription, ("scheme", amb.Target.Scheme.Value)),
+                ? callbacks.FormatText(L10n.ExplorerTooltipEnableExtension, ("id", extId.Value), ("scheme", missing.Scheme.Value), ("source", mount.Source.ToString()))
+                : callbacks.FormatText(L10n.ExplorerTooltipInstallExtension, ("scheme", missing.Scheme.Value), ("source", mount.Source.ToString())),
+            HostMountAmbiguousFileSystem amb => callbacks.FormatText(L10n.FsAmbiguousDescription, ("scheme", amb.Target.Scheme.Value)),
             HostMountTargetUnavailable unavailable => unavailable.Reason,
             HostMountConflict conflict => conflict.Reason,
             _ => workspacePath.GetName()

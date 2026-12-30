@@ -109,7 +109,7 @@ public sealed class FileSystemConnectionTests
 
         await fileSystems.RegisterProviderAsync(
             acmeOwner,
-            new Noqaro.Workbench.Primitives.FileSystemEntry(s3, "Acme S3"),
+            new Noqaro.Workbench.Primitives.FileSystemEntry(s3, new ScopedLocalizationKey(acmeOwner, "acme-s3")),
             async token =>
             {
                 Interlocked.Increment(ref acmeFactoryCalls);
@@ -127,7 +127,7 @@ public sealed class FileSystemConnectionTests
         // Second provider arrives without a locked preference -> parked as ambiguous (no load-order bias!)
         await fileSystems.RegisterProviderAsync(
             vendorOwner,
-            new Noqaro.Workbench.Primitives.FileSystemEntry(s3, "Vendor S3"),
+            new Noqaro.Workbench.Primitives.FileSystemEntry(s3, new ScopedLocalizationKey(vendorOwner, "vendor-s3")),
             async token =>
             {
                 Interlocked.Increment(ref vendorFactoryCalls);
@@ -318,12 +318,12 @@ public sealed class FileSystemConnectionTests
                 Documents =
                 [
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(TextDocument.Id, "Text", ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
+                        new DocumentModelDescriptor(TextDocument.Id, new ScopedLocalizationKey(owner, "doc-text"), ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
                         typeof(TextDocument),
                         typeof(TextDocumentFormat),
                         typeof(TextDocumentContent),
                         adapter,
-                        hostSp => new DocumentSessionFactory(adapter, hostSp, storage, "Text"))
+                        hostSp => new DocumentSessionFactory(adapter, hostSp, storage, new ScopedLocalizationKey(owner, "doc-text")))
                 ]
             });
         return contributions;
@@ -461,11 +461,11 @@ public sealed class FileSystemConnectionTests
         private readonly ReactiveProperty<System.Globalization.CultureInfo> _culture = new(System.Globalization.CultureInfo.GetCultureInfo("en-US"));
         public static EchoLocalization Instance { get; } = new();
         public ReadOnlyReactiveProperty<System.Globalization.CultureInfo> Culture => _culture;
-        public string this[string key] => key;
-        public string Format(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args) => key;
-        public bool TryFormat(string key, ReadOnlySpan<(string Name, FluentArg Value)> args, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? result)
+        public string this[LocalizationKey key] => key.Value;
+        public string Format(LocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) => key.Value;
+        public bool TryFormat(LocalizationKey key, ReadOnlySpan<(string Name, FluentArg Value)> args, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? result)
         {
-            result = key;
+            result = key.Value;
             return true;
         }
     }

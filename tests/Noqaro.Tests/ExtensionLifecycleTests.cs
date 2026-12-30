@@ -38,7 +38,7 @@ public sealed class ExtensionLifecycleTests : IDisposable
             ExtensionId.Parse("bundled.two")
         };
         var hostIds = new ExtensionContributions(
-            Commands: [new CommandDescriptor(CommandId.Parse("noqaro.workbench/host-cmd"), "Host Cmd")],
+            Commands: [new CommandDescriptor(CommandId.Parse("noqaro.workbench/host-cmd"), new ScopedLocalizationKey(HostContract.WorkbenchOwner, "host-cmd"))],
             ToolWindows: [],
             ViewTabs: [],
             Editors: [],
@@ -253,7 +253,7 @@ public sealed class ExtensionLifecycleTests : IDisposable
             SchemaVersion: ExtensionManifest.CurrentSchemaVersion,
             Id: id,
             Version: version,
-            DisplayName: id.Value,
+            DisplayName: new ScopedLocalizationKey(id, "ext-name"),
             Publisher: "Acme",
             License: "MIT",
             Support: "https://acme.example/support",
@@ -309,16 +309,16 @@ public sealed class ExtensionLifecycleTests : IDisposable
                         continue;
 
                     if ((depMasks[idx] & (1 << t)) != 0)
-                        deps.Add(new ExtensionDependency(target, $"{id.Value}/dep-reason"));
+                        deps.Add(new ExtensionDependency(target, new ScopedLocalizationKey(id, "dep-reason")));
                     else if ((recMasks[idx] & (1 << t)) != 0)
-                        recs.Add(new ExtensionRecommendation(target, $"{id.Value}/rec-reason"));
+                        recs.Add(new ExtensionRecommendation(target, new ScopedLocalizationKey(id, "rec-reason")));
                 }
 
                 var manifest = new ExtensionManifest(
                     SchemaVersion: ExtensionManifest.CurrentSchemaVersion,
                     Id: id,
                     Version: "1.0.0",
-                    DisplayName: id.Value,
+                    DisplayName: new ScopedLocalizationKey(id, "ext-name"),
                     Publisher: "Acme",
                     License: "MIT",
                     Support: "https://acme.example/support",

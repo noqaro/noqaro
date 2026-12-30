@@ -3,28 +3,34 @@ using Noqaro.Extensibility;
 
 namespace Noqaro.Workbench.Documents;
 
-public readonly record struct ContributionOrigin(bool IsBuiltIn, ExtensionId Owner, string? ProviderName)
+public readonly record struct ContributionOrigin(
+    bool IsBuiltIn,
+    ExtensionId Owner,
+    ScopedLocalizationKey? ProviderName = null)
 {
     public static ContributionOrigin BuiltIn(ExtensionId owner = default) =>
         new(IsBuiltIn: true, owner.IsInitialized ? owner : HostContract.WorkbenchOwner, ProviderName: null);
 
-    public static ContributionOrigin Extension(ExtensionId owner, string? providerName = null) =>
-        new(IsBuiltIn: false, owner, string.IsNullOrWhiteSpace(providerName) ? owner.Value : providerName);
+    public static ContributionOrigin Extension(ExtensionId owner, ScopedLocalizationKey? providerName = null) =>
+        new(IsBuiltIn: false, owner, providerName);
+
+    public static ContributionOrigin Extension(ExtensionId owner, LocalizationKey providerNameKey) =>
+        new(IsBuiltIn: false, owner, new ScopedLocalizationKey(owner, providerNameKey));
 
     public string? FormatProviderSubtitle(ILocalization localization) =>
-        IsBuiltIn || string.IsNullOrWhiteSpace(ProviderName)
+        IsBuiltIn
             ? null
-            : localization[ProviderName];
+            : (ProviderName is { IsInitialized: true } key ? localization[key] : (Owner.IsInitialized ? Owner.Value : null));
 
     public string FormatDisplayName(ILocalization localization, LocalizationKey builtInKey) =>
         IsBuiltIn
             ? localization[builtInKey]
-            : (string.IsNullOrWhiteSpace(ProviderName) ? Owner.Value : localization[ProviderName]);
+            : (ProviderName is { IsInitialized: true } key ? localization[key] : Owner.Value);
 }
 
 public sealed record DocumentModelDescriptor(
     DocumentModelId ModelId,
-    string DisplayName,
+    ScopedLocalizationKey DisplayName,
     ContributionOrigin Origin,
     bool CanCreateNew = false);
 
@@ -50,8 +56,8 @@ public sealed record EditorAssociationDescriptor
 public sealed record EditorDescriptor(
     DocumentModelId ModelId,
     EditorId EditorId,
-    string ModelName,
-    string EditorName,
+    ScopedLocalizationKey ModelName,
+    ScopedLocalizationKey EditorName,
     ContributionOrigin Origin,
     bool SupportsConcurrentEditors = false,
     IconSource Icon = default,
@@ -62,9 +68,9 @@ public sealed record EditorDescriptor(
         : $"{ModelName} (Exclusive)";
 
     public override string ToString() =>
-        Origin.IsBuiltIn || string.IsNullOrWhiteSpace(Origin.ProviderName)
-            ? EditorName
-            : $"{EditorName} ({Origin.ProviderName})";
+        Origin.IsBuiltIn || Origin.ProviderName is not { IsInitialized: true } providerName
+            ? EditorName.ToString()
+            : $"{EditorName} ({providerName})";
 }
 
 public sealed record EditorCandidate(
@@ -73,8 +79,8 @@ public sealed record EditorCandidate(
 {
     public EditorId EditorId => Editor.EditorId;
     public DocumentModelId ModelId => Editor.ModelId;
-    public string EditorName => Editor.EditorName;
-    public string ModelName => Editor.ModelName;
+    public ScopedLocalizationKey EditorName => Editor.EditorName;
+    public ScopedLocalizationKey ModelName => Editor.ModelName;
     public ContributionOrigin Origin => Editor.Origin;
     public IconSource Icon => Editor.Icon;
     public string ModeSummary => Editor.ModeSummary;

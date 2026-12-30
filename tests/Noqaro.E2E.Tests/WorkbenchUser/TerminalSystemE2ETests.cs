@@ -37,13 +37,16 @@ public sealed class TerminalSystemE2ETests
         var owner = new ExtensionId("test.viewtab.guard");
         var id = new ViewTabId(owner, "guarded");
         GuardedViewTab? createdVm = null;
+        wb.Get<Noqaro.Workbench.Localization.LocalizationService>().MountResources(
+            owner,
+            new Dictionary<string, string> { ["en"] = "default-guarded = Default Guarded" });
 
         wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
         {
             ViewTabs =
             [
                 new ViewTabContributionItem(
-                    new ViewTabEntry(id, "Default Guarded"),
+                    new ViewTabEntry(id, new ScopedLocalizationKey(owner, "default-guarded")),
                     typeof(GuardedViewTab),
                     ViewFactory: (_, ctx) =>
                     {

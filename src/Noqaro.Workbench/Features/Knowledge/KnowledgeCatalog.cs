@@ -17,7 +17,8 @@ public sealed record KnowledgeTopicRecord(
     string OwnerDisplayName,
     string? OwnerVersion,
     bool IsHostOwner,
-    FrozenDictionary<string, KnowledgeTopicVariant> Variants)
+    FrozenDictionary<string, KnowledgeTopicVariant> Variants,
+    ScopedLocalizationKey? OwnerDisplayNameKey = null)
 {
     private static readonly ImmutableArray<string> DeterministicFallbackOrder = ["en", "zh-Hans", "zh-Hant"];
 
@@ -91,7 +92,8 @@ public sealed record KnowledgeOwnerTocGroup(
     string DisplayName,
     string? Version,
     bool IsHostOwner,
-    ImmutableArray<KnowledgeTocNode> Nodes);
+    ImmutableArray<KnowledgeTocNode> Nodes,
+    ScopedLocalizationKey? DisplayNameKey = null);
 
 public sealed record KnowledgeSearchHit(
     KnowledgeTopicId TopicId,
@@ -103,6 +105,7 @@ public interface IKnowledgeContentSource
 {
     ExtensionId Owner { get; }
     string OwnerDisplayName { get; }
+    ScopedLocalizationKey? OwnerDisplayNameKey => null;
     string? OwnerVersion { get; }
     bool IsHostOwner { get; }
 
@@ -115,10 +118,22 @@ public sealed class DirectoryKnowledgeContentSource(
     string ownerDisplayName,
     string? ownerVersion,
     bool isHostOwner,
-    string knowledgeRootDirectory) : IKnowledgeContentSource
+    string knowledgeRootDirectory,
+    ScopedLocalizationKey? ownerDisplayNameKey = null) : IKnowledgeContentSource
 {
+    public DirectoryKnowledgeContentSource(
+        ExtensionId owner,
+        ScopedLocalizationKey ownerDisplayNameKey,
+        string? ownerVersion,
+        bool isHostOwner,
+        string knowledgeRootDirectory)
+        : this(owner, ownerDisplayNameKey.ToString(), ownerVersion, isHostOwner, knowledgeRootDirectory, ownerDisplayNameKey)
+    {
+    }
+
     public ExtensionId Owner => owner;
     public string OwnerDisplayName => ownerDisplayName;
+    public ScopedLocalizationKey? OwnerDisplayNameKey => ownerDisplayNameKey;
     public string? OwnerVersion => ownerVersion;
     public bool IsHostOwner => isHostOwner;
 
@@ -172,7 +187,8 @@ public sealed class DirectoryKnowledgeContentSource(
                 ownerDisplayName,
                 ownerVersion,
                 isHostOwner,
-                variants.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase)));
+                variants.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+                ownerDisplayNameKey));
         }
 
         return results;
@@ -242,7 +258,8 @@ public sealed class KnowledgeCatalogSnapshot(
                 sample.OwnerDisplayName,
                 sample.OwnerVersion,
                 sample.IsHostOwner,
-                tree));
+                tree,
+                sample.OwnerDisplayNameKey));
         }
 
         groups.Sort(static (a, b) =>

@@ -158,9 +158,13 @@ internal static class FluentSourceScanner
         var builder = ImmutableArray.CreateBuilder<FluentEntrySpan>(rawItems.Count);
         foreach (var item in rawItems)
         {
+            var bodyText = item.Body.ToString();
+            if (!item.IsTerm && item.Attribute is null && string.IsNullOrWhiteSpace(bodyText))
+                continue;
+
             var vars = item.IsTerm
                 ? ImmutableArray<string>.Empty
-                : ExtractVariables(item.Body.ToString());
+                : ExtractVariables(bodyText);
             builder.Add(new FluentEntrySpan(item.Id, item.Attribute, item.IsTerm, item.Start, item.Length, vars));
         }
 

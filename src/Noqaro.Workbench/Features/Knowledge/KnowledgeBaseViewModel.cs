@@ -628,10 +628,12 @@ internal sealed partial class KnowledgeBaseViewModel : ViewModelBase, IViewTab
         TocGroups = groups
             .Select(g => new KnowledgeTocGroupVm(
                 g.Owner,
-                g.DisplayName,
+                g.DisplayNameKey is { IsInitialized: true } key ? _localization[key] : g.DisplayName,
                 g.Version,
                 [.. g.Nodes.Select(n => MapNode(n, _expandedTopicIds))],
                 SelectTocNode))
+            .OrderBy(static g => g.Owner == HostContract.WorkbenchOwner ? 0 : 1)
+            .ThenBy(static g => g.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
 
         SyncTocSelection(_activeTopicId);

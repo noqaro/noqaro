@@ -22,7 +22,9 @@ internal sealed class WorkbenchFilePickerPort(
             return null;
 
         var effectiveAttribution = attribution
-            ?? new PathPickerAttribution(HostContract.UnknownOwner, localization[L10n.PathPickerDefaultExtension]);
+            ?? new PathPickerAttribution(
+                HostContract.UnknownOwner,
+                new ScopedLocalizationKey(HostContract.WorkbenchOwner, L10n.PathPickerDefaultExtension));
         var initialUri = options.InitialUri;
         var initialScheme = initialUri is { IsInitialized: true } u1 ? (ResourceScheme?)u1.Scheme : null;
         var initialDir = initialUri is { IsInitialized: true } u2 ? (UPath?)u2.Path : null;
@@ -47,7 +49,9 @@ internal sealed class WorkbenchFilePickerPort(
             return null;
 
         var effectiveAttribution = attribution
-            ?? new PathPickerAttribution(HostContract.UnknownOwner, localization[L10n.PathPickerDefaultExtension]);
+            ?? new PathPickerAttribution(
+                HostContract.UnknownOwner,
+                new ScopedLocalizationKey(HostContract.WorkbenchOwner, L10n.PathPickerDefaultExtension));
 
         ResourceScheme? initialScheme = null;
         ResourceUri? initialSaveTarget = null;
@@ -86,7 +90,9 @@ internal sealed class WorkbenchFilePickerPort(
             return null;
 
         var effectiveAttribution = attribution
-            ?? new PathPickerAttribution(HostContract.UnknownOwner, localization[L10n.PathPickerDefaultExtension]);
+            ?? new PathPickerAttribution(
+                HostContract.UnknownOwner,
+                new ScopedLocalizationKey(HostContract.WorkbenchOwner, L10n.PathPickerDefaultExtension));
         var initialUri = options.InitialUri;
         var initialScheme = initialUri is { IsInitialized: true } u1 ? (ResourceScheme?)u1.Scheme : null;
         var initialDir = initialUri is { IsInitialized: true } u2 ? (UPath?)u2.Path : null;

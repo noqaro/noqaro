@@ -232,7 +232,7 @@ internal sealed record EditorView(
     Func<IEditorSession> GetSession,
     Action<bool> SetActive,
     EditorId EditorId,
-    string EditorNameKey,
+    ScopedLocalizationKey EditorNameKey,
     DocumentInfo InitialInfo,
     DocumentViewLease DocumentLease,
     Func<Task<bool>> CanCloseAsync,

@@ -455,7 +455,7 @@ public sealed partial class DocumentRegistry : IDocuments, IDocumentSessionHost,
     public async Task<ViewLeaseResult> TryReserveViewAsync(
         DocumentId documentId,
         EditorId editorId,
-        string editorName,
+        ScopedLocalizationKey editorName,
         DocumentModelId editorModelId,
         bool supportsConcurrentEditors)
     {
@@ -704,17 +704,19 @@ public sealed partial class DocumentRegistry : IDocuments, IDocumentSessionHost,
     private static string FormatEditorList(IEnumerable<string> editorNames) =>
         string.Join(", ", editorNames.Distinct(StringComparer.Ordinal).Select(name => $"'{name}'"));
 
-    private static string FormatCrossModelOccupiedMessage(DocumentSession existing, string requestedModelName)
+    private static string FormatCrossModelOccupiedMessage(DocumentSession existing, ScopedLocalizationKey requestedModelName)
     {
+        var existingModelDisplay = existing.GetResolvedModelName();
+        var requestedModelDisplay = existing.ResolveKeyOrRaw(requestedModelName);
         var openEditors = existing.GetOpenEditorNames();
         var occupiedBy = openEditors.Length > 0
-            ? $"open in {FormatEditorList(openEditors)} using the '{existing.ModelName}' document model"
-            : $"open with the '{existing.ModelName}' document model ({existing.ModelId})";
+            ? $"open in {FormatEditorList(openEditors)} using the '{existingModelDisplay}' document model"
+            : $"open with the '{existingModelDisplay}' document model ({existing.ModelId})";
         var resolution = openEditors.Length > 0
             ? $"Close the {FormatEditorList(openEditors)} tab(s) for '{existing.Info.Title}' first, or switch to that open tab."
-            : $"Close the existing '{existing.ModelName}' document session for '{existing.Info.Title}' first, then try again.";
+            : $"Close the existing '{existingModelDisplay}' document session for '{existing.Info.Title}' first, then try again.";
 
-        return $"Cannot open '{existing.Info.Title}' as '{requestedModelName}' because it is currently {occupiedBy}. Different document models cannot synchronize state for the same resource simultaneously.\n\n" +
+        return $"Cannot open '{existing.Info.Title}' as '{requestedModelDisplay}' because it is currently {occupiedBy}. Different document models cannot synchronize state for the same resource simultaneously.\n\n" +
                $"Solution: {resolution}";
     }
 

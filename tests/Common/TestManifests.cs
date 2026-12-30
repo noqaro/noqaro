@@ -10,20 +10,27 @@ internal static class TestManifests
         string entryAssembly = "lib/Test.dll",
         string? description = null,
         string? entryPointType = null,
-        string? sdkRange = null) =>
-        new(
+        string? sdkRange = null)
+    {
+        var extId = new ExtensionId(id);
+        return new(
             ExtensionManifest.CurrentSchemaVersion,
-            new ExtensionId(id),
+            extId,
             "1.0.0",
-            DisplayName: id,
+            DisplayName: new ScopedLocalizationKey(extId, "ext-name"),
             Publisher: "Test Publisher",
             License: "MIT",
             Support: "https://example.com/support",
-            Description: description,
+            Description: description is null
+                ? null
+                : (ScopedLocalizationKey.TryParse(description, out var parsed)
+                    ? parsed
+                    : new ScopedLocalizationKey(extId, description)),
             SdkRange: sdkRange ?? HostContract.DefaultSdkRange,
             EntryAssembly: entryAssembly,
             EntryPointType: entryPointType,
             HomepageUrl: null,
             ReadmeRelativePath: null,
             TermsRelativePath: null);
+    }
 }

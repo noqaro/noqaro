@@ -43,7 +43,7 @@ public sealed class AccountPlatformE2ETests : IDisposable
             AccountProviders =
             [
                 new AccountProviderContributionItem(
-                    new AccountProviderEntry(providerId, "Acme Cloud"),
+                    new AccountProviderEntry(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
                     owner,
                     _ => provider)
             ]

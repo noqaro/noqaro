@@ -83,6 +83,8 @@ internal sealed class JewelDialogHost(
         options.OkButtonText ??= localization[L10n.CommonOk];
         options.CancelButtonText ??= localization[L10n.CommonCancel];
         options.ApplyButtonText ??= localization[L10n.CommonApply];
+        options.YesButtonText ??= localization[L10n.CommonYes];
+        options.NoButtonText ??= localization[L10n.CommonNo];
         return options;
     }
 }

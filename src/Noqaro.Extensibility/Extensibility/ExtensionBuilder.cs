@@ -128,7 +128,7 @@ public static class ExtensionApplicationBuilderExtensions
             var owner = RequireOwner(builder);
             var id = new ToolWindowId(owner.Qualify(localName));
             var titleKey = RequireKey(options.Title, nameof(options.Title));
-            var descKey = options.Description?.Value;
+            var descKey = ValidateOptionalKey(options.Description, nameof(options.Description));
             var location = options.Location;
 
             owner.AddServiceConfigurator(services =>
@@ -420,11 +420,15 @@ public static class ExtensionApplicationBuilderExtensions
         builder as ExtensionBuilder
         ?? throw new InvalidOperationException($"Unsupported builder implementation '{builder.GetType().FullName}'.");
 
-    internal static string RequireKey(LocalizationKey key, string paramName)
-    {
-        ArgumentNullException.ThrowIfNull(key, paramName);
-        return key.Value;
-    }
+    internal static LocalizationKey RequireKey(LocalizationKey key, string paramName) =>
+        key.IsInitialized
+            ? key
+            : throw new ArgumentException("LocalizationKey must be initialized.", paramName);
+
+    internal static LocalizationKey? ValidateOptionalKey(LocalizationKey? key, string paramName) =>
+        key is { } k
+            ? RequireKey(k, paramName)
+            : null;
 
     internal static ImmutableArray<string> ValidateKeyBindings(ImmutableArray<string> keyBindings)
     {
@@ -622,7 +626,7 @@ public sealed class ExtensionBuilder : IExtensionApplicationBuilder
         where TView : Control
     {
         var id = new EditorId(Qualify(localName));
-        ArgumentNullException.ThrowIfNull(options.DisplayName, nameof(options.DisplayName));
+        var displayNameKey = ExtensionApplicationBuilderExtensions.RequireKey(options.DisplayName, nameof(options.DisplayName));
 
         _editors.Add(new EditorRegistration(
             id,
@@ -630,7 +634,7 @@ public sealed class ExtensionBuilder : IExtensionApplicationBuilder
             typeof(TView),
             modelId,
             expectedDocumentType,
-            options.DisplayName.Value,
+            displayNameKey,
             options.SupportsConcurrentEditors,
             options.Icon,
             options.FilePatterns.IsDefault ? [] : options.FilePatterns,
@@ -756,7 +760,7 @@ internal sealed class RootCommandBuilder(ExtensionBuilder owner) : ICommandBuild
 
         var id = new CommandId(owner.Qualify(localName));
         var titleKey = ExtensionApplicationBuilderExtensions.RequireKey(options.Title, nameof(options.Title));
-        var descKey = options.Description?.Value;
+        var descKey = ExtensionApplicationBuilderExtensions.ValidateOptionalKey(options.Description, nameof(options.Description));
         var keyBindings = ExtensionApplicationBuilderExtensions.ValidateKeyBindings(options.KeyBindings);
 
         owner.AddCommand(new CommandRegistration(
@@ -784,7 +788,7 @@ internal sealed class RootCommandBuilder(ExtensionBuilder owner) : ICommandBuild
 
         var id = new CommandId(owner.Qualify(localName));
         var titleKey = ExtensionApplicationBuilderExtensions.RequireKey(options.Title, nameof(options.Title));
-        var descKey = options.Description?.Value;
+        var descKey = ExtensionApplicationBuilderExtensions.ValidateOptionalKey(options.Description, nameof(options.Description));
         var keyBindings = ExtensionApplicationBuilderExtensions.ValidateKeyBindings(options.KeyBindings);
 
         owner.AddServiceConfigurator(static services => services.TryAddSingleton<TCommands>());
@@ -854,7 +858,7 @@ internal sealed class ScopedTargetCommandBuilder<TTarget>(
 
         var id = new CommandId(owner.Qualify(localName));
         var titleKey = ExtensionApplicationBuilderExtensions.RequireKey(options.Title, nameof(options.Title));
-        var descKey = options.Description?.Value;
+        var descKey = ExtensionApplicationBuilderExtensions.ValidateOptionalKey(options.Description, nameof(options.Description));
         var keyBindings = ExtensionApplicationBuilderExtensions.ValidateKeyBindings(options.KeyBindings);
 
         owner.AddCommand(new CommandRegistration(

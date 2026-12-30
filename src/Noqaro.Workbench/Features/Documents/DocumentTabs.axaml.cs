@@ -70,21 +70,21 @@ public partial class DocumentTabs : UserControl
             return;
         }
 
-        var closeItem = new MenuItem { Header = model.Localize(L10n.Keys.CommonClose), Command = model.CloseTabCommand, CommandParameter = tab };
+        var closeItem = new MenuItem { Header = model.Localize(L10n.CommonClose), Command = model.CloseTabCommand, CommandParameter = tab };
         var closeOthersItem = new MenuItem
         {
-            Header = model.Localize(L10n.Keys.EditorMenuCloseOthers),
+            Header = model.Localize(L10n.EditorMenuCloseOthers),
             Command = model.CloseOtherTabsCommand,
             CommandParameter = tab,
             IsEnabled = model.Documents.Count > 1
         };
-        var closeAllItem = new MenuItem { Header = model.Localize(L10n.Keys.EditorMenuCloseAll), Command = model.CloseAllTabsCommand };
+        var closeAllItem = new MenuItem { Header = model.Localize(L10n.EditorMenuCloseAll), Command = model.CloseAllTabsCommand };
         var items = new List<object>();
         if (tab is DocumentTab docTab)
         {
-            items.Add(new MenuItem { Header = model.Localize(L10n.Keys.EditorToolbarOpenWith), Command = model.OpenWithCommand, CommandParameter = docTab });
+            items.Add(new MenuItem { Header = model.Localize(L10n.EditorToolbarOpenWith), Command = model.OpenWithCommand, CommandParameter = docTab });
             if (docTab.Resource.Scheme != Noqaro.Extensibility.ResourceScheme.Untitled)
-                items.Add(new MenuItem { Header = model.Localize(L10n.Keys.CommandDocumentReload), Command = model.ReloadTabCommand, CommandParameter = docTab });
+                items.Add(new MenuItem { Header = model.Localize(L10n.CommandDocumentReload), Command = model.ReloadTabCommand, CommandParameter = docTab });
             items.Add(new Separator());
         }
 

@@ -2,6 +2,8 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Reflection;
+using System.Runtime.Loader;
 using Linguini.Bundle;
 using Linguini.Bundle.Builder;
 using Linguini.Bundle.Errors;
@@ -27,7 +29,8 @@ public sealed class LocalizationService(
         string ActiveLocale,
         CultureInfo ActiveCulture,
         FrozenDictionary<ExtensionId, ImmutableArray<IReadBundle>> OwnerBundles,
-        FrozenDictionary<string, ExtensionId> AssemblyOwners);
+        FrozenDictionary<string, ExtensionId> AssemblyOwners,
+        FrozenDictionary<AssemblyLoadContext, ExtensionId> LoadContextOwners);
 
     private sealed class OwnerLocaleComparer : IEqualityComparer<(ExtensionId Owner, string Locale)>
     {
@@ -51,6 +54,7 @@ public sealed class LocalizationService(
 
     private readonly Dictionary<ExtensionId, Dictionary<string, LocaleEntry>> _ownerResources = [];
     private readonly Dictionary<string, ExtensionId> _assemblyOwners = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<AssemblyLoadContext, ExtensionId> _loadContextOwners = [];
     private readonly Dictionary<(ExtensionId Owner, string Locale), FrozenBundle> _bundleCache = new(OwnerLocaleComparer.Instance);
     private readonly Subject<string> _changes = new();
     private readonly SynchronizedReactiveProperty<string> _locale = new("en");
@@ -61,7 +65,8 @@ public sealed class LocalizationService(
         "en",
         ResolveSpecificCulture("en"),
         FrozenDictionary<ExtensionId, ImmutableArray<IReadBundle>>.Empty,
-        FrozenDictionary<string, ExtensionId>.Empty);
+        FrozenDictionary<string, ExtensionId>.Empty,
+        FrozenDictionary<AssemblyLoadContext, ExtensionId>.Empty);
     private LocalePreference _preference = LocalePreference.System;
     private IDisposable? _languageSubscription;
     private int _batchDepth;
@@ -78,7 +83,9 @@ public sealed class LocalizationService(
 
     public ImmutableArray<SupportedLanguage> SupportedLanguages => Primitives.SupportedLanguages.All;
 
-    public string this[string key] => Format(key);
+    public string this[LocalizationKey key] => Format(key);
+
+    public string this[ScopedLocalizationKey key] => Format(key);
 
     public ILocalization CreateScoped(ExtensionId owner) => new ScopedLocalization(this, owner);
 
@@ -96,7 +103,8 @@ public sealed class LocalizationService(
     public void MountResources(
         ExtensionId owner,
         IReadOnlyDictionary<string, string> ftlByLocale,
-        string? assemblyName = null)
+        string? assemblyName = null,
+        Assembly? assembly = null)
     {
         ArgumentNullException.ThrowIfNull(ftlByLocale);
 
@@ -114,6 +122,13 @@ public sealed class LocalizationService(
         {
             if (!string.IsNullOrWhiteSpace(assemblyName))
                 _assemblyOwners[assemblyName.Trim()] = owner;
+
+            if (assembly is not null &&
+                AssemblyLoadContext.GetLoadContext(assembly) is { } alc &&
+                alc != AssemblyLoadContext.Default)
+            {
+                _loadContextOwners[alc] = owner;
+            }
 
             if (entriesByLocale.Count == 0)
             {
@@ -205,46 +220,46 @@ public sealed class LocalizationService(
             NotifyChanged(notifyTag);
     }
 
-    public string Format(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
-        TryFormat(key, args, out var result) ? result : key;
+    public string Format(LocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
+        TryFormat(key, args, out var result) ? result : (key.IsInitialized ? key.Value : string.Empty);
 
     public bool TryFormat(
-        string key,
+        LocalizationKey key,
         ReadOnlySpan<(string Name, FluentArg Value)> args,
         [NotNullWhen(true)] out string? result)
     {
-        if (string.IsNullOrWhiteSpace(key))
+        if (!key.IsInitialized)
         {
             result = null;
             return false;
         }
 
-        if (IdentifierGrammar.TrySplit(key, out var ownerText, out var localKey))
-        {
-            if (ExtensionId.TryParse(ownerText, null, out var ownerId) &&
-                LocalizationKeyGrammar.IsValidLookupKey(localKey))
-            {
-                return TryFormatOwner(ownerId, localKey, args, out result);
-            }
-
-            result = null;
-            return false;
-        }
-
-        if (LocalizationKeyGrammar.IsValidLookupKey(key))
-            return TryFormatOwner(HostContract.WorkbenchOwner, key, args, out result);
-
-        result = null;
-        return false;
+        return TryFormatOwner(HostContract.WorkbenchOwner, key.Value, args, out result);
     }
 
-    public bool TryFormatForAssembly(
-        string? assemblyName,
-        string key,
+    public string Format(ScopedLocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
+        TryFormat(key, args, out var result) ? result : (key.Key.IsInitialized ? key.Key.Value : string.Empty);
+
+    public bool TryFormat(
+        ScopedLocalizationKey key,
         ReadOnlySpan<(string Name, FluentArg Value)> args,
         [NotNullWhen(true)] out string? result)
     {
-        if (!LocalizationKeyGrammar.IsValidLookupKey(key))
+        if (!key.IsInitialized)
+        {
+            result = null;
+            return false;
+        }
+
+        return TryFormatOwner(key.Owner, key.Key.Value, args, out result);
+    }
+
+    public bool TryFormatForResource(
+        LocalizedResourceKey resourceKey,
+        ReadOnlySpan<(string Name, FluentArg Value)> args,
+        [NotNullWhen(true)] out string? result)
+    {
+        if (!LocalizationKeyGrammar.IsValidLookupKey(resourceKey.Key))
         {
             result = null;
             return false;
@@ -252,17 +267,57 @@ public sealed class LocalizationService(
 
         var snapshot = Volatile.Read(ref _snapshot);
         ExtensionId owner;
-        if (string.IsNullOrWhiteSpace(assemblyName))
+        if (string.IsNullOrWhiteSpace(resourceKey.AssemblyName))
         {
-            owner = HostContract.WorkbenchOwner;
+            if (resourceKey.FallbackAssembly is { } fallbackAsm &&
+                TryResolveAssemblyOwner(snapshot, fallbackAsm, out var fallbackOwner))
+            {
+                owner = fallbackOwner;
+            }
+            else
+            {
+                owner = HostContract.WorkbenchOwner;
+            }
         }
-        else if (!snapshot.AssemblyOwners.TryGetValue(assemblyName.Trim(), out owner))
+        else if (!snapshot.AssemblyOwners.TryGetValue(resourceKey.AssemblyName.Trim(), out owner))
         {
-            result = null;
-            return false;
+            if (resourceKey.FallbackAssembly is not { } fallbackAsm ||
+                !TryResolveAssemblyOwner(snapshot, fallbackAsm, out owner))
+            {
+                result = null;
+                return false;
+            }
         }
 
-        return TryFormatSnapshot(snapshot, owner, key, args, out result);
+        return TryFormatSnapshot(snapshot, owner, resourceKey.Key, args, out result);
+    }
+
+    public bool TryFormatForAssembly(
+        string? assemblyName,
+        string key,
+        ReadOnlySpan<(string Name, FluentArg Value)> args,
+        [NotNullWhen(true)] out string? result) =>
+        TryFormatForResource(new LocalizedResourceKey(assemblyName, key), args, out result);
+
+    private static bool TryResolveAssemblyOwner(
+        LocalizationSnapshot snapshot,
+        Assembly assembly,
+        out ExtensionId owner)
+    {
+        if (assembly.GetName().Name is { Length: > 0 } asmName &&
+            snapshot.AssemblyOwners.TryGetValue(asmName, out owner))
+        {
+            return true;
+        }
+
+        if (AssemblyLoadContext.GetLoadContext(assembly) is { } alc &&
+            snapshot.LoadContextOwners.TryGetValue(alc, out owner))
+        {
+            return true;
+        }
+
+        owner = default;
+        return false;
     }
 
     private bool TryFormatOwner(
@@ -405,7 +460,8 @@ public sealed class LocalizationService(
                 activeLocale,
                 ResolveSpecificCulture(activeLocale),
                 ownerBundles.ToFrozenDictionary(),
-                _assemblyOwners.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase)));
+                _assemblyOwners.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+                _loadContextOwners.ToFrozenDictionary()));
 
         return activeLocale;
     }
@@ -544,6 +600,21 @@ public sealed class LocalizationService(
             foreach (var key in keys)
                 _assemblyOwners.Remove(key);
         }
+        List<AssemblyLoadContext>? alcs = null;
+        foreach (var (alc, mappedOwner) in _loadContextOwners)
+        {
+            if (mappedOwner.Equals(owner))
+            {
+                alcs ??= [];
+                alcs.Add(alc);
+            }
+        }
+
+        if (alcs is not null)
+        {
+            foreach (var alc in alcs)
+                _loadContextOwners.Remove(alc);
+        }
     }
 
     private static Dictionary<string, IFluentType>? BuildArgDictionary(
@@ -622,6 +693,7 @@ public sealed class LocalizationService(
         {
             _ownerResources.Clear();
             _assemblyOwners.Clear();
+            _loadContextOwners.Clear();
             _bundleCache.Clear();
         }
     }
@@ -630,23 +702,23 @@ public sealed class LocalizationService(
     {
         public ReadOnlyReactiveProperty<CultureInfo> Culture => parent.Culture;
 
-        public string this[string key] => Format(key);
+        public string this[LocalizationKey key] => Format(key);
 
-        public string Format(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
-            TryFormat(key, args, out var result) ? result : key;
+        public string Format(LocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
+            TryFormat(key, args, out var result) ? result : (key.IsInitialized ? key.Value : string.Empty);
 
         public bool TryFormat(
-            string key,
+            LocalizationKey key,
             ReadOnlySpan<(string Name, FluentArg Value)> args,
             [NotNullWhen(true)] out string? result)
         {
-            if (!LocalizationKeyGrammar.IsValidLookupKey(key))
+            if (!key.IsInitialized)
             {
                 result = null;
                 return false;
             }
 
-            return parent.TryFormatOwner(owner, key, args, out result);
+            return parent.TryFormatOwner(owner, key.Value, args, out result);
         }
     }
 

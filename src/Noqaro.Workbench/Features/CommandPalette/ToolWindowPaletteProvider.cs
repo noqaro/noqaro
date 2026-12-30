@@ -55,9 +55,9 @@ internal sealed class ToolWindowPaletteProvider : IPaletteProvider
                 ToolWindowLocation.Bottom => _localization[L10n.PalettePaneBottom],
                 _ => tool.Location.ToString()
             };
-            var subtitle = string.IsNullOrWhiteSpace(tool.Description)
-                ? null
-                : _localization[tool.Description];
+            var subtitle = tool.Description is { } desc
+                ? _localization[desc]
+                : null;
             yield return new PaletteEntry(
                 Key: $"tool:{tool.Id.Value}",
                 Scope: CommandPaletteScope.Tools,

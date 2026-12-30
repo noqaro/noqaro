@@ -429,12 +429,12 @@ public sealed class DocumentExternalChangeAndRecoveryTests
                 Documents =
                 [
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(TextDocument.Id, "Text", ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
+                        new DocumentModelDescriptor(TextDocument.Id, new ScopedLocalizationKey(owner, "doc-text"), ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
                         typeof(TextDocument),
                         typeof(TextDocumentFormat),
                         typeof(TextDocumentContent),
                         adapter,
-                        hostSp => new DocumentSessionFactory(adapter, hostSp, storage, "Text"))
+                        hostSp => new DocumentSessionFactory(adapter, hostSp, storage, new ScopedLocalizationKey(owner, "doc-text")))
                 ]
             });
         return (fileSystems, storage, watcher, contributions);
@@ -500,15 +500,15 @@ public sealed class DocumentExternalChangeAndRecoveryTests
         private readonly R3.ReactiveProperty<System.Globalization.CultureInfo> _culture = new(System.Globalization.CultureInfo.GetCultureInfo("en-US"));
         public static PassThroughLocalization Instance { get; } = new();
         public R3.ReadOnlyReactiveProperty<System.Globalization.CultureInfo> Culture => _culture;
-        public string this[string key] => key;
-        public string Format(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args) => key;
+        public string this[LocalizationKey key] => key.Value;
+        public string Format(LocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) => key.Value;
 
         public bool TryFormat(
-            string key,
+            LocalizationKey key,
             ReadOnlySpan<(string Name, FluentArg Value)> args,
             [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? result)
         {
-            result = key;
+            result = key.Value;
             return true;
         }
     }

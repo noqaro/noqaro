@@ -27,6 +27,7 @@ public sealed partial class AccountService : IAccounts, IExtensionLifecycleParti
     private readonly CancellationTokenSource _disposeCts = new();
     private readonly ActorMailbox<AccountProviderId?> _refreshMailbox;
     private readonly IDisposable _contributionSub;
+    private readonly IDisposable? _cultureSub;
     private int _disposed;
     private int _resourcesReleased;
 
@@ -50,6 +51,7 @@ public sealed partial class AccountService : IAccounts, IExtensionLifecycleParti
             onError: ex => LogProviderRefreshFailed(_logger, "<mailbox>", ex),
             onCompleted: ReleaseResourcesAfterRefreshLoop);
         _contributionSub = _contributions.Subscribe(OnContributionsChanged, emitCurrent: true);
+        _cultureSub = _localization?.Culture.Skip(1).Subscribe(_ => RebuildCatalog(_contributions.Current));
     }
 
     public AccountCatalogSnapshot Current => _catalog.Current;
@@ -282,7 +284,7 @@ public sealed partial class AccountService : IAccounts, IExtensionLifecycleParti
                     var accounts = _accountsByProvider.TryGetValue(item.Entry.Id, out var cached) ? cached : [];
                     builder.Add(new AccountProviderState(
                         item.Entry.Id,
-                        item.Entry.DisplayName,
+                        ResolveLocalizedText(item.Entry.DisplayName),
                         item.Entry.SupportsMultipleAccounts,
                         accounts,
                         item.Entry.Icon));
@@ -323,16 +325,19 @@ public sealed partial class AccountService : IAccounts, IExtensionLifecycleParti
     }
 
     private string ResolveExtensionDisplayName(ExtensionId id) =>
-        _extensions?.ResolveDisplayName(id) ?? id.Value;
+        _extensions is not null && _localization is not null
+            ? _extensions.ResolveDisplayName(id, _localization)
+            : (_extensions?.TryGetDisplayNameKey(id) is { } key ? ResolveLocalizedText(key) : id.Value);
 
-    private string ResolveLocalizedText(string keyOrText) =>
-        _localization is null ? keyOrText : _localization[keyOrText];
+    private string ResolveLocalizedText(ScopedLocalizationKey key) =>
+        _localization is not null ? _localization[key] : (key.Key.IsInitialized ? key.Key.Value : string.Empty);
 
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
             return;
 
+        _cultureSub?.Dispose();
         _contributionSub.Dispose();
         _disposeCts.Cancel();
         await _refreshMailbox.DisposeAsync().ConfigureAwait(false);
@@ -344,6 +349,7 @@ public sealed partial class AccountService : IAccounts, IExtensionLifecycleParti
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
             return;
 
+        _cultureSub?.Dispose();
         _contributionSub.Dispose();
         _disposeCts.Cancel();
         _refreshMailbox.Complete();

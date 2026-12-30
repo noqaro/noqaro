@@ -189,10 +189,11 @@ public sealed class FileAssociationsAndGlobTests
         Assert.Null(builtIn.FormatProviderSubtitle(loc));
         Assert.Equal("builtin-label", builtIn.FormatDisplayName(loc, new LocalizationKey("builtin-label")));
 
-        var ext = ContributionOrigin.Extension(new ExtensionId("acme.markdown"), "Acme Markdown");
+        var extOwner = new ExtensionId("acme.markdown");
+        var ext = ContributionOrigin.Extension(extOwner, new LocalizationKey("acme-markdown"));
         Assert.False(ext.IsBuiltIn);
-        Assert.Equal("Acme Markdown", ext.FormatProviderSubtitle(loc));
-        Assert.Equal("Acme Markdown", ext.FormatDisplayName(loc, new LocalizationKey("builtin-label")));
+        Assert.Equal("acme-markdown", ext.FormatProviderSubtitle(loc));
+        Assert.Equal("acme-markdown", ext.FormatDisplayName(loc, new LocalizationKey("builtin-label")));
     }
 
     [Fact]
@@ -213,9 +214,9 @@ public sealed class FileAssociationsAndGlobTests
         using var registry = new ContributionRegistry();
         registry.MountAll(
         [
-            CreateContributionSet(builtInOwner, builtInModel, builtInEditor, "Text Editor", ContributionOrigin.BuiltIn(builtInOwner), ["*.txt", "*.md"]),
-            CreateContributionSet(extAOwner, extAModel, extAEditor, "Markdown Preview", ContributionOrigin.Extension(extAOwner, "Acme Markdown"), ["*.md"]),
-            CreateContributionSet(extBOwner, extBModel, extBEditor, "MindMap Canvas", ContributionOrigin.Extension(extBOwner, "Beta MindMap"), ["*.md", "*.mind"])
+            CreateContributionSet(builtInOwner, builtInModel, builtInEditor, "editor-text", ContributionOrigin.BuiltIn(builtInOwner), ["*.txt", "*.md"]),
+            CreateContributionSet(extAOwner, extAModel, extAEditor, "markdown-preview", ContributionOrigin.Extension(extAOwner, new LocalizationKey("acme-markdown")), ["*.md"]),
+            CreateContributionSet(extBOwner, extBModel, extBEditor, "mindmap-canvas", ContributionOrigin.Extension(extBOwner, new LocalizationKey("beta-mindmap")), ["*.md", "*.mind"])
         ]);
 
         var settings = new InMemorySettings();
@@ -321,7 +322,7 @@ public sealed class FileAssociationsAndGlobTests
             Editors:
             [
                 new EditorContributionItem(
-                    new EditorDescriptor(modelId, editorId, "Doc", editorName, origin, CanCreateNew: true),
+                    new EditorDescriptor(modelId, editorId, new ScopedLocalizationKey(owner, "doc"), new ScopedLocalizationKey(owner, editorName), origin, CanCreateNew: true),
                     typeof(object))
             ],
             Diagnostics: []);
@@ -361,15 +362,15 @@ public sealed class FileAssociationsAndGlobTests
         private readonly ReactiveProperty<CultureInfo> _culture = new(CultureInfo.GetCultureInfo("en-US"));
         public static PassThroughLocalization Instance { get; } = new();
         public ReadOnlyReactiveProperty<CultureInfo> Culture => _culture;
-        public string this[string key] => key;
-        public string Format(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args) => key;
+        public string this[LocalizationKey key] => key.Value;
+        public string Format(LocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) => key.Value;
 
         public bool TryFormat(
-            string key,
+            LocalizationKey key,
             ReadOnlySpan<(string Name, FluentArg Value)> args,
             [NotNullWhen(true)] out string? result)
         {
-            result = key;
+            result = key.Value;
             return true;
         }
     }

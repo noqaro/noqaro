@@ -24,8 +24,23 @@ public sealed class ExtensionStateStore : IDisposable
     internal ExtensionSystemState Update(Func<ExtensionSystemState, ExtensionSystemState> transform) =>
         _store.Update(transform);
 
-    public string ResolveDisplayName(ExtensionId id) =>
-        Current.Records.TryGetValue(id, out var ext) ? ext.DisplayName : id.Value;
+    public ScopedLocalizationKey? TryGetDisplayNameKey(ExtensionId id)
+    {
+        if (id == HostContract.WorkbenchOwner)
+            return new ScopedLocalizationKey(HostContract.WorkbenchOwner, L10n.ExtensionName);
+
+        return Current.Records.TryGetValue(id, out var ext) && ext.DisplayName.IsInitialized
+            ? ext.DisplayName
+            : null;
+    }
+
+    public string ResolveDisplayName(ExtensionId id, ILocalization localization)
+    {
+        ArgumentNullException.ThrowIfNull(localization);
+        return TryGetDisplayNameKey(id) is { } key
+            ? localization[key]
+            : (id.IsInitialized ? id.Value : string.Empty);
+    }
 
     public (ExtensionId? ProviderId, bool IsInstalledDisabled) ResolveSchemeProvider(ResourceScheme scheme)
     {

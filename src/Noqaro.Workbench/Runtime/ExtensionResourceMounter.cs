@@ -36,7 +36,7 @@ internal static class ExtensionResourceMounter
                 ?? (string.IsNullOrWhiteSpace(entry.Manifest.EntryAssembly)
                     ? null
                     : Path.GetFileNameWithoutExtension(entry.Manifest.EntryAssembly));
-            localization.MountResources(entry.Id, ftlByLocale, assemblyName);
+            localization.MountResources(entry.Id, ftlByLocale, assemblyName, assembly);
         }
     }
 
@@ -63,7 +63,7 @@ internal static class ExtensionResourceMounter
         }
 
         if (ftlByLocale.Count > 0)
-            localization.MountResources(entry.Id, ftlByLocale);
+            localization.MountResources(entry.Id, ftlByLocale, bundledAssembly?.GetName().Name, bundledAssembly);
     }
 
     public static void MountKnowledge(

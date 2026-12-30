@@ -281,10 +281,10 @@ public sealed class ExtensionAuthoringDxE2ETests : IDisposable
         Assert.Equal("CHANGELOG.md", manifest.ChangelogRelativePath);
         var dep = Assert.Single(manifest.Dependencies);
         Assert.Equal(new Extensibility.ExtensionId("acme.core"), dep.Id);
-        Assert.Equal("acme.market/dep-core", dep.Reason);
+        Assert.Equal("acme.market/dep-core", dep.Reason.ToString());
         var rec = Assert.Single(manifest.Recommendations);
         Assert.Equal(new Extensibility.ExtensionId("acme.mermaid"), rec.Id);
-        Assert.Equal("acme.market/rec-mermaid", rec.Reason);
+        Assert.Equal("acme.market/rec-mermaid", rec.Reason.ToString());
 
         // Single-platform native asset without RuntimeIdentifier produces NQSDK2006 warning
         var singleNativeDir = Path.Combine(outDir, "runtimes", "win-x64", "native");

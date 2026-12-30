@@ -23,12 +23,12 @@ public interface IWorkbenchPrompts : IDialogs
 {
     Task<UnsavedCloseChoice> ConfirmUnsavedCloseAsync(string documentTitle);
     Task<SaveConflictChoice> ConfirmSaveConflictAsync(string documentTitle, DocumentExternalStatus externalStatus);
-    IDialogs CreateScoped(string extensionDisplayName) => this;
+    IDialogs CreateScoped(ScopedLocalizationKey extensionDisplayName) => this;
 }
 
 internal sealed class JewelWorkbenchPrompts(IDialogHost dialogs, ILocalization localization) : IWorkbenchPrompts
 {
-    public IDialogs CreateScoped(string extensionDisplayName) =>
+    public IDialogs CreateScoped(ScopedLocalizationKey extensionDisplayName) =>
         new ScopedExtensionDialogs(dialogs, localization, extensionDisplayName);
 
     public async Task ShowContentAsync(string title, Control content, CancellationToken cancellationToken = default)
@@ -168,7 +168,7 @@ internal sealed class JewelWorkbenchPrompts(IDialogHost dialogs, ILocalization l
 internal sealed class ScopedExtensionDialogs(
     IDialogHost dialogs,
     ILocalization localization,
-    string extensionDisplayName) : IDialogs
+    ScopedLocalizationKey extensionDisplayName) : IDialogs
 {
     public async Task ShowContentAsync(string title, Control content, CancellationToken cancellationToken = default)
     {
@@ -256,7 +256,7 @@ internal sealed class ScopedExtensionDialogs(
 
         var name = new TextBlock
         {
-            Text = extensionDisplayName,
+            Text = localization[extensionDisplayName],
             Classes = { "small", "medium" },
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
         };

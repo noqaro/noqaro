@@ -39,7 +39,7 @@ public sealed partial record CatalogExtensionEntry(
     public bool IsBundled => Origin is BundledExtensionOrigin;
     public bool IsDevelopmentLink => Origin is LinkedDirectoryOrigin;
     public string Version => Manifest.Version;
-    public string DisplayName => Manifest.DisplayName;
+    public ScopedLocalizationKey DisplayName => Manifest.DisplayName;
 }
 
 public sealed record ExtensionCatalogDocument(
@@ -79,8 +79,7 @@ public sealed partial record ExtensionCatalogState(
     [IgnoreEquality]
     public ImmutableArray<CatalogExtensionEntry> OrderedExtensions =>
         [.. Extensions.Values
-            .OrderBy(e => e.DisplayName, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(e => e.Id.Value, StringComparer.Ordinal)];
+            .OrderBy(static e => e.Id.Value, StringComparer.Ordinal)];
 
     public ExtensionCatalogDocument ToDocument() =>
         new(
@@ -172,7 +171,7 @@ public sealed record ExtensionRecord(
     public bool CanUninstall => Origin is PackagedExtensionOrigin && !IsUninstalling;
     public bool CanUnlink => Origin is LinkedDirectoryOrigin && !IsUninstalling;
     public string Version => Manifest.Version;
-    public string DisplayName => Manifest.DisplayName;
+    public ScopedLocalizationKey DisplayName => Manifest.DisplayName;
 }
 
 public sealed record ExtensionBootEntry(
@@ -194,8 +193,7 @@ public sealed partial record ExtensionSystemState(
     [IgnoreEquality]
     public ImmutableArray<ExtensionRecord> OrderedRecords =>
         [.. Records.Values
-            .OrderBy(e => e.DisplayName, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(e => e.Id.Value, StringComparer.Ordinal)];
+            .OrderBy(static e => e.Id.Value, StringComparer.Ordinal)];
 }
 
 public sealed record ExtensionStaged(CatalogExtensionEntry Entry, bool OverwroteExisting);

@@ -83,7 +83,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
         });
     }
 
-    public string FormatText(string key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
+    public string FormatText(LocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
         _localization.Format(key, args);
 
     public ObservableCollection<ExplorerNodeViewModel> Roots { get; } = [];

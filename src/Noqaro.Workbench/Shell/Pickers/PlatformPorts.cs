@@ -5,7 +5,7 @@ namespace Noqaro.Workbench.Workspace
 {
     public sealed record PathPickerAttribution(
         ExtensionId ExtensionId,
-        string ExtensionDisplayName);
+        ScopedLocalizationKey ExtensionDisplayName);
 }
 
 namespace Noqaro.Workbench.Platform

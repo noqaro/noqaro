@@ -197,7 +197,7 @@ public static class ApplicationServiceCollectionExtensions
             services.TryAddSingleton<WorkspaceFileSearchService>();
             services.TryAddSingleton<IFilePicker>(sp => new HostFilePicker(
                 HostContract.WorkbenchOwner,
-                sp.GetRequiredService<ProductIdentity>().WorkbenchDisplayName,
+                new ScopedLocalizationKey(HostContract.WorkbenchOwner, L10n.ExtensionName),
                 sp.GetRequiredService<IFilePickerPort>(),
                 sp.GetRequiredService<FileSystemRegistry>()));
 

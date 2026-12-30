@@ -101,7 +101,7 @@ internal sealed partial class AccountPopupViewModel : ViewModelBase, IDisposable
 
             Providers.Add(new AccountProviderItemViewModel(
                 provider,
-                _localization[provider.DisplayName],
+                provider.DisplayName,
                 status,
                 accountItems.MoveToImmutable(),
                 SignInAsync));

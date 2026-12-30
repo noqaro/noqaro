@@ -7,6 +7,7 @@ using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
 using Noqaro.Workbench.Shell.Dialogs;
 using Noqaro.Workbench.Shell.Threading;
+using R3;
 
 namespace Noqaro.Workbench.Features.Settings;
 
@@ -73,8 +74,19 @@ internal sealed class SettingsDialogLauncher(
             _openWindow = window;
             _openView = view;
 
+            var cultureSub = localization.Culture.Skip(1).Subscribe(
+                ui.OnUi<System.Globalization.CultureInfo>(_ =>
+                {
+                    if (ReferenceEquals(_openWindow, window))
+                    {
+                        window.Title = localization[L10n.ToolWindowSettings];
+                        window.Footer.OkButtonText = localization[L10n.CommonClose];
+                    }
+                }));
+
             window.Closed += (_, _) =>
             {
+                cultureSub.Dispose();
                 _openWindow = null;
                 _openView = null;
                 view.Dispose();

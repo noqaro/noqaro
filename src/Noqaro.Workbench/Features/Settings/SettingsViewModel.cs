@@ -288,7 +288,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         var builtInPages = _catalog.Pages
             .Where(static s => IsBuiltInOwner(s.Id.Owner))
             .OrderBy(static s => s.Order)
-            .ThenBy(static s => s.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(s => _localization[s.Title], StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
 
         if (builtInPages.Length > 0)
@@ -375,15 +375,15 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
             .Select(g => (
                 Owner: g.Key,
                 DisplayName: ResolveExtensionDisplayName(g.Key),
-                Pages: g.OrderBy(static s => s.Order).ThenBy(static s => s.Title, StringComparer.OrdinalIgnoreCase).ToArray()))
-            .OrderBy(static entry => entry.DisplayName, StringComparer.OrdinalIgnoreCase)
+                Pages: g.OrderBy(static s => s.Order)
+                    .ThenBy(s => _localization[s.Title], StringComparer.CurrentCultureIgnoreCase)
+                    .ToArray()))
+            .OrderBy(static entry => entry.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(static entry => entry.Owner.Value, StringComparer.Ordinal)
             .ToList();
 
     private string ResolveExtensionDisplayName(ExtensionId owner) =>
-        _manifests.TryGetRecord(owner)?.Manifest.DisplayName is { Length: > 0 } displayName && !string.IsNullOrWhiteSpace(displayName)
-            ? _localization[displayName]
-            : owner.Value;
+        _manifests.ResolveDisplayName(owner, _localization);
 
     private static bool IsBuiltInOwner(ExtensionId owner) =>
         owner == WorkbenchOwner || owner == ApplicationOwner;

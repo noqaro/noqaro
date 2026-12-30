@@ -27,7 +27,7 @@ public static class InfrastructureServiceCollectionExtensions
                     sp.GetRequiredService<ISettings>().Get(sp.GetRequiredService<BuiltInHostSettings>().WorkspaceSearchMaxEntries),
                 physicalRejectedReasonFormatter: limit =>
                     sp.GetRequiredService<ILocalization>().Format(
-                        $"{HostContract.WorkbenchOwnerId}:workspace-search-limit-exceeded",
+                        L10n.WorkspaceSearchLimitExceeded,
                         ("limit", limit.ToString("N0"))),
                 preferredProvidersGetter: () =>
                     sp.GetRequiredService<BuiltInHostSettings>().FileSystemProviders is { } fsProviders
@@ -36,15 +36,17 @@ public static class InfrastructureServiceCollectionExtensions
                 preferredProvidersSetter: (updated, ct) =>
                     sp.GetRequiredService<BuiltInHostSettings>().FileSystemProviders is { } fsProviders
                         ? sp.GetRequiredService<ISettings>().SetAsync(fsProviders, updated, ct)
-                        : Task.CompletedTask));
+                        : Task.CompletedTask,
+                localization: sp.GetService<ILocalization>()));
 
             services.TryAddSingleton(sp =>
             {
                 var metadata = sp.GetRequiredService<ExtensionStateStore>();
+                var localization = sp.GetRequiredService<ILocalization>();
                 return new EnvelopeSecretVault(
                     sp.GetRequiredService<AppHome>(),
                     sp.GetRequiredService<ISecretPromptPort>(),
-                    metadata.ResolveDisplayName,
+                    id => metadata.ResolveDisplayName(id, localization),
                     sp.GetRequiredService<ISettings>(),
                     sp.GetRequiredService<BuiltInHostSettings>().VaultAutoLockTimeout,
                     initialState: sp.GetRequiredService<Hosting.WorkbenchStartupState>().Vault);

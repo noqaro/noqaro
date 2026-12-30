@@ -5,28 +5,15 @@ using R3;
 
 namespace Noqaro.Extensibility;
 
-/// <summary>
-/// Tool window chrome text: a <see cref="LocalizationKey"/> (re-translated when the active locale changes)
-/// or a literal runtime <see cref="string"/>.
-/// </summary>
-public union ToolWindowText(LocalizationKey, string) : IEquatable<ToolWindowText>
-{
-    public bool Equals(ToolWindowText other) => Equals(Value, other.Value);
-    public override bool Equals(object? obj) => obj is ToolWindowText other && Equals(other);
-    public override int GetHashCode() => Value?.GetHashCode() ?? 0;
-    public static bool operator ==(ToolWindowText left, ToolWindowText right) => left.Equals(right);
-    public static bool operator !=(ToolWindowText left, ToolWindowText right) => !left.Equals(right);
-}
-
 public sealed record ToolWindowTab(
     string Id,
-    ToolWindowText Title,
-    ToolWindowText? ToolTip = null,
+    LocalizedText Title,
+    LocalizedText? ToolTip = null,
     bool IsClosable = false,
     bool IsPinned = false,
     bool IsDirty = false);
 
-public sealed record ToolWindowTitleHeader(ToolWindowText? Subtitle = null);
+public sealed record ToolWindowTitleHeader(LocalizedText? Subtitle = null);
 
 public sealed record ToolWindowTabsHeader(
     ImmutableArray<ToolWindowTab> Tabs,
@@ -75,7 +62,7 @@ public sealed class ToolWindowCommandItem
     private readonly Func<CancellationToken, Task>? _asyncInvoker;
 
     internal ToolWindowCommandItem(
-        ToolWindowText title,
+        LocalizedText title,
         ICommand command,
         IconSource icon,
         ShortcutHint? gestureHint,
@@ -89,7 +76,7 @@ public sealed class ToolWindowCommandItem
         _asyncInvoker = asyncInvoker;
     }
 
-    public ToolWindowText Title { get; }
+    public LocalizedText Title { get; }
     public ICommand Command { get; }
     public IconSource Icon { get; }
     public ShortcutHint? GestureHint { get; }
@@ -113,7 +100,7 @@ public sealed class ToolWindowToggleItem
     private readonly Func<bool, CancellationToken, Task> _onToggle;
 
     internal ToolWindowToggleItem(
-        ToolWindowText title,
+        LocalizedText title,
         ReadOnlyReactiveProperty<bool> isChecked,
         Func<bool, CancellationToken, Task> onToggle,
         IconSource icon,
@@ -130,7 +117,7 @@ public sealed class ToolWindowToggleItem
         GestureHint = gestureHint;
     }
 
-    public ToolWindowText Title { get; }
+    public LocalizedText Title { get; }
     public ReadOnlyReactiveProperty<bool> IsChecked { get; }
     public ReadOnlyReactiveProperty<bool> IsEnabled { get; }
     public IconSource Icon { get; }
@@ -172,14 +159,14 @@ public union ToolWindowMenuItem(
 public static class ToolWindowAction
 {
     public static ToolWindowCommandItem Command(
-        ToolWindowText title,
+        LocalizedText title,
         ICommand command,
         IconSource icon = default,
         ShortcutHint? gestureHint = null) =>
         new(title, command, icon, gestureHint);
 
     public static ToolWindowCommandItem Command(
-        ToolWindowText title,
+        LocalizedText title,
         Action execute,
         IconSource icon = default,
         ReadOnlyReactiveProperty<bool>? canExecute = null,
@@ -195,7 +182,7 @@ public static class ToolWindowAction
     }
 
     public static ToolWindowCommandItem Command(
-        ToolWindowText title,
+        LocalizedText title,
         Func<CancellationToken, Task> executeAsync,
         IconSource icon = default,
         ReadOnlyReactiveProperty<bool>? canExecute = null,
@@ -207,7 +194,7 @@ public static class ToolWindowAction
     }
 
     public static ToolWindowToggleItem Toggle(
-        ToolWindowText title,
+        LocalizedText title,
         ReactiveProperty<bool> state,
         IconSource icon = default,
         ReadOnlyReactiveProperty<bool>? isEnabled = null,
@@ -228,7 +215,7 @@ public static class ToolWindowAction
     }
 
     public static ToolWindowToggleItem Toggle(
-        ToolWindowText title,
+        LocalizedText title,
         ReadOnlyReactiveProperty<bool> isChecked,
         Action<bool> onToggle,
         IconSource icon = default,
@@ -250,7 +237,7 @@ public static class ToolWindowAction
     }
 
     public static ToolWindowToggleItem Toggle(
-        ToolWindowText title,
+        LocalizedText title,
         ReadOnlyReactiveProperty<bool> isChecked,
         Func<bool, CancellationToken, Task> onToggleAsync,
         IconSource icon = default,
@@ -358,13 +345,10 @@ public sealed class ToolWindowChrome
             ? DefaultHeader
             : new ToolWindowTitleHeader(subtitle);
 
-    public void SetSubtitle(ToolWindowText subtitle) =>
-        _header.Value = subtitle.Value switch
-        {
-            null => DefaultHeader,
-            string s when string.IsNullOrWhiteSpace(s) => DefaultHeader,
-            _ => new ToolWindowTitleHeader(subtitle)
-        };
+    public void SetSubtitle(LocalizedText subtitle) =>
+        _header.Value = subtitle.IsEmpty
+            ? DefaultHeader
+            : new ToolWindowTitleHeader(subtitle);
 
     public void ClearSubtitle() =>
         _header.Value = DefaultHeader;

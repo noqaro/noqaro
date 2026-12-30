@@ -151,7 +151,7 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
         RefreshLanguageOptions();
     }
 
-    internal string Localize(string key) => _localization[key];
+    internal string Localize(LocalizationKey key) => _localization[key];
 
     public bool IsSystemTheme => SelectedTheme == ThemeMode.System;
     public bool IsLightTheme => SelectedTheme == ThemeMode.Light;

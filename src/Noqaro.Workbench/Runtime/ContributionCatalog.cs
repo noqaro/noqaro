@@ -50,13 +50,36 @@ public sealed class ContributionCatalog
     public static ContributionDiagnosticEntry Create(
         ContributionKind kind,
         string id,
+        ScopedLocalizationKey displayNameKey,
+        IEnumerable<string> summarySegments,
+        Assembly assembly,
+        Assembly builtInAssembly,
+        string implementationType,
+        string contract,
+        IEnumerable<ContributionDetailProperty> properties) =>
+        Create(
+            kind,
+            id,
+            displayNameKey.ToString(),
+            summarySegments,
+            assembly,
+            builtInAssembly,
+            implementationType,
+            contract,
+            properties,
+            displayNameKey);
+
+    public static ContributionDiagnosticEntry Create(
+        ContributionKind kind,
+        string id,
         string displayName,
         IEnumerable<string> summarySegments,
         Assembly assembly,
         Assembly builtInAssembly,
         string implementationType,
         string contract,
-        IEnumerable<ContributionDetailProperty> properties)
+        IEnumerable<ContributionDetailProperty> properties,
+        ScopedLocalizationKey? displayNameKey = null)
     {
         var assemblyName = assembly.GetName().Name ?? assembly.FullName ?? "Unknown";
         var assemblyVersion = assembly.GetName().Version?.ToString() ?? "0.0.0.0";
@@ -80,7 +103,8 @@ public sealed class ContributionCatalog
             isHost,
             implementationType,
             contract,
-            detailList.ToImmutable());
+            detailList.ToImmutable(),
+            displayNameKey);
     }
 
     public static string FormatTypeName(Type type)

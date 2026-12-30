@@ -1,5 +1,6 @@
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Documents;
+using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.FileSystem;
 using Noqaro.Workbench.Shell.Dialogs;
 using Noqaro.Workbench.Shell.Pickers;
@@ -16,7 +17,8 @@ internal sealed class DocumentSaveWorkflow(
     IWorkbenchPrompts prompts,
     FileSystemRegistry fileSystems,
     VfsResourceStorage resourceStorage,
-    ILocalization localization)
+    ILocalization localization,
+    ContributionRegistry? contributions = null)
 {
     public async Task<bool> SaveTabAsync(
         DocumentTab tab,
@@ -50,7 +52,7 @@ internal sealed class DocumentSaveWorkflow(
 
     public async Task<bool> SaveTabAsAsync(DocumentTab tab, CancellationToken cancellationToken = default)
     {
-        var suggestedTarget = ResolveSuggestedSaveTarget(tab.Resource);
+        var suggestedTarget = ResolveSuggestedSaveTarget(tab.Resource, tab.EditorId);
         var picked = await pathPicker.PickAsync(
             new PathPickerRequest(
                 localization.EditorPickerSaveAs(tab.Title),
@@ -183,14 +185,17 @@ internal sealed class DocumentSaveWorkflow(
         }
     }
 
-    private ResourceUri ResolveSuggestedSaveTarget(ResourceUri current)
+    private ResourceUri ResolveSuggestedSaveTarget(ResourceUri current, EditorId editorId)
     {
         if (current.Scheme != ResourceScheme.Untitled)
             return current;
 
         var fileName = current.Path.GetName();
+        var defaultExt = ResolveSimpleExtensionForEditor(editorId) ?? ".txt";
         if (string.IsNullOrWhiteSpace(fileName))
-            fileName = "Untitled.txt";
+            fileName = "Untitled" + defaultExt;
+        else if (!Path.HasExtension(fileName))
+            fileName += defaultExt;
 
         var mounts = workspacePolicy.HostState.Mounts;
         var firstMount = mounts.FirstOrDefault(m => m.ResolvedSource is { } r && r.Scheme == ResourceScheme.File)
@@ -203,5 +208,28 @@ internal sealed class DocumentSaveWorkflow(
             return ResourceUri.File(fileSystems.FromLocalPath(homeDir).Path / fileName);
 
         return ResourceUri.File(UPath.Root / fileName);
+    }
+
+    private string? ResolveSimpleExtensionForEditor(EditorId editorId)
+    {
+        if (contributions is null)
+            return null;
+
+        foreach (var assoc in contributions.Current.Associations)
+        {
+            if (assoc.EditorId != editorId)
+                continue;
+
+            var pattern = assoc.Pattern;
+            if (pattern.StartsWith("*.", StringComparison.Ordinal) &&
+                pattern.Length > 2 &&
+                pattern.AsSpan(2).IndexOfAny('*', '?', '[') < 0 &&
+                pattern.AsSpan(2).IndexOfAny('/', '\\') < 0)
+            {
+                return pattern[1..];
+            }
+        }
+
+        return null;
     }
 }

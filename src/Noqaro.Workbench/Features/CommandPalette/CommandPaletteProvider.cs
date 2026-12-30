@@ -77,7 +77,7 @@ internal sealed class CommandPaletteProvider : IPaletteProvider
                 Scope: CommandPaletteScope.Commands,
                 KindLabel: scopeBadgeLabel,
                 Title: _localization[command.Title],
-                Subtitle: command.Description is null ? null : _localization[command.Description],
+                Subtitle: command.Description is { } desc ? _localization[desc] : null,
                 ShortcutGesture: _keyBindings.GetGestureText(command.Id),
                 Icon: command.Icon.Or(IntellijIcons.General.RunAnything),
                 ExecuteAsync: () => _commands.ExecuteAsync(command.Id),

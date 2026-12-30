@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -8,6 +9,110 @@ using NuGet.Versioning;
 using Noqaro.Extensibility;
 
 namespace Noqaro.Workbench.Primitives;
+
+internal sealed class ScopedLocalizationKeyJsonConverter : JsonConverter<ScopedLocalizationKey>
+{
+    public override ScopedLocalizationKey Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        var raw = reader.GetString();
+        return ScopedLocalizationKey.TryParse(raw, out var key)
+            ? key
+            : throw new JsonException($"Invalid scoped localization key '{raw}'. Expected '<owner>/<key>'.");
+    }
+
+    public override void Write(Utf8JsonWriter writer, ScopedLocalizationKey value, JsonSerializerOptions options) =>
+        writer.WriteStringValue(value.ToString());
+}
+
+[JsonConverter(typeof(ScopedLocalizationKeyJsonConverter))]
+public readonly record struct ScopedLocalizationKey : IComparable<ScopedLocalizationKey>
+{
+    public ScopedLocalizationKey(ExtensionId owner, LocalizationKey key)
+    {
+        if (!owner.IsInitialized)
+            throw new ArgumentException("ScopedLocalizationKey requires an initialized ExtensionId.", nameof(owner));
+        if (!key.IsInitialized)
+            throw new ArgumentException("ScopedLocalizationKey requires an initialized LocalizationKey.", nameof(key));
+
+        Owner = owner;
+        Key = key;
+    }
+
+    public ScopedLocalizationKey(ExtensionId owner, string localKey)
+        : this(owner, new LocalizationKey(localKey))
+    {
+    }
+
+    public ExtensionId Owner { get; }
+    public LocalizationKey Key { get; }
+    public bool IsInitialized => Owner.IsInitialized && Key.IsInitialized;
+
+    public static ScopedLocalizationKey Parse(string value) =>
+        TryParse(value, out var result)
+            ? result
+            : throw new FormatException($"Invalid scoped localization key '{value}'. Expected '<owner>/<key>'.");
+
+    public static bool TryParse([NotNullWhen(true)] string? value, out ScopedLocalizationKey result)
+    {
+        if (!string.IsNullOrWhiteSpace(value) &&
+            IdentifierGrammar.TrySplit(value, out var ownerText, out var localKey) &&
+            ExtensionId.TryParse(ownerText, null, out var owner) &&
+            LocalizationKey.TryCreate(localKey, out var key))
+        {
+            result = new ScopedLocalizationKey(owner, key);
+            return true;
+        }
+
+        result = default;
+        return false;
+    }
+
+    public int CompareTo(ScopedLocalizationKey other)
+    {
+        var c = Owner.CompareTo(other.Owner);
+        return c != 0 ? c : Key.CompareTo(other.Key);
+    }
+
+    public override string ToString() => IsInitialized ? $"{Owner.Value}/{Key.Value}" : string.Empty;
+}
+
+public static class HostLocalizationExtensions
+{
+    extension(ILocalization localization)
+    {
+        public string this[ScopedLocalizationKey key] =>
+            localization is Noqaro.Workbench.Localization.LocalizationService service
+                ? service[key]
+                : (key.Key.IsInitialized ? localization[key.Key] : string.Empty);
+
+        public string Format(ScopedLocalizationKey key, params ReadOnlySpan<(string Name, FluentArg Value)> args) =>
+            localization is Noqaro.Workbench.Localization.LocalizationService service
+                ? service.Format(key, args)
+                : (key.Key.IsInitialized ? localization.Format(key.Key, args) : string.Empty);
+
+        public bool TryFormat(
+            ScopedLocalizationKey key,
+            ReadOnlySpan<(string Name, FluentArg Value)> args,
+            [NotNullWhen(true)] out string? result)
+        {
+            if (localization is Noqaro.Workbench.Localization.LocalizationService service)
+                return service.TryFormat(key, args, out result);
+
+            if (key.Key.IsInitialized)
+                return localization.TryFormat(key.Key, args, out result);
+
+            result = null;
+            return false;
+        }
+
+        public string Resolve(ExtensionId owner, LocalizedText text) => text.Value switch
+        {
+            LocalizationKey key when key.IsInitialized => localization[new ScopedLocalizationKey(owner, key)],
+            string literal => literal,
+            _ => string.Empty
+        };
+    }
+}
 
 public static class HostContract
 {
@@ -66,8 +171,8 @@ public static class HostContract
 [Equatable]
 public sealed partial record CommandDescriptor(
     CommandId Id,
-    string Title,
-    string? Description = null,
+    ScopedLocalizationKey Title,
+    ScopedLocalizationKey? Description = null,
     IconSource Icon = default,
     int Order = 0,
     ImmutableArray<string> KeyBindings = default,
@@ -84,23 +189,23 @@ public sealed record SettingDeclaration(SettingId Id);
 
 public sealed record ToolWindowEntry(
     ToolWindowId Id,
-    string Title,
+    ScopedLocalizationKey Title,
     ToolWindowLocation Location,
     IconSource Icon = default,
     int Order = 0,
     bool IsVisibleByDefault = false,
-    string? Description = null);
+    ScopedLocalizationKey? Description = null);
 
 public sealed record SettingsPageEntry(
     SettingsPageId Id,
-    string Title,
-    string Description,
+    ScopedLocalizationKey Title,
+    ScopedLocalizationKey Description,
     SettingsPageLayout Layout = SettingsPageLayout.Scrollable,
     int Order = 0);
 
 public sealed record DocumentEntry(
     DocumentModelId Id,
-    string DisplayName);
+    ScopedLocalizationKey DisplayName);
 
 public sealed record DocumentAssociationEntry(
     EditorId EditorId,
@@ -109,29 +214,29 @@ public sealed record DocumentAssociationEntry(
 public sealed record EditorEntry(
     EditorId Id,
     DocumentModelId ModelId,
-    string DisplayName,
+    ScopedLocalizationKey DisplayName,
     bool SupportsConcurrentEditors = false,
     IconSource Icon = default);
 
 public sealed record FileSystemEntry(
     ResourceScheme Scheme,
-    string DisplayName,
+    ScopedLocalizationKey DisplayName,
     IconSource Icon = default);
 
 public sealed record ViewTabEntry(
     ViewTabId Id,
-    string Title,
+    ScopedLocalizationKey Title,
     IconSource Icon = default);
 
 public sealed record ContextualToolWindowEntry(
     ContextualToolWindowId Id,
-    string Title,
+    ScopedLocalizationKey Title,
     IconSource Icon = default,
     int Order = 0);
 
 public sealed record AccountProviderEntry(
     AccountProviderId Id,
-    string DisplayName,
+    ScopedLocalizationKey DisplayName,
     bool SupportsMultipleAccounts = false,
     IconSource Icon = default);
 
@@ -220,26 +325,26 @@ public static class ExtensionManifestJson
 [Equatable]
 public sealed partial record ExtensionDependency(
     ExtensionId Id,
-    string Reason);
+    ScopedLocalizationKey Reason);
 
 [Equatable]
 public sealed partial record ExtensionRecommendation(
     ExtensionId Id,
-    string Reason);
+    ScopedLocalizationKey Reason);
 
 [Equatable]
 public sealed partial record ExtensionManifest(
     int SchemaVersion,
     ExtensionId Id,
     string Version,
-    string DisplayName,
+    ScopedLocalizationKey DisplayName,
     string Publisher,
     string License,
     string Support,
     string SdkRange,
     string EntryAssembly,
     string? EntryPointType = null,
-    string? Description = null,
+    ScopedLocalizationKey? Description = null,
     string? HomepageUrl = null,
     string? ReadmeRelativePath = null,
     string? TermsRelativePath = null,
@@ -292,6 +397,9 @@ public static class ExtensionCompatibilityEvaluator
         if (!manifest.Id.IsInitialized)
             return new InvalidExtensionManifest("Extension manifest must declare a valid extension ID.");
 
+        if (!manifest.DisplayName.IsInitialized)
+            return new InvalidExtensionManifest("Extension manifest must declare a valid DisplayName localization key.");
+
         if (string.IsNullOrWhiteSpace(manifest.Version) || !NuGetVersion.TryParse(manifest.Version, out _))
             return new InvalidExtensionManifest($"Invalid extension version '{manifest.Version}'.");
 
@@ -341,7 +449,7 @@ public static class ExtensionCompatibilityEvaluator
                 return new InvalidExtensionManifest($"Extension '{manifest.Id}' cannot depend on itself.");
             if (!seenRelated.Add(dep.Id))
                 return new InvalidExtensionManifest($"Extension '{manifest.Id}' declares duplicate dependency or recommendation '{dep.Id}'.");
-            if (string.IsNullOrWhiteSpace(dep.Reason) || dep.Reason.Any(char.IsControl))
+            if (!dep.Reason.IsInitialized)
                 return new InvalidExtensionManifest($"Extension dependency '{dep.Id}' must declare a valid Reason localization key.");
         }
 
@@ -353,7 +461,7 @@ public static class ExtensionCompatibilityEvaluator
                 return new InvalidExtensionManifest($"Extension '{manifest.Id}' cannot recommend itself.");
             if (!seenRelated.Add(rec.Id))
                 return new InvalidExtensionManifest($"Extension '{manifest.Id}' declares duplicate dependency or recommendation '{rec.Id}'.");
-            if (string.IsNullOrWhiteSpace(rec.Reason) || rec.Reason.Any(char.IsControl))
+            if (!rec.Reason.IsInitialized)
                 return new InvalidExtensionManifest($"Extension recommendation '{rec.Id}' must declare a valid Reason localization key.");
         }
 

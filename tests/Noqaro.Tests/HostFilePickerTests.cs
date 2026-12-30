@@ -35,9 +35,10 @@ public sealed class HostFilePickerTests
         registry.Register(new ResourceScheme("mem"), mem);
 
         ResourceUri? target = null;
+        var testOwner = new ExtensionId("acme.test");
         var picker = new HostFilePicker(
-            new ExtensionId("acme.test"),
-            "Acme Test",
+            testOwner,
+            new ScopedLocalizationKey(testOwner, "acme-test"),
             new StubFilePickerPort(() => target),
             registry);
 

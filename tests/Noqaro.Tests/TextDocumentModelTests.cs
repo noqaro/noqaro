@@ -16,7 +16,7 @@ public sealed class TextDocumentModelTests
     private sealed class NoopHostCallbacks : IDocumentHostCallbacks
     {
         public static NoopHostCallbacks Instance { get; } = new();
-        public void SetTitle(string? customTitle) { }
+        public void SetTitle(LocalizedText? customTitle) { }
         public void SetContentReadOnly(bool isReadOnly) { }
     }
 

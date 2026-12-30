@@ -263,7 +263,7 @@ internal sealed partial class ExtensionsViewModel : ViewModelBase, IViewTab, IDi
                 continue;
 
             var localizedName = _localization[entry.DisplayName];
-            var localizedDesc = entry.Manifest.Description is null ? null : _localization[entry.Manifest.Description];
+            var localizedDesc = entry.Manifest.Description is { } desc ? _localization[desc] : null;
 
             if (!string.IsNullOrEmpty(query) &&
                 !localizedName.Contains(query, StringComparison.OrdinalIgnoreCase) &&

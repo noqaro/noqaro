@@ -32,8 +32,8 @@ public sealed class EditorResolverTests
 
         var registry = new ContributionRegistry();
         registry.MountAll([
-            CreateEditorSet(extA, modelA, editorA, "Markdown Preview", "Acme Markdown", ["*.md"]),
-            CreateEditorSet(extB, modelB, editorB, "MindMap Canvas", "Beta MindMap", ["*.md"])
+            CreateEditorSet(extA, modelA, editorA, "markdown-preview", "acme-markdown", ["*.md"]),
+            CreateEditorSet(extB, modelB, editorB, "mindmap-canvas", "beta-mindmap", ["*.md"])
         ]);
 
         var settings = new InMemorySettings();
@@ -91,7 +91,8 @@ public sealed class EditorResolverTests
         var rawEditor = new EditorId("samples.todo-editor/raw");
         var dummyAdapter = CreateAdapter<CreatableTextDocument, PlainStringFormat, string>(ext);
 
-        var origin = ContributionOrigin.Extension(ext, "Todo Sample");
+        var origin = ContributionOrigin.Extension(ext, new LocalizationKey("todo-sample"));
+        var todoKey = new ScopedLocalizationKey(ext, "todo");
         var set = new ExtensionContributionSet(
             ext,
             Commands: [],
@@ -101,7 +102,7 @@ public sealed class EditorResolverTests
             Documents:
             [
                 new DocumentContributionItem(
-                    new DocumentModelDescriptor(sharedModel, "Todo", origin),
+                    new DocumentModelDescriptor(sharedModel, todoKey, origin),
                     typeof(CreatableTextDocument),
                     typeof(PlainStringFormat),
                     typeof(string),
@@ -116,10 +117,10 @@ public sealed class EditorResolverTests
             Editors:
             [
                 new EditorContributionItem(
-                    new EditorDescriptor(sharedModel, boardEditor, "Todo", "Todo Board", origin, SupportsConcurrentEditors: true),
+                    new EditorDescriptor(sharedModel, boardEditor, todoKey, new ScopedLocalizationKey(ext, "todo-board"), origin, SupportsConcurrentEditors: true),
                     typeof(object)),
                 new EditorContributionItem(
-                    new EditorDescriptor(sharedModel, rawEditor, "Todo", "Todo Raw", origin, SupportsConcurrentEditors: true),
+                    new EditorDescriptor(sharedModel, rawEditor, todoKey, new ScopedLocalizationKey(ext, "todo-raw"), origin, SupportsConcurrentEditors: true),
                     typeof(object))
             ],
             Diagnostics: []);
@@ -153,8 +154,8 @@ public sealed class EditorResolverTests
 
         var registry = new ContributionRegistry();
         registry.MountAll([
-            CreateEditorSet(viewerExt, viewerModel, viewerEditor, "Image Viewer", "Viewer", ["*.txt"], canCreateNew: false),
-            CreateEditorSet(editorExt, notesModel, notesEditor, "Text Editor", "Notes", ["*.txt"], canCreateNew: true)
+            CreateEditorSet(viewerExt, viewerModel, viewerEditor, "image-viewer", "viewer", ["*.txt"], canCreateNew: false),
+            CreateEditorSet(editorExt, notesModel, notesEditor, "text-editor", "notes", ["*.txt"], canCreateNew: true)
         ]);
 
         var associations = new EditorAssociations(new InMemorySettings(), RulesSetting);
@@ -201,19 +202,19 @@ public sealed class EditorResolverTests
                 Documents =
                 [
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(creatableId, "Text", ContributionOrigin.Extension(ext, "Test"), CanCreateNew: true),
+                        new DocumentModelDescriptor(creatableId, new ScopedLocalizationKey(ext, "text"), ContributionOrigin.Extension(ext, new LocalizationKey("test")), CanCreateNew: true),
                         typeof(CreatableTextDocument),
                         typeof(PlainStringFormat),
                         typeof(string),
                         creatableAdapter,
-                        sp => new DocumentSessionFactory(creatableAdapter, sp, storage, "Text")),
+                        sp => new DocumentSessionFactory(creatableAdapter, sp, storage, new ScopedLocalizationKey(ext, "text"))),
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(readOnlyId, "Viewer", ContributionOrigin.Extension(ext, "Test"), CanCreateNew: false),
+                        new DocumentModelDescriptor(readOnlyId, new ScopedLocalizationKey(ext, "viewer"), ContributionOrigin.Extension(ext, new LocalizationKey("test")), CanCreateNew: false),
                         typeof(ReadOnlyViewerDocument),
                         typeof(PlainStringFormat),
                         typeof(string),
                         viewerAdapter,
-                        sp => new DocumentSessionFactory(viewerAdapter, sp, storage, "Viewer"))
+                        sp => new DocumentSessionFactory(viewerAdapter, sp, storage, new ScopedLocalizationKey(ext, "viewer")))
                 ]
             });
 
@@ -371,7 +372,8 @@ public sealed class EditorResolverTests
             ? CreateAdapter<CreatableTextDocument, PlainStringFormat, string>(owner)
             : CreateAdapter<ReadOnlyViewerDocument, PlainStringFormat, string>(owner);
 
-        var origin = ContributionOrigin.Extension(owner, source);
+        var origin = ContributionOrigin.Extension(owner, new LocalizationKey(source));
+        var sourceKey = new ScopedLocalizationKey(owner, source);
         return new(
             owner,
             Commands: [],
@@ -381,7 +383,7 @@ public sealed class EditorResolverTests
             Documents:
             [
                 new DocumentContributionItem(
-                    new DocumentModelDescriptor(modelId, source, origin, CanCreateNew: canCreateNew),
+                    new DocumentModelDescriptor(modelId, sourceKey, origin, CanCreateNew: canCreateNew),
                     canCreateNew ? typeof(CreatableTextDocument) : typeof(ReadOnlyViewerDocument),
                     typeof(PlainStringFormat),
                     typeof(string),
@@ -392,7 +394,7 @@ public sealed class EditorResolverTests
             Editors:
             [
                 new EditorContributionItem(
-                    new EditorDescriptor(modelId, editorId, source, editorName, origin, CanCreateNew: canCreateNew),
+                    new EditorDescriptor(modelId, editorId, sourceKey, new ScopedLocalizationKey(owner, editorName), origin, CanCreateNew: canCreateNew),
                     typeof(object))
             ],
             Diagnostics: []);

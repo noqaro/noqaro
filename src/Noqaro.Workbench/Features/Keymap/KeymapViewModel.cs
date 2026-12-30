@@ -288,6 +288,7 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
     private readonly WorkbenchTabHost? _tabHost;
     private readonly ProductIdentity? _product;
     private readonly IUiDispatcher _ui;
+    private readonly ExtensionStateStore? _extensions;
     private readonly IDisposable _bindingsSubscription;
     private readonly IDisposable _contributionSubscription;
     private readonly IDisposable? _targetSubscription;
@@ -404,7 +405,8 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
         IDialogs? dialogs = null,
         ICommandTargetProvider? targetProvider = null,
         WorkbenchTabHost? tabHost = null,
-        ProductIdentity? product = null)
+        ProductIdentity? product = null,
+        ExtensionStateStore? extensions = null)
         : base(localization, ui ?? ImmediateUiDispatcher.Instance)
     {
         _keyBindings = keyBindings;
@@ -415,6 +417,7 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
         _targetProvider = targetProvider;
         _tabHost = tabHost;
         _product = product;
+        _extensions = extensions;
         _ui = ui ?? ImmediateUiDispatcher.Instance;
 
         RecordingHint = _localization[L10n.ShortcutsHintInitial];
@@ -611,8 +614,13 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
         }
     }
 
-    private string ResolveText(string? keyOrText, string fallback) =>
-        string.IsNullOrWhiteSpace(keyOrText) ? fallback : _localization[keyOrText];
+    private string ResolveText(ScopedLocalizationKey? key, string fallback) =>
+        key is { IsInitialized: true } k ? _localization[k] : fallback;
+
+    private string ResolveOwnerSubtitle(ExtensionId owner) =>
+        owner == HostContract.WorkbenchOwner
+            ? (_product?.DisplayName ?? "Noqaro")
+            : (_extensions?.ResolveDisplayName(owner, _localization) ?? owner.Value);
 
     private void RebuildCommands(ContributionSnapshot snapshot)
     {
@@ -1370,7 +1378,7 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
             foreach (var command in scopeCommands)
             {
                 var commandTitle = ResolveText(command.Title, command.Id.Value);
-                var commandDesc = command.Description is null ? null : _localization[command.Description];
+                var commandDesc = command.Description is { } desc ? _localization[desc] : null;
 
                 var hasSeq = map.ByCommand.TryGetValue(command.Id, out var activeSeq);
                 var gesture = hasSeq ? activeSeq.Format() : null;
@@ -1600,12 +1608,12 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
                     var isBuiltIn = viewTabId.Owner == HostContract.WorkbenchOwner;
                     return (
                         ResolveText(viewTab.Entry.Title, viewTabId.LocalName),
-                        viewTabId.Owner.Value,
+                        ResolveOwnerSubtitle(viewTabId.Owner),
                         viewTab.Entry.Icon.Or(IntellijIcons.General.Layout),
                         isBuiltIn);
                 }
 
-                return (viewTabId.LocalName, viewTabId.Owner.Value, IntellijIcons.General.Layout, viewTabId.Owner == HostContract.WorkbenchOwner);
+                return (viewTabId.LocalName, ResolveOwnerSubtitle(viewTabId.Owner), IntellijIcons.General.Layout, viewTabId.Owner == HostContract.WorkbenchOwner);
 
             case ToolWindowCommandScope(var twId):
                 if (snapshot.TryGetToolWindow(twId, out var tw))
@@ -1613,12 +1621,12 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
                     var isBuiltIn = twId.Owner == HostContract.WorkbenchOwner;
                     return (
                         ResolveText(tw.Entry.Title, twId.LocalName),
-                        twId.Owner.Value,
+                        ResolveOwnerSubtitle(twId.Owner),
                         tw.Entry.Icon.Or(IntellijIcons.General.Layout),
                         isBuiltIn);
                 }
 
-                return (twId.LocalName, twId.Owner.Value, IntellijIcons.General.Layout, twId.Owner == HostContract.WorkbenchOwner);
+                return (twId.LocalName, ResolveOwnerSubtitle(twId.Owner), IntellijIcons.General.Layout, twId.Owner == HostContract.WorkbenchOwner);
 
             case ContextualToolWindowCommandScope(var ctxId):
                 if (snapshot.TryGetContextualToolWindow(ctxId, out var ctx))
@@ -1626,12 +1634,12 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
                     var isBuiltIn = ctxId.Owner == HostContract.WorkbenchOwner;
                     return (
                         ResolveText(ctx.Entry.Title, ctxId.LocalName),
-                        ctxId.Owner.Value,
+                        ResolveOwnerSubtitle(ctxId.Owner),
                         ctx.Entry.Icon.Or(IntellijIcons.General.Layout),
                         isBuiltIn);
                 }
 
-                return (ctxId.LocalName, ctxId.Owner.Value, IntellijIcons.General.Layout, ctxId.Owner == HostContract.WorkbenchOwner);
+                return (ctxId.LocalName, ResolveOwnerSubtitle(ctxId.Owner), IntellijIcons.General.Layout, ctxId.Owner == HostContract.WorkbenchOwner);
 
             default:
                 return (

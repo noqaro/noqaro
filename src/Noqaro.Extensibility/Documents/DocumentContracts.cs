@@ -25,7 +25,7 @@ public interface IDocumentContext
     ReadOnlyReactiveProperty<bool> IsReadOnly { get; }
     CancellationToken Closed { get; }
 
-    void SetTitle(string title);
+    void SetTitle(LocalizedText title);
     void ResetTitle();
     void SetReadOnly(bool isReadOnly);
 }

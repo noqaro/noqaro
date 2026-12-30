@@ -19,7 +19,7 @@ internal sealed class FluentResourceProvider(LocalizationService localization, I
     {
         if (key is LocalizedResourceKey resKey && LocalizationKeyGrammar.IsValidLookupKey(resKey.Key))
         {
-            if (localization.TryFormatForAssembly(resKey.AssemblyName, resKey.Key, [], out var formatted))
+            if (localization.TryFormatForResource(resKey, [], out var formatted))
             {
                 value = formatted;
                 return true;

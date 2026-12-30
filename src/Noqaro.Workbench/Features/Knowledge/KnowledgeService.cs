@@ -256,10 +256,14 @@ internal sealed class KnowledgeService(
 
         (KnowledgeTocNode? prev, KnowledgeTocNode? next) = catalog.Current.FindAdjacentTopics(topicId, locale, uiLocale);
 
+        var ownerDisplayName = record.OwnerDisplayNameKey is { IsInitialized: true } key
+            ? localization[key]
+            : record.OwnerDisplayName;
+
         return new ResolvedKnowledgeTopicContent(
             record.Id,
             record.Owner,
-            record.OwnerDisplayName,
+            ownerDisplayName,
             variant.Meta.DerivedTitle,
             variant.Meta.FrontMatter.Summary,
             variant.Meta.FrontMatter.Keywords,
@@ -430,9 +434,9 @@ internal sealed class KnowledgeService(
 
     private string ResolveCommandTitle(CommandContributionItem item)
     {
-        if (item.Descriptor.Title is { Length: > 0 } key)
+        if (item.Descriptor.Title.IsInitialized)
         {
-            string localized = localization.CreateScoped(item.Descriptor.Id.Owner)[key];
+            string localized = localization[item.Descriptor.Title];
             if (!string.IsNullOrWhiteSpace(localized))
                 return localized;
         }

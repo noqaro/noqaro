@@ -20,6 +20,7 @@ public sealed class FileSystemRegistry : IAsyncDisposable
     private readonly SemaphoreSlim _reconcileGate = new(1, 1);
     private readonly Func<ImmutableDictionary<ResourceScheme, ExtensionId>>? _preferredProvidersGetter;
     private readonly Func<ImmutableDictionary<ResourceScheme, ExtensionId>, CancellationToken, Task>? _preferredProvidersSetter;
+    private readonly ILocalization? _localization;
     private ImmutableDictionary<ResourceScheme, ExtensionId> _fallbackPreferredProviders = ImmutableDictionary<ResourceScheme, ExtensionId>.Empty;
     private readonly Subject<Unit> _changed = new();
     private readonly Subject<(ResourceScheme Scheme, FileSystemConnectionState State)> _connectionStateChanged = new();
@@ -30,10 +31,12 @@ public sealed class FileSystemRegistry : IAsyncDisposable
         Func<int>? physicalMaxSearchEntries = null,
         Func<int, string>? physicalRejectedReasonFormatter = null,
         Func<ImmutableDictionary<ResourceScheme, ExtensionId>>? preferredProvidersGetter = null,
-        Func<ImmutableDictionary<ResourceScheme, ExtensionId>, CancellationToken, Task>? preferredProvidersSetter = null)
+        Func<ImmutableDictionary<ResourceScheme, ExtensionId>, CancellationToken, Task>? preferredProvidersSetter = null,
+        ILocalization? localization = null)
     {
         _preferredProvidersGetter = preferredProvidersGetter;
         _preferredProvidersSetter = preferredProvidersSetter;
+        _localization = localization;
         if (registerBuiltIns)
         {
             var physical = new SearchablePhysicalFileSystem(
@@ -468,7 +471,7 @@ public sealed class FileSystemRegistry : IAsyncDisposable
         return results;
     }
 
-    private static void AppendFavorites(ResourceScheme scheme, IFileSystemAsync fs, List<FileSystemFavorite> results)
+    private void AppendFavorites(ResourceScheme scheme, IFileSystemAsync fs, List<FileSystemFavorite> results)
     {
         if (fs is IFileSystemFavorites favs)
         {
@@ -484,16 +487,19 @@ public sealed class FileSystemRegistry : IAsyncDisposable
         }
     }
 
-    private static void AddPhysicalFavorites(List<FileSystemFavorite> results)
+    private string LocalizePlace(LocalizationKey key, string fallback) =>
+        _localization is not null ? _localization[key] : fallback;
+
+    private void AddPhysicalFavorites(List<FileSystemFavorite> results)
     {
-        TryAddPhysicalFolder(Environment.SpecialFolder.UserProfile, "Home", IntellijIcons.General.Home, results);
-        TryAddPhysicalFolder(Environment.SpecialFolder.DesktopDirectory, "Desktop", IntellijIcons.Nodes.Desktop, results);
-        TryAddPhysicalFolder(Environment.SpecialFolder.MyDocuments, "Documents", IntellijIcons.Nodes.Folder, results);
-        TryAddPhysicalFolder(Environment.SpecialFolder.MyPictures, "Pictures", IntellijIcons.FileTypes.Image, results);
+        TryAddPhysicalFolder(Environment.SpecialFolder.UserProfile, LocalizePlace(L10n.PathPickerPlaceHome, "Home"), IntellijIcons.General.Home, results);
+        TryAddPhysicalFolder(Environment.SpecialFolder.DesktopDirectory, LocalizePlace(L10n.PathPickerPlaceDesktop, "Desktop"), IntellijIcons.Nodes.Desktop, results);
+        TryAddPhysicalFolder(Environment.SpecialFolder.MyDocuments, LocalizePlace(L10n.PathPickerPlaceDocuments, "Documents"), IntellijIcons.Nodes.Folder, results);
+        TryAddPhysicalFolder(Environment.SpecialFolder.MyPictures, LocalizePlace(L10n.PathPickerPlacePictures, "Pictures"), IntellijIcons.FileTypes.Image, results);
 
         var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (!string.IsNullOrWhiteSpace(userProfile))
-            TryAddPhysicalPath(Path.Combine(userProfile, "Downloads"), "Downloads", IntellijIcons.General.Download, results);
+            TryAddPhysicalPath(Path.Combine(userProfile, "Downloads"), LocalizePlace(L10n.PathPickerPlaceDownloads, "Downloads"), IntellijIcons.General.Download, results);
 
         if (OperatingSystem.IsWindows())
         {

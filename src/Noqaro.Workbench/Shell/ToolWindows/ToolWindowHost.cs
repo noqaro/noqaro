@@ -836,7 +836,7 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
         PaneKey = registration.Id;
         PersistenceKey = registration.Id.Value;
         TitleKey = registration.Title;
-        Title = localization is null ? TitleKey : localization[TitleKey];
+        Title = localization is null ? TitleKey.Key.Value : localization[TitleKey];
         Location = registration.Location;
         Icon = registration.Icon.Or(IntellijIcons.General.Layout);
         Order = registration.Order;
@@ -864,7 +864,7 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
         PersistenceKey = registration.Id.Value;
         IsContextual = true;
         TitleKey = registration.Title;
-        Title = localization is null ? TitleKey : localization[TitleKey];
+        Title = localization is null ? TitleKey.Key.Value : localization[TitleKey];
         Location = ToolWindowLocation.Right;
         Icon = registration.Icon.Or(IntellijIcons.General.Layout);
         Order = registration.Order;
@@ -877,7 +877,7 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
     internal object PaneKey { get; }
     internal string PersistenceKey { get; }
     public bool IsContextual { get; }
-    public string TitleKey { get; }
+    public ScopedLocalizationKey TitleKey { get; }
     internal ExtensionId OwnerId => IsContextual ? ContextualId!.Value.Owner : Id.Owner;
 
     [ObservableProperty]
@@ -894,19 +894,20 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
         LocalizationVersion++;
     }
 
-    internal string ResolveText(ToolWindowText text) => text switch
+    internal string ResolveText(LocalizedText text) => text.Value switch
     {
-        LocalizationKey key => LocalizeKey(key),
-        string literal => literal
+        LocalizationKey key when key.IsInitialized => LocalizeKey(key),
+        string literal => literal,
+        _ => string.Empty
     };
 
     private string LocalizeKey(LocalizationKey key)
     {
         if (_scopedLocalization is not null)
-            return _scopedLocalization[key.Value];
-        if (_localization is null)
-            return key.Value;
-        return key.Value.Contains('/') ? _localization[key.Value] : _localization[$"{OwnerId.Value}/{key.Value}"];
+            return _scopedLocalization[key];
+        if (_localization is not null)
+            return _localization[new ScopedLocalizationKey(OwnerId, key)];
+        return key.Value;
     }
 
     private static ILocalization? CreateOwnerLocalization(ILocalization? localization, ExtensionId owner) =>

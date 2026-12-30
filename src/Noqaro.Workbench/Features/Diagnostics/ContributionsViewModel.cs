@@ -355,7 +355,7 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
         {
             SelectedEntry = entry;
             SelectedIdentifier = entry.Id;
-            InspectorTitle = Localize(entry.DisplayName);
+            InspectorTitle = LocalizeEntryDisplayName(entry);
             InspectorSubtitle = string.Empty;
             foreach (var segment in entry.SummarySegments)
             {
@@ -367,7 +367,9 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
             InspectorOrigin = FormatSource(entry.SourceLabel);
             foreach (var prop in entry.Properties)
             {
-                var propValue = IsLocalizableProperty(prop.Key) ? Localize(prop.Value) : prop.Value;
+                var propValue = prop.ValueLocalizationKey is { IsInitialized: true } propKey
+                    ? _localization[propKey]
+                    : (IsLocalizableProperty(prop.Key) ? Localize(prop.Value) : prop.Value);
                 InspectorProperties.Add(new ContributionDetailProperty(prop.Key, propValue));
             }
         }
@@ -387,13 +389,18 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
 
     private ContributionTreeNode CreateLeafNode(ContributionDiagnosticEntry entry) =>
         new(
-            name: Localize(entry.DisplayName),
+            name: LocalizeEntryDisplayName(entry),
             identifier: entry.Id,
             detailSummary: FormatSummary(entry),
             sourceLabel: FormatSource(entry.SourceLabel),
             iconKey: GetKindIconKey(entry.Kind),
             entry: entry,
             isExpanded: false);
+
+    private string LocalizeEntryDisplayName(ContributionDiagnosticEntry entry) =>
+        entry.DisplayNameKey is { IsInitialized: true } key
+            ? _localization[key]
+            : Localize(entry.DisplayName);
 
     private string FormatSummary(ContributionDiagnosticEntry entry) =>
         string.Join(", ", entry.SummarySegments.Select(Localize).Where(static segment => !string.IsNullOrWhiteSpace(segment)));
@@ -403,10 +410,22 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
             ? _product.DisplayName
             : Localize(source);
 
-    private string Localize(string text) =>
-        _localization.TryFormat(text, [], out var localized)
-            ? localized
-            : text;
+    private string Localize(string text)
+    {
+        if (ScopedLocalizationKey.TryParse(text, out var scopedKey) &&
+            _localization.TryFormat(scopedKey, [], out var scopedLocalized))
+        {
+            return scopedLocalized;
+        }
+
+        if (LocalizationKey.TryCreate(text, out var localKey) &&
+            _localization.TryFormat(localKey, [], out var localLocalized))
+        {
+            return localLocalized;
+        }
+
+        return text;
+    }
 
     private static bool IsLocalizableProperty(string propertyName) =>
         propertyName is "Display Name" or "Document" or "Title" or "Description" or "Editor Name";

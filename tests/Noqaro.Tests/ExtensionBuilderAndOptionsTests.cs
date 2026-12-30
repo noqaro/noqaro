@@ -124,7 +124,7 @@ public sealed class ExtensionBuilderAndOptionsTests : IDisposable
 
         var cmd = Assert.Single(builder.RegisteredCommands);
         Assert.Equal(new CommandId("acme.delegates/bump"), cmd.Id);
-        Assert.Equal("cmd-bump", cmd.Title);
+        Assert.Equal(new LocalizationKey("cmd-bump"), cmd.Title);
         Assert.Equal(CommandScope.Workbench, cmd.Scope);
 
         var globalAccessor = Assert.IsType<GlobalCommandAccessor>(cmd.Accessor.Value);

@@ -109,11 +109,11 @@ public sealed class CommandExecutionTests
             new ExtensionId("acme.test"),
             [
                 new CommandContributionItem(
-                    new CommandDescriptor(cmdId, Title: "Toggle", KeyBindings: ["Ctrl+Alt+T"]),
+                    new CommandDescriptor(cmdId, Title: new ScopedLocalizationKey(cmdId.Owner, "toggle"), KeyBindings: ["Ctrl+Alt+T"]),
                     Accessor: new GlobalCommandAccessor(_ => holder.Command),
                     DefaultKeyBinding: shortcut),
                 new CommandContributionItem(
-                    new CommandDescriptor(throwingId, Title: "Throw"),
+                    new CommandDescriptor(throwingId, Title: new ScopedLocalizationKey(throwingId.Owner, "throw")),
                     Accessor: new GlobalCommandAccessor(_ => new ThrowingCanExecuteCommand()))
             ],
             [], [], [], [], [], [], []));
@@ -168,10 +168,10 @@ public sealed class CommandExecutionTests
             new ExtensionId("acme.test"),
             [
                 new CommandContributionItem(
-                    new CommandDescriptor(targetCmdId, Title: "Editor Action", Scope: editorScope),
+                    new CommandDescriptor(targetCmdId, Title: new ScopedLocalizationKey(targetCmdId.Owner, "editor-action"), Scope: editorScope),
                     Accessor: new TargetCommandAccessor(static t => ((FakeEditorTarget)t).ActionCommand)),
                 new CommandContributionItem(
-                    new CommandDescriptor(asyncCmdId, Title: "Async Op"),
+                    new CommandDescriptor(asyncCmdId, Title: new ScopedLocalizationKey(asyncCmdId.Owner, "async-op")),
                     Accessor: new GlobalCommandAccessor(_ => asyncCmd))
             ],
             [], [], [], [], [], [], []));
@@ -238,11 +238,11 @@ public sealed class CommandExecutionTests
                 HostContract.WorkbenchOwner,
                 [
                     new CommandContributionItem(
-                        new CommandDescriptor(wbFindId, "Global Find"),
+                        new CommandDescriptor(wbFindId, new ScopedLocalizationKey(wbFindId.Owner, "global-find")),
                         Accessor: new GlobalCommandAccessor(_ => new RelayCommand(() => log.Add("wb:find"))),
                         DefaultKeyBinding: KeySequence.Parse("Ctrl+F")),
                     new CommandContributionItem(
-                        new CommandDescriptor(wbChordId, "Global Chord"),
+                        new CommandDescriptor(wbChordId, new ScopedLocalizationKey(wbChordId.Owner, "global-chord")),
                         Accessor: new GlobalCommandAccessor(_ => new RelayCommand(() => log.Add("wb:k-z"))),
                         DefaultKeyBinding: KeySequence.Parse("Ctrl+K, Ctrl+Z"))
                 ],
@@ -251,15 +251,15 @@ public sealed class CommandExecutionTests
                 new ExtensionId("acme.alpha"),
                 [
                     new CommandContributionItem(
-                        new CommandDescriptor(edAFindId, "Editor A Find", Scope: editorAScope),
+                        new CommandDescriptor(edAFindId, new ScopedLocalizationKey(edAFindId.Owner, "editor-a-find"), Scope: editorAScope),
                         Accessor: new TargetCommandAccessor(_ => edAFindCmd),
                         DefaultKeyBinding: KeySequence.Parse("Ctrl+F")),
                     new CommandContributionItem(
-                        new CommandDescriptor(edADupId, "Editor A Dup", Scope: editorAScope),
+                        new CommandDescriptor(edADupId, new ScopedLocalizationKey(edADupId.Owner, "editor-a-dup"), Scope: editorAScope),
                         Accessor: new TargetCommandAccessor(_ => new RelayCommand(() => log.Add("edA:dup"))),
                         DefaultKeyBinding: KeySequence.Parse("Ctrl+D")),
                     new CommandContributionItem(
-                        new CommandDescriptor(edAChordId, "Editor A Chord", Scope: editorAScope),
+                        new CommandDescriptor(edAChordId, new ScopedLocalizationKey(edAChordId.Owner, "editor-a-chord"), Scope: editorAScope),
                         Accessor: new TargetCommandAccessor(_ => new RelayCommand(() => log.Add("edA:k-c"))),
                         DefaultKeyBinding: KeySequence.Parse("Ctrl+K, Ctrl+C"))
                 ],
@@ -268,7 +268,7 @@ public sealed class CommandExecutionTests
                 new ExtensionId("acme.beta"),
                 [
                     new CommandContributionItem(
-                        new CommandDescriptor(edBDupId, "Editor B Dup", Scope: editorBScope),
+                        new CommandDescriptor(edBDupId, new ScopedLocalizationKey(edBDupId.Owner, "editor-b-dup"), Scope: editorBScope),
                         Accessor: new TargetCommandAccessor(_ => new RelayCommand(() => log.Add("edB:dup"))),
                         DefaultKeyBinding: KeySequence.Parse("Ctrl+D"))
                 ],
@@ -342,17 +342,17 @@ public sealed class CommandExecutionTests
             new ExtensionContributionSet(
                 new ExtensionId("acme.beta"),
                 [
-                    new CommandContributionItem(new CommandDescriptor(extBCmd, "Beta Save"), DefaultKeyBinding: sharedSeq),
-                    new CommandContributionItem(new CommandDescriptor(extBUniqueCmd, "Beta Unique"), DefaultKeyBinding: uniqueSeq)
+                    new CommandContributionItem(new CommandDescriptor(extBCmd, new ScopedLocalizationKey(extBCmd.Owner, "beta-save")), DefaultKeyBinding: sharedSeq),
+                    new CommandContributionItem(new CommandDescriptor(extBUniqueCmd, new ScopedLocalizationKey(extBUniqueCmd.Owner, "beta-unique")), DefaultKeyBinding: uniqueSeq)
                 ],
                 [], [], [], [], [], [], []),
             new ExtensionContributionSet(
                 new ExtensionId("acme.alpha"),
-                [new CommandContributionItem(new CommandDescriptor(extACmd, "Alpha Save"), DefaultKeyBinding: sharedSeq)],
+                [new CommandContributionItem(new CommandDescriptor(extACmd, new ScopedLocalizationKey(extACmd.Owner, "alpha-save")), DefaultKeyBinding: sharedSeq)],
                 [], [], [], [], [], [], []),
             new ExtensionContributionSet(
                 HostContract.WorkbenchOwner,
-                [new CommandContributionItem(new CommandDescriptor(builtInCmd, "Save"), DefaultKeyBinding: sharedSeq)],
+                [new CommandContributionItem(new CommandDescriptor(builtInCmd, new ScopedLocalizationKey(builtInCmd.Owner, "save")), DefaultKeyBinding: sharedSeq)],
                 [], [], [], [], [], [], [])
         ]);
 

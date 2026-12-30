@@ -15,7 +15,7 @@ using Noqaro.Workbench.Storage;
 namespace Noqaro.Workbench.Extensibility;
 
 public sealed record DocumentRegistrationMetadata(
-    string DisplayName,
+    ScopedLocalizationKey DisplayName,
     Type DocumentType,
     Type FormatType,
     Type ContentType,
@@ -278,8 +278,9 @@ public static class ContributionRegistration
         foreach (var doc in module.Documents)
         {
             var canCreateNew = doc.Adapter.CanCreateNew;
+            var docDisplayName = new ScopedLocalizationKey(ownerId, doc.DisplayName);
             var registration = new DocumentRegistrationMetadata(
-                doc.DisplayName,
+                docDisplayName,
                 doc.DocumentType,
                 doc.FormatType,
                 doc.ContentType,
@@ -288,7 +289,7 @@ public static class ContributionRegistration
             if (!documents.TryAdd(doc.Id, registration))
                 throw new InvalidOperationException($"Duplicate document model '{doc.Id}'.");
 
-            var descriptor = new DocumentModelDescriptor(doc.Id, doc.DisplayName, origin, canCreateNew);
+            var descriptor = new DocumentModelDescriptor(doc.Id, docDisplayName, origin, canCreateNew);
 
             DocumentSessionFactory CreateSessionFactory(IServiceProvider hostServices)
             {
@@ -296,13 +297,15 @@ public static class ContributionRegistration
                 var storage = hostServices.GetRequiredService<VfsResourceStorage>();
                 var accessPolicy = hostServices.GetService<WorkspaceAccessPolicy>();
                 var ui = hostServices.GetService<IUiDispatcher>();
+                var localization = hostServices.GetService<ILocalization>();
                 return new DocumentSessionFactory(
                     doc.Adapter,
                     extProvider,
                     storage,
-                    doc.DisplayName,
+                    docDisplayName,
                     accessPolicy,
-                    ui);
+                    ui,
+                    localization);
             }
 
             collector.AddDocument(ownerId, new DocumentContributionItem(
@@ -316,7 +319,7 @@ public static class ContributionRegistration
             collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
                 ContributionKind.Document,
                 doc.Id.Value,
-                doc.DisplayName,
+                docDisplayName,
                 [doc.Id.Value],
                 assembly,
                 builtInAssembly,
@@ -324,7 +327,7 @@ public static class ContributionRegistration
                 $"IDocument<{ContributionCatalog.FormatTypeName(doc.ContentType)}>",
                 [
                     new ContributionDetailProperty("Model ID", doc.Id.Value),
-                    new ContributionDetailProperty("Display Name", doc.DisplayName),
+                    new ContributionDetailProperty("Display Name", docDisplayName),
                     new ContributionDetailProperty("Document Type", ContributionCatalog.FormatTypeName(doc.DocumentType)),
                     new ContributionDetailProperty("Format Type", ContributionCatalog.FormatTypeName(doc.FormatType)),
                     new ContributionDetailProperty("Content Type", ContributionCatalog.FormatTypeName(doc.ContentType))
@@ -375,17 +378,20 @@ public static class ContributionRegistration
 
         foreach (var p in module.SettingsPages)
         {
-            var page = new SettingsPageEntry(p.Id, p.Title.Trim(), p.Description.Trim(), p.Layout, p.Order);
+            var pageOwner = p.Id.Owner;
+            var pageTitle = new ScopedLocalizationKey(pageOwner, p.Title);
+            var pageDesc = new ScopedLocalizationKey(pageOwner, p.Description);
+            var page = new SettingsPageEntry(p.Id, pageTitle, pageDesc, p.Layout, p.Order);
             Func<IServiceProvider, ISettingsPageContext, ViewActivation> factory =
                 (sp, context) => p.Factory(selectContributionProvider(sp), context);
             var item = new SettingsPageContributionItem(page, p.ViewModelType, ViewFactory: factory);
 
-            collector.AddSettingsPage(p.Id.Owner, item);
-            collector.AddDiagnostic(p.Id.Owner, ContributionCatalog.Create(
+            collector.AddSettingsPage(pageOwner, item);
+            collector.AddDiagnostic(pageOwner, ContributionCatalog.Create(
                 ContributionKind.SettingsPage,
                 page.Id.Value,
                 page.Title,
-                [page.Description],
+                [page.Description.ToString()],
                 assembly,
                 builtInAssembly,
                 p.ViewModelType.FullName ?? p.ViewModelType.Name,
@@ -415,6 +421,7 @@ public static class ContributionRegistration
                     throw new InvalidOperationException($"Invalid file association pattern '{pattern}' on '{ed.SessionType.FullName}'.");
 
                 var association = new EditorAssociationDescriptor(ed.Id, pattern, origin);
+                var editorDisplayName = new ScopedLocalizationKey(ownerId, ed.DisplayName);
                 collector.AddAssociation(ownerId, association);
                 collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
                     ContributionKind.DocumentAssociation,
@@ -428,7 +435,7 @@ public static class ContributionRegistration
                     [
                         new ContributionDetailProperty("Pattern", association.Pattern),
                         new ContributionDetailProperty("Editor", ed.Id.Value),
-                        new ContributionDetailProperty("Display Name", ed.DisplayName)
+                        new ContributionDetailProperty("Display Name", editorDisplayName)
                     ]));
             }
         }
@@ -444,7 +451,8 @@ public static class ContributionRegistration
             if (!viewTabIds.Add(vt.Id))
                 throw new InvalidOperationException($"Duplicate view tab ID '{vt.Id}'.");
 
-            var entry = new ViewTabEntry(vt.Id, vt.Title, vt.Icon);
+            var vtTitle = new ScopedLocalizationKey(ownerId, vt.Title);
+            var entry = new ViewTabEntry(vt.Id, vtTitle, vt.Icon);
             collector.AddViewTab(ownerId, new ViewTabContributionItem(
                 entry,
                 vt.ViewModelType,
@@ -453,7 +461,7 @@ public static class ContributionRegistration
             collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
                 ContributionKind.ViewTab,
                 vt.Id.Value,
-                vt.Title,
+                vtTitle,
                 [$"virtual:/{vt.Id.Value}"],
                 assembly,
                 builtInAssembly,
@@ -461,7 +469,7 @@ public static class ContributionRegistration
                 vt.ViewType.Name,
                 [
                     new ContributionDetailProperty("Id", vt.Id.Value),
-                    new ContributionDetailProperty("Title", vt.Title),
+                    new ContributionDetailProperty("Title", vtTitle),
                     new ContributionDetailProperty("Icon", vt.Icon.ToDisplayString())
                 ]));
         }
@@ -474,7 +482,8 @@ public static class ContributionRegistration
             if (!contextualToolWindowIds.Add(tab.Id))
                 throw new InvalidOperationException($"Duplicate contextual tool window ID '{tab.Id}'.");
 
-            var entry = new ContextualToolWindowEntry(tab.Id, tab.Title, tab.Icon, tab.Order);
+            var tabTitle = new ScopedLocalizationKey(ownerId, tab.Title);
+            var entry = new ContextualToolWindowEntry(tab.Id, tabTitle, tab.Icon, tab.Order);
             collector.AddContextualToolWindow(ownerId, new ContextualToolWindowContributionItem(
                 entry,
                 ownerId,
@@ -485,7 +494,7 @@ public static class ContributionRegistration
             collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
                 ContributionKind.ContextualToolWindow,
                 tab.Id.Value,
-                tab.Title,
+                tabTitle,
                 ["Contextual", "Right"],
                 assembly,
                 builtInAssembly,
@@ -493,7 +502,7 @@ public static class ContributionRegistration
                 tab.ViewType.Name,
                 [
                     new ContributionDetailProperty("Id", tab.Id.Value),
-                    new ContributionDetailProperty("Title", tab.Title),
+                    new ContributionDetailProperty("Title", tabTitle),
                     new ContributionDetailProperty("Icon", tab.Icon.ToDisplayString()),
                     new ContributionDetailProperty("Order", tab.Order.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 ]));
@@ -511,7 +520,7 @@ public static class ContributionRegistration
             if (!perModuleFileSystemSchemes.Add(fs.Scheme))
                 throw new InvalidOperationException($"Duplicate file system scheme '{fs.Scheme}' in extension '{ownerId}'.");
 
-            var qualifiedFsName = IdentifierGrammar.Qualify(ownerId.Value, fs.DisplayName);
+            var qualifiedFsName = new ScopedLocalizationKey(ownerId, fs.DisplayName);
             var entry = new FileSystemEntry(fs.Scheme, qualifiedFsName, fs.Icon);
             collector.AddFileSystem(ownerId, new FileSystemContributionItem(
                 entry,
@@ -521,7 +530,7 @@ public static class ContributionRegistration
             collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
                 ContributionKind.FileSystem,
                 fs.Scheme.Value,
-                fs.DisplayName,
+                qualifiedFsName,
                 [$"{fs.Scheme.Value}://"],
                 assembly,
                 builtInAssembly,
@@ -529,7 +538,7 @@ public static class ContributionRegistration
                 nameof(Zio.IFileSystemAsync),
                 [
                     new ContributionDetailProperty("Scheme", fs.Scheme.Value),
-                    new ContributionDetailProperty("Display Name", fs.DisplayName),
+                    new ContributionDetailProperty("Display Name", qualifiedFsName),
                     new ContributionDetailProperty("Icon", fs.Icon.ToDisplayString())
                 ]));
         }
@@ -570,7 +579,8 @@ public static class ContributionRegistration
             if (!accountProviderIds.Add(ap.Id))
                 throw new InvalidOperationException($"Duplicate account provider ID '{ap.Id}'.");
 
-            var entry = new AccountProviderEntry(ap.Id, ap.DisplayName, ap.SupportsMultipleAccounts, ap.Icon);
+            var apDisplayName = new ScopedLocalizationKey(ownerId, ap.DisplayName);
+            var entry = new AccountProviderEntry(ap.Id, apDisplayName, ap.SupportsMultipleAccounts, ap.Icon);
             collector.AddAccountProvider(ownerId, new AccountProviderContributionItem(
                 entry,
                 ownerId,
@@ -579,7 +589,7 @@ public static class ContributionRegistration
             collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
                 ContributionKind.AccountProvider,
                 ap.Id.Value,
-                ap.DisplayName,
+                apDisplayName,
                 [ap.SupportsMultipleAccounts ? "Multi-Account" : "Single Account"],
                 assembly,
                 builtInAssembly,
@@ -587,7 +597,7 @@ public static class ContributionRegistration
                 nameof(IAccountProvider),
                 [
                     new ContributionDetailProperty("Provider ID", ap.Id.Value),
-                    new ContributionDetailProperty("Display Name", ap.DisplayName),
+                    new ContributionDetailProperty("Display Name", apDisplayName),
                     new ContributionDetailProperty("Multiple Accounts", ap.SupportsMultipleAccounts ? "Yes" : "No"),
                     new ContributionDetailProperty("Icon", ap.Icon.ToDisplayString())
                 ]));
@@ -644,11 +654,12 @@ public static class ContributionRegistration
             throw new InvalidOperationException($"Editor '{editor.Id}' does not match document model '{editor.ModelId}' in extension '{ownerId}'.");
         }
 
+        var editorDisplayName = new ScopedLocalizationKey(ownerId, editor.DisplayName);
         var descriptor = new EditorDescriptor(
             editor.ModelId,
             editor.Id,
             document.DisplayName,
-            editor.DisplayName,
+            editorDisplayName,
             origin,
             editor.SupportsConcurrentEditors,
             editor.Icon,
@@ -664,7 +675,7 @@ public static class ContributionRegistration
         collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
             ContributionKind.Editor,
             editor.Id.Value,
-            editor.DisplayName,
+            editorDisplayName,
             [editor.ModelId.Value],
             assembly,
             builtInAssembly,
@@ -672,7 +683,7 @@ public static class ContributionRegistration
             nameof(IEditorSession),
             [
                 new ContributionDetailProperty("Editor ID", editor.Id.Value),
-                new ContributionDetailProperty("Display Name", editor.DisplayName),
+                new ContributionDetailProperty("Display Name", editorDisplayName),
                 new ContributionDetailProperty("Document Model", editor.ModelId.Value),
                 new ContributionDetailProperty("Document", document.DisplayName),
                 new ContributionDetailProperty("Icon", editor.Icon.ToDisplayString()),
@@ -695,33 +706,35 @@ public static class ContributionRegistration
         if (!toolWindowIds.Add(toolWindow.Id))
             throw new InvalidOperationException($"Duplicate tool window ID '{toolWindow.Id}'.");
 
+        var twTitle = new ScopedLocalizationKey(ownerId, toolWindow.Title);
+        ScopedLocalizationKey? twDesc = toolWindow.Description is { } d ? new ScopedLocalizationKey(ownerId, d) : null;
         var entry = new ToolWindowEntry(
             toolWindow.Id,
-            toolWindow.Title,
+            twTitle,
             toolWindow.Location,
             toolWindow.Icon,
             toolWindow.Order,
             toolWindow.IsVisibleByDefault,
-            toolWindow.Description);
+            twDesc);
 
         collector.AddToolWindow(ownerId, new ToolWindowContributionItem(entry, toolWindow.ViewModelType, ViewFactory: factory));
 
         var detailProps = new List<ContributionDetailProperty>
         {
             new("Tool Window ID", toolWindow.Id.Value),
-            new("Title", toolWindow.Title),
+            new("Title", twTitle),
             new("Location", toolWindow.Location.ToString()),
             new("Order", toolWindow.Order.ToString()),
             new("Visible by Default", toolWindow.IsVisibleByDefault ? "Yes" : "No"),
             new("Icon", toolWindow.Icon.ToDisplayString())
         };
-        if (!string.IsNullOrWhiteSpace(toolWindow.Description))
-            detailProps.Insert(2, new ContributionDetailProperty("Description", toolWindow.Description));
+        if (twDesc is { } descKey)
+            detailProps.Insert(2, new ContributionDetailProperty("Description", descKey));
 
         collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
             ContributionKind.ToolWindow,
             toolWindow.Id.Value,
-            toolWindow.Title,
+            twTitle,
             [toolWindow.Location.ToString(), $"#{toolWindow.Order}"],
             assembly,
             builtInAssembly,
@@ -754,10 +767,12 @@ public static class ContributionRegistration
             keyBindingsBuilder.Add(seq.ToString());
         }
 
+        var cmdTitle = new ScopedLocalizationKey(ownerId, cmd.Title);
+        ScopedLocalizationKey? cmdDesc = cmd.Description is { } d ? new ScopedLocalizationKey(ownerId, d) : null;
         var descriptor = new CommandDescriptor(
             cmd.Id,
-            cmd.Title,
-            cmd.Description,
+            cmdTitle,
+            cmdDesc,
             cmd.Icon,
             cmd.Order,
             keyBindingsBuilder.MoveToImmutable(),
@@ -781,7 +796,7 @@ public static class ContributionRegistration
         collector.AddDiagnostic(ownerId, ContributionCatalog.Create(
             ContributionKind.Command,
             cmd.Id.Value,
-            cmd.Title,
+            cmdTitle,
             summarySegments,
             assembly,
             builtInAssembly,
@@ -789,7 +804,7 @@ public static class ContributionRegistration
             nameof(System.Windows.Input.ICommand),
             [
                 new ContributionDetailProperty("Command ID", cmd.Id.Value),
-                new ContributionDetailProperty("Title", cmd.Title),
+                new ContributionDetailProperty("Title", cmdTitle),
                 new ContributionDetailProperty("Scope", scopeText),
                 new ContributionDetailProperty("Shortcut", bindingText ?? "")
             ]));

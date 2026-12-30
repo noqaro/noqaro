@@ -35,7 +35,7 @@ public partial class AppearanceSettingsView : UserControl
         }
 
         flyout.Items.Add(new Separator());
-        var clearItem = new MenuItem { Header = vm.Localize(L10n.Keys.AppearanceBgRecentClear) };
+        var clearItem = new MenuItem { Header = vm.Localize(L10n.AppearanceBgRecentClear) };
         clearItem.Classes.Add("danger");
         clearItem.Click += (_, _) => vm.ClearRecentBackgroundImagesAsync().ObserveBackground();
         flyout.Items.Add(clearItem);

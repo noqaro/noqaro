@@ -7,7 +7,7 @@ namespace Noqaro.Workbench.Platform;
 
 public sealed class HostFilePicker(
     ExtensionId extensionId,
-    string displayName,
+    ScopedLocalizationKey displayName,
     IFilePickerPort port,
     FileSystemRegistry fileSystems) : IFilePicker
 {

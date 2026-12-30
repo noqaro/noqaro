@@ -82,9 +82,9 @@ internal static class ExtensionModuleLoader
         extension.Configure(builder);
 
         var version = ExtractRuntimeAssemblyVersion(assembly);
-        var qualifiedDisplayName = IdentifierGrammar.Qualify(attr.Id.Value, attr.DisplayName);
-        var qualifiedDescription = attr.Description is not null
-            ? IdentifierGrammar.Qualify(attr.Id.Value, attr.Description)
+        var qualifiedDisplayName = new ScopedLocalizationKey(attr.Id, attr.DisplayName);
+        ScopedLocalizationKey? qualifiedDescription = attr.Description is not null
+            ? new ScopedLocalizationKey(attr.Id, attr.Description)
             : null;
 
         var seenRelated = new HashSet<ExtensionId>();
@@ -95,7 +95,7 @@ internal static class ExtensionModuleLoader
                 throw new InvalidDataException($"Extension '{attr.Id}' cannot depend on itself.");
             if (!seenRelated.Add(depAttr.Id))
                 throw new InvalidDataException($"Extension '{attr.Id}' declares duplicate dependency or recommendation '{depAttr.Id}'.");
-            dependencies.Add(new ExtensionDependency(depAttr.Id, IdentifierGrammar.Qualify(attr.Id.Value, depAttr.Reason)));
+            dependencies.Add(new ExtensionDependency(depAttr.Id, new ScopedLocalizationKey(attr.Id, depAttr.Reason)));
         }
 
         var recommendations = ImmutableArray.CreateBuilder<ExtensionRecommendation>();
@@ -105,7 +105,7 @@ internal static class ExtensionModuleLoader
                 throw new InvalidDataException($"Extension '{attr.Id}' cannot recommend itself.");
             if (!seenRelated.Add(recAttr.Id))
                 throw new InvalidDataException($"Extension '{attr.Id}' declares duplicate dependency or recommendation '{recAttr.Id}'.");
-            recommendations.Add(new ExtensionRecommendation(recAttr.Id, IdentifierGrammar.Qualify(attr.Id.Value, recAttr.Reason)));
+            recommendations.Add(new ExtensionRecommendation(recAttr.Id, new ScopedLocalizationKey(attr.Id, recAttr.Reason)));
         }
 
         var manifest = new ExtensionManifest(
@@ -169,38 +169,71 @@ internal static class ExtensionModuleLoader
 
     private static ExtensionContributions BuildContributions(ExtensionBuilder builder)
     {
-        var commands = builder.RegisteredCommands.Select(static c => new CommandDescriptor(
-            c.Id, c.Title, c.Description, c.Icon, c.Order, c.KeyBindings, c.Scope)).ToImmutableArray();
+        var owner = builder.ExtensionId;
 
-        var toolWindows = builder.RegisteredToolWindows.Select(static tw => new ToolWindowEntry(
-            tw.Id, tw.Title, tw.Location, tw.Icon, tw.Order, tw.IsVisibleByDefault, tw.Description)).ToImmutableArray();
+        var commands = builder.RegisteredCommands.Select(c => new CommandDescriptor(
+            c.Id,
+            new ScopedLocalizationKey(owner, c.Title),
+            c.Description is { } desc ? new ScopedLocalizationKey(owner, desc) : null,
+            c.Icon,
+            c.Order,
+            c.KeyBindings,
+            c.Scope)).ToImmutableArray();
 
-        var viewTabs = builder.RegisteredViewTabs.Select(static vt => new ViewTabEntry(
-            vt.Id, vt.Title, vt.Icon)).ToImmutableArray();
+        var toolWindows = builder.RegisteredToolWindows.Select(tw => new ToolWindowEntry(
+            tw.Id,
+            new ScopedLocalizationKey(owner, tw.Title),
+            tw.Location,
+            tw.Icon,
+            tw.Order,
+            tw.IsVisibleByDefault,
+            tw.Description is { } desc ? new ScopedLocalizationKey(owner, desc) : null)).ToImmutableArray();
 
-        var contextualToolWindows = builder.RegisteredContextualToolWindows.Select(static ct => new ContextualToolWindowEntry(
-            ct.Id, ct.Title, ct.Icon, ct.Order)).ToImmutableArray();
+        var viewTabs = builder.RegisteredViewTabs.Select(vt => new ViewTabEntry(
+            vt.Id,
+            new ScopedLocalizationKey(owner, vt.Title),
+            vt.Icon)).ToImmutableArray();
 
-        var documents = builder.RegisteredDocuments.Select(static d => new DocumentEntry(
-            d.Id, d.DisplayName)).ToImmutableArray();
+        var contextualToolWindows = builder.RegisteredContextualToolWindows.Select(ct => new ContextualToolWindowEntry(
+            ct.Id,
+            new ScopedLocalizationKey(owner, ct.Title),
+            ct.Icon,
+            ct.Order)).ToImmutableArray();
 
-        var editors = builder.RegisteredEditors.Select(static e => new EditorEntry(
-            e.Id, e.ModelId, e.DisplayName, e.SupportsConcurrentEditors, e.Icon)).ToImmutableArray();
+        var documents = builder.RegisteredDocuments.Select(d => new DocumentEntry(
+            d.Id,
+            new ScopedLocalizationKey(owner, d.DisplayName))).ToImmutableArray();
+
+        var editors = builder.RegisteredEditors.Select(e => new EditorEntry(
+            e.Id,
+            e.ModelId,
+            new ScopedLocalizationKey(owner, e.DisplayName),
+            e.SupportsConcurrentEditors,
+            e.Icon)).ToImmutableArray();
 
         var associations = builder.RegisteredEditors
             .SelectMany(static e => e.FileAssociations.Select(p => new DocumentAssociationEntry(e.Id, p)))
             .ToImmutableArray();
 
-        var fileSystems = builder.RegisteredFileSystems.Select(static fs => new FileSystemEntry(
-            fs.Scheme, fs.DisplayName, fs.Icon)).ToImmutableArray();
+        var fileSystems = builder.RegisteredFileSystems.Select(fs => new FileSystemEntry(
+            fs.Scheme,
+            new ScopedLocalizationKey(owner, fs.DisplayName),
+            fs.Icon)).ToImmutableArray();
 
         var settings = builder.RegisteredSettings.Select(static s => new SettingDeclaration(s.Id)).ToImmutableArray();
 
-        var settingsPages = builder.RegisteredSettingsPages.Select(static p => new SettingsPageEntry(
-            p.Id, p.Title, p.Description, p.Layout, p.Order)).ToImmutableArray();
+        var settingsPages = builder.RegisteredSettingsPages.Select(p => new SettingsPageEntry(
+            p.Id,
+            new ScopedLocalizationKey(owner, p.Title),
+            new ScopedLocalizationKey(owner, p.Description),
+            p.Layout,
+            p.Order)).ToImmutableArray();
 
-        var accountProviders = builder.RegisteredAccountProviders.Select(static a => new AccountProviderEntry(
-            a.Id, a.DisplayName, a.SupportsMultipleAccounts, a.Icon)).ToImmutableArray();
+        var accountProviders = builder.RegisteredAccountProviders.Select(a => new AccountProviderEntry(
+            a.Id,
+            new ScopedLocalizationKey(owner, a.DisplayName),
+            a.SupportsMultipleAccounts,
+            a.Icon)).ToImmutableArray();
 
         var brokeredServices = builder.RegisteredProfferedRpcServices.Select(static s => new BrokeredServiceEntry(
             s.Moniker.Id, s.Moniker.Version ?? new Version(1, 0), s.Description)).ToImmutableArray();

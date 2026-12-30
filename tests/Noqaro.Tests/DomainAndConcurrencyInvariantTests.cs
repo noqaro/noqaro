@@ -69,6 +69,7 @@ public sealed class DomainAndConcurrencyInvariantTests
             using var storage = new VfsResourceStorage(fsRegistry, NullLogger<VfsResourceStorage>.Instance);
             var uri = ResourceUri.File("/doc.bin");
 
+            var demoOwner = new ExtensionId("demo.ext");
             var actor = DocumentSession.CreateInitial(
                 adapter,
                 sp,
@@ -76,7 +77,7 @@ public sealed class DomainAndConcurrencyInvariantTests
                 new NoopSessionHost(),
                 ImmediateUiDispatcher.Instance,
                 new DocumentModelId("demo.ext/counter"),
-                "Counter",
+                new ScopedLocalizationKey(demoOwner, "counter"),
                 uri,
                 ContentFingerprint.Empty,
                 isFileReadOnly: false,
@@ -98,7 +99,7 @@ public sealed class DomainAndConcurrencyInvariantTests
                         case DocStep.Reserve(var s, var conc):
                             if (!activeLeases.ContainsKey(s))
                             {
-                                var res = actor.ReserveViewAsync(editors[s], $"Ed{s}", conc).GetAwaiter().GetResult();
+                                var res = actor.ReserveViewAsync(editors[s], new ScopedLocalizationKey(demoOwner, $"ed-{s}"), conc).GetAwaiter().GetResult();
                                 if (res.Value is ViewReservationGranted(var leaseId))
                                     activeLeases[s] = (leaseId, conc);
                             }
@@ -344,7 +345,7 @@ public sealed class DomainAndConcurrencyInvariantTests
             new NoopSessionHost(),
             serializedUi,
             new DocumentModelId("demo.ext/counter"),
-            "Counter",
+            new ScopedLocalizationKey(new ExtensionId("demo.ext"), "counter"),
             uri,
             ContentFingerprint.Empty,
             isFileReadOnly: false,

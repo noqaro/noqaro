@@ -28,7 +28,16 @@ public enum ContributionKind
     BrokeredService
 }
 
-public sealed record ContributionDetailProperty(string Key, string Value);
+public sealed record ContributionDetailProperty(
+    string Key,
+    string Value,
+    ScopedLocalizationKey? ValueLocalizationKey = null)
+{
+    public ContributionDetailProperty(string key, ScopedLocalizationKey valueKey)
+        : this(key, valueKey.ToString(), valueKey)
+    {
+    }
+}
 
 public sealed record ContributionDiagnosticEntry(
     ContributionKind Kind,
@@ -41,7 +50,8 @@ public sealed record ContributionDiagnosticEntry(
     bool IsHost,
     string ImplementationType,
     string Contract,
-    ImmutableArray<ContributionDetailProperty> Properties)
+    ImmutableArray<ContributionDetailProperty> Properties,
+    ScopedLocalizationKey? DisplayNameKey = null)
 {
     public const string HostSourceKey = "Host";
 
@@ -436,7 +446,7 @@ public sealed class ContributionSnapshot
             orderedSets.SelectMany(static kv => kv.Value.ToolWindows),
             static tw => tw.Entry.Id,
             static (_, tw) => $"Duplicate tool window ID '{tw.Entry.Id}'.",
-            static items => [.. items.OrderBy(static t => t.Entry.Order).ThenBy(static t => t.Entry.Title, StringComparer.CurrentCulture)]);
+            static items => [.. items.OrderBy(static t => t.Entry.Order).ThenBy(static t => t.Entry.Id.Value, StringComparer.Ordinal)]);
 
         var viewTabs = ContributionIndex<ViewTabId, ViewTabContributionItem>.Build(
             orderedSets.SelectMany(static kv => kv.Value.ViewTabs),
@@ -493,7 +503,6 @@ public sealed class ContributionSnapshot
         var orderedCommands = commandsById.Values
             .Select(static c => c.Descriptor)
             .OrderBy(static d => d.Order)
-            .ThenBy(static d => d.Title, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(static d => d.Id.Value, StringComparer.Ordinal)
             .ToImmutableArray();
 

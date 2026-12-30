@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sdk="using:Noqaro.Extensibility"
                     xmlns:jewel="https://noqaro.com/jewel"
                     xmlns:icons="using:Noqaro.Jewel.Icons"
                     xmlns:dock="using:Noqaro.Workbench.Shell.Docking">
@@ -29,6 +30,8 @@
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Stretch" />
     <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="MoreOptionsTooltip" Value="{sdk:Localize common-more-options}" />
+    <Setter Property="HideTooltip" Value="{sdk:Localize shell-hide-tool-window}" />
     <Setter Property="Template">
       <ControlTemplate>
         <DockPanel Background="{TemplateBinding Background}">

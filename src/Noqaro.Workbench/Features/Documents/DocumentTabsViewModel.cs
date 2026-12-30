@@ -51,7 +51,7 @@ internal sealed partial class DocumentTabsViewModel : ViewModelBase, IDisposable
         _keyBindingsSubscription = _keyBindings.Subscribe(_ => ui.Post(() => OnPropertyChanged(nameof(NewFileShortcutHint))));
     }
 
-    internal string Localize(string key) => _localization[key];
+    internal string Localize(LocalizationKey key) => _localization[key];
 
     public WorkbenchCommands Commands { get; }
     public ObservableCollection<WorkbenchTab> Documents => _tabs.Tabs;

@@ -52,7 +52,7 @@ internal sealed partial class ExtensionItemViewModel : ViewModelBase
         Manifest = model.Manifest;
         Icon = icon.Or(IntellijIcons.Nodes.Plugin);
         DisplayName = localization[Manifest.DisplayName];
-        Description = Manifest.Description is null ? null : localization[Manifest.Description];
+        Description = Manifest.Description is { } desc ? localization[desc] : null;
         Dependencies = dependencies ?? [];
         Recommendations = recommendations ?? [];
 

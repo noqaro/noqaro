@@ -22,7 +22,7 @@ public interface IToolWindowContextResolver
 [EditorBrowsable(EditorBrowsableState.Never)]
 public interface IDocumentHostCallbacks
 {
-    void SetTitle(string? customTitle);
+    void SetTitle(LocalizedText? customTitle);
     void SetContentReadOnly(bool isReadOnly);
 }
 
@@ -278,10 +278,22 @@ internal sealed class DocumentSlotContext<TContent>(
     public ReadOnlyReactiveProperty<bool> IsReadOnly { get; } = isReadOnly;
     public CancellationToken Closed { get; } = closed;
 
-    public void SetTitle(string title)
+    public void SetTitle(LocalizedText title)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(title);
-        callbacks.SetTitle(title.Trim());
+        switch (title.Value)
+        {
+            case LocalizationKey key:
+                if (!key.IsInitialized)
+                    throw new ArgumentException("LocalizationKey must be initialized.", nameof(title));
+                callbacks.SetTitle(key);
+                break;
+            case string s:
+                ArgumentException.ThrowIfNullOrWhiteSpace(s, nameof(title));
+                callbacks.SetTitle(s.Trim());
+                break;
+            default:
+                throw new ArgumentException("Title must not be empty.", nameof(title));
+        }
     }
 
     public void ResetTitle() => callbacks.SetTitle(null);
@@ -425,8 +437,8 @@ public sealed record CommandRegistration(
     CommandId Id,
     CommandScope Scope,
     Type TargetType,
-    string Title,
-    string? Description,
+    LocalizationKey Title,
+    LocalizationKey? Description,
     IconSource Icon,
     int Order,
     ImmutableArray<string> KeyBindings,
@@ -437,8 +449,8 @@ public sealed record ToolWindowRegistration(
     ToolWindowId Id,
     Type ViewModelType,
     Type ViewType,
-    string Title,
-    string? Description,
+    LocalizationKey Title,
+    LocalizationKey? Description,
     ToolWindowLocation Location,
     IconSource Icon,
     int Order,
@@ -450,7 +462,7 @@ public sealed record ViewTabRegistration(
     ViewTabId Id,
     Type ViewModelType,
     Type ViewType,
-    string Title,
+    LocalizationKey Title,
     IconSource Icon,
     Func<IServiceProvider, IViewTabContext, ViewActivation> Factory);
 
@@ -459,7 +471,7 @@ public sealed record ContextualToolWindowRegistration(
     ContextualToolWindowId Id,
     Type ViewModelType,
     Type ViewType,
-    string Title,
+    LocalizationKey Title,
     IconSource Icon,
     int Order,
     Func<IServiceProvider, IContextualToolWindow> ViewModelFactory,
@@ -470,8 +482,8 @@ public sealed record SettingsPageRegistration(
     SettingsPageId Id,
     Type ViewModelType,
     Type ViewType,
-    string Title,
-    string Description,
+    LocalizationKey Title,
+    LocalizationKey Description,
     SettingsPageLayout Layout,
     int Order,
     Func<IServiceProvider, ISettingsPageContext, ViewActivation> Factory);
@@ -482,7 +494,7 @@ public sealed record DocumentRegistration(
     Type DocumentType,
     Type FormatType,
     Type ContentType,
-    string DisplayName,
+    LocalizationKey DisplayName,
     IDocumentRuntimeAdapter Adapter);
 
 [EditorBrowsable(EditorBrowsableState.Never)]
@@ -492,7 +504,7 @@ public sealed record EditorRegistration(
     Type ViewType,
     DocumentModelId ModelId,
     Type? ExpectedDocumentType,
-    string DisplayName,
+    LocalizationKey DisplayName,
     bool SupportsConcurrentEditors,
     IconSource Icon,
     ImmutableArray<string> FileAssociations,
@@ -502,7 +514,7 @@ public sealed record EditorRegistration(
 public sealed record FileSystemRegistration(
     ResourceScheme Scheme,
     Type Type,
-    string DisplayName,
+    LocalizationKey DisplayName,
     IconSource Icon,
     Func<IServiceProvider, CancellationToken, Task<IFileSystemAsync>> Factory);
 
@@ -515,7 +527,7 @@ public sealed record UriHandlerRegistration(
 public sealed record AccountProviderRegistration(
     AccountProviderId Id,
     Type Type,
-    string DisplayName,
+    LocalizationKey DisplayName,
     bool SupportsMultipleAccounts,
     IconSource Icon,
     Func<IServiceProvider, object> Factory);

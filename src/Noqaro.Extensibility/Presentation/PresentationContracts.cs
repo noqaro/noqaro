@@ -10,9 +10,9 @@ public enum ToolWindowLocation
 }
 
 public sealed record ViewTabHeader(
-    string Title,
+    LocalizedText Title,
     IconSource Icon = default,
-    string Tooltip = "");
+    LocalizedText Tooltip = default);
 
 public interface IViewModel;
 
