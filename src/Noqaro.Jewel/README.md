@@ -8,7 +8,7 @@ JetBrains Jewel-inspired Avalonia UI controls, themes, and IntelliJ New UI icons
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="Noqaro.Sdk" Version="0.1.0" />
+  <PackageReference Include="Noqaro.Sdk" Version="0.X.0" />
 </ItemGroup>
 ```
 
