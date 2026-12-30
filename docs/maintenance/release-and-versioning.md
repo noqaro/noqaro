@@ -8,7 +8,9 @@
 
 ## 发布版本
 
-修改 `build/Versions.props` 的 `<NoqaroVersion>` 后推送匹配前缀的 `v*` Tag（正式 `v0.1.0`、预发布 `v0.1.0-preview.1`），CI 自动校验、测试并发布 `Noqaro.Sdk` 与 Windows / Linux 桌面端安装包：
+1. 更新 `build/Versions.props` 的 `<NoqaroVersion>`（如变更了共享程序集版本，同步更新 `docs/sdk/reference/host-shared-assemblies.md`）。
+2. 在根目录 `CHANGELOG.en.md` 与 `CHANGELOG.zh-Hans.md` 中补齐对应版本章节（如 `## [0.2.0] - YYYY-MM-DD`），发版流水线会自动分别提取英文与简体中文章节作为 GitHub 与 CNB 的 Release Notes。
+3. 推送匹配前缀的 `v*` Tag（正式 `v0.2.0`、预发布 `v0.2.0-preview.1`），CI 自动校验、测试并发布 `Noqaro.Sdk` 与 Windows / Linux 桌面端安装包：
 
 ```bash
 git tag v0.1.0-preview.1

@@ -94,12 +94,16 @@ main:
               --configfile "$TMP_CONFIG" --skip-duplicate
 
         - name: pack-desktop
-          script: bash scripts/pack-desktop.sh "${CNB_BRANCH#v}"
+          script: |
+            set -eu
+            bash scripts/extract-release-notes.sh "${CNB_BRANCH#v}" artifacts/release-notes.md CHANGELOG.zh-Hans.md
+            bash scripts/pack-desktop.sh "${CNB_BRANCH#v}"
 
         - name: create-git-release
           type: git:release
           options:
             tag: $CNB_BRANCH
+            descriptionFromFile: artifacts/release-notes.md
 
         - name: upload-release-attachments
           image: cnbcool/attachments:latest
