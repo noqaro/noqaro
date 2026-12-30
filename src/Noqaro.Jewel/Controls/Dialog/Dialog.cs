@@ -127,6 +127,14 @@ public static class Dialog
         {
             window.Footer.ApplyButtonText = options.ApplyButtonText;
         }
+        if (!string.IsNullOrEmpty(options.YesButtonText))
+        {
+            window.Footer.YesButtonText = options.YesButtonText;
+        }
+        if (!string.IsNullOrEmpty(options.NoButtonText))
+        {
+            window.Footer.NoButtonText = options.NoButtonText;
+        }
 
         Configure(window, options);
         return window;

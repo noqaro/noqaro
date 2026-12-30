@@ -33,6 +33,8 @@ public sealed class DialogOptions
     public string? OkButtonText { get; set; }
     public string? CancelButtonText { get; set; }
     public string? ApplyButtonText { get; set; }
+    public string? YesButtonText { get; set; }
+    public string? NoButtonText { get; set; }
     public ScrollBarVisibility HorizontalScrollBarVisibility { get; set; } = ScrollBarVisibility.Disabled;
     public ScrollBarVisibility VerticalScrollBarVisibility { get; set; } = ScrollBarVisibility.Auto;
     public Thickness? Padding { get; set; }
