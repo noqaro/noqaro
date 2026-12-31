@@ -19,6 +19,7 @@ public sealed partial class AccountService : IAccounts, IExtensionLifecycleParti
 
     private readonly StateStore<AccountCatalogSnapshot> _catalog = new(AccountCatalogSnapshot.Empty);
     public ReadOnlyReactiveProperty<AccountCatalogSnapshot> Catalog => _catalog.Property;
+    private readonly Lock _activationLock = new();
     private readonly Lock _providerLock = new();
     private readonly Dictionary<AccountProviderId, IAccountProvider> _instances = [];
     private readonly Dictionary<AccountProviderId, IDisposable> _providerChangeSubs = [];
@@ -303,24 +304,40 @@ public sealed partial class AccountService : IAccounts, IExtensionLifecycleParti
                 return existing;
         }
 
-        var created = _contributions.Activate(item.Factory);
-        lock (_providerLock)
+        lock (_activationLock)
         {
-            if (_instances.TryGetValue(item.Entry.Id, out var existing))
+            lock (_providerLock)
             {
-                if (created is IDisposable d)
-                    d.Dispose();
-                return existing;
+                if (_instances.TryGetValue(item.Entry.Id, out var existing))
+                    return existing;
             }
 
-            _instances[item.Entry.Id] = created;
-            var providerId = item.Entry.Id;
-            _providerChangeSubs[providerId] = created.AccountsChanged.Subscribe(_ =>
+            var created = _contributions.Activate(item.Factory);
+            lock (_providerLock)
             {
-                if (Volatile.Read(ref _disposed) == 0)
-                    _refreshMailbox.Post(providerId);
-            });
-            return created;
+                if (_instances.TryGetValue(item.Entry.Id, out var existing))
+                {
+                    if (!ReferenceEquals(created, existing) && created is IDisposable duplicate)
+                        duplicate.Dispose();
+                    return existing;
+                }
+
+                if (Volatile.Read(ref _disposed) != 0)
+                {
+                    if (created is IDisposable orphan)
+                        orphan.Dispose();
+                    throw new ObjectDisposedException(nameof(AccountService));
+                }
+
+                var providerId = item.Entry.Id;
+                _instances[providerId] = created;
+                _providerChangeSubs[providerId] = created.AccountsChanged.Subscribe(_ =>
+                {
+                    if (Volatile.Read(ref _disposed) == 0)
+                        _refreshMailbox.Post(providerId);
+                });
+                return created;
+            }
         }
     }
 

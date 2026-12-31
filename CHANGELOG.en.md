@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Concurrent startup refreshes in `IAccounts` prematurely disposing singleton `IAccountProvider` instances.
+
 ## [0.2.1] - 2026-12-31
 
 ### Changed

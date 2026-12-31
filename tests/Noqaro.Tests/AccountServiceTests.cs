@@ -142,6 +142,52 @@ public sealed class AccountServiceTests : IDisposable
         Assert.Equal(0, consent.PromptCount);
     }
 
+    [Fact]
+    public async Task ConcurrentRefreshAndSessionCalls_ActivateSingletonProviderOnce_WithoutDisposingActiveInstance()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var owner = new ExtensionId("acme.auth");
+        var providerId = new AccountProviderId("acme.auth/cloud");
+        var provider = new FakeAccountProvider(providerId);
+        var activationCount = 0;
+
+        var registry = new ContributionRegistry();
+        var item = new AccountProviderContributionItem(
+            new AccountProviderEntry(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
+            owner,
+            _ =>
+            {
+                Interlocked.Increment(ref activationCount);
+                Thread.SpinWait(5_000);
+                return provider;
+            });
+        registry.Mount(owner, ExtensionContributionSet.Empty(owner) with { AccountProviders = [item] });
+
+        using var grants = new AccountGrantStore(null, NullLogger<AccountGrantStore>.Instance);
+        using var service = new AccountService(registry, grants);
+
+        var tasks = Enumerable.Range(0, 16)
+            .Select(_ => Task.Run(() => service.RefreshAllAsync(ct), ct))
+            .ToArray();
+        await Task.WhenAll(tasks);
+
+        Assert.Equal(1, Volatile.Read(ref activationCount));
+
+        var tcs = new TaskCompletionSource<AccountCatalogSnapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var sub = service.Catalog.Subscribe(snap =>
+        {
+            if (snap.Providers is [{ Accounts: [{ Id: "hopper" }] }])
+                tcs.TrySetResult(snap);
+        });
+
+        provider.AddExternalAccount(new AccountInfo("hopper", "Grace Hopper", "grace@example.com"));
+        provider.NotifyChanged();
+
+        var updated = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        Assert.Equal("hopper", Assert.Single(updated.Providers[0].Accounts).Id);
+        registry.Dispose();
+    }
+
     private static TestEnv CreateEnv(
         AccountProviderId providerId,
         ExtensionId owner,
