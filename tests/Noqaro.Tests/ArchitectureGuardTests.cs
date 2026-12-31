@@ -165,9 +165,12 @@ public sealed class ArchitectureGuardTests
 
         Assert.Empty(doc.Descendants("NoqaroHostSharedAssemblyPrefix"));
 
-        var declared = doc.Descendants("NoqaroHostSharedAssembly")
-            .Select(e => e.Attribute("Include")?.Value)
+        var declaredItems = doc.Descendants("NoqaroHostSharedAssembly")
+            .Select(e => (
+                Name: e.Attribute("Include")?.Value,
+                RawVersion: e.Attribute("AssemblyVersion")?.Value))
             .ToList();
+        var declared = declaredItems.Select(static x => x.Name).ToList();
 
         Assert.NotEmpty(declared);
         Assert.DoesNotContain(declared, static name => string.IsNullOrWhiteSpace(name));
@@ -245,19 +248,23 @@ public sealed class ArchitectureGuardTests
             {
                 var asm = parts[0].Trim('`');
                 var ver = parts[1].Trim('`');
-                if (Version.TryParse(ver, out _))
+                if (ver == "<NoqaroVersion>.0" || Version.TryParse(ver, out _))
                     docEntries[asm] = ver;
             }
         }
 
         var docDrift = new List<string>();
-        foreach (var name in declared)
+        foreach (var (name, rawVersion) in declaredItems)
         {
             HostSharedAssemblies.TryGetHostAssemblyVersion(name, out var expectedVersion);
+            var expectedDocToken = string.Equals(rawVersion, "$(NoqaroVersion).0", StringComparison.Ordinal)
+                ? "<NoqaroVersion>.0"
+                : expectedVersion!.ToString();
+
             if (!docEntries.TryGetValue(name!, out var docVersion))
                 docDrift.Add($"{name}: missing from host-shared-assemblies.md");
-            else if (!string.Equals(docVersion, expectedVersion!.ToString(), StringComparison.Ordinal))
-                docDrift.Add($"{name}: doc has {docVersion}, expected {expectedVersion}");
+            else if (!string.Equals(docVersion, expectedDocToken, StringComparison.Ordinal))
+                docDrift.Add($"{name}: doc has {docVersion}, expected {expectedDocToken}");
         }
 
         foreach (var extra in docEntries.Keys.Where(k => !declared.Contains(k, StringComparer.OrdinalIgnoreCase)))

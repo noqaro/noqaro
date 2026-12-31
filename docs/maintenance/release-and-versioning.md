@@ -22,7 +22,7 @@
 
 ## 发布版本
 
-1. 更新 `build/Versions.props` 中的 `<NoqaroVersion>`。如果宿主共享程序集版本一并变更，同步更新 `docs/sdk/reference/host-shared-assemblies.md`。
+1. 更新 `build/Versions.props` 中的 `<NoqaroVersion>`。
 2. 将 `CHANGELOG.en.md` 顶部的 `[Unreleased]` 与 `CHANGELOG.zh-Hans.md` 顶部的 `[未发布]` 归档为对应版本章节（如 `## [0.2.0] - YYYY-MM-DD`），保留新的未发布占位章节并更新底部对比链接。
 3. 打上 `v*` 标签并推送到远端。正式版形如 `v0.2.0`，预发布版形如 `v0.2.0-preview.1`：
 

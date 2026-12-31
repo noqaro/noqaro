@@ -1,18 +1,20 @@
 # 宿主共享程序集参考
 
-下表列出当前 Noqaro SDK（`0.2.1`）按精确程序集名共享的宿主程序集及其运行时 `AssemblyVersion` 基线。扩展引用这些程序集时，**主版本必须与宿主一致，且不能高于宿主版本**。
+下表列出宿主与扩展之间按精确程序集名共享的程序集及其运行时 `AssemblyVersion` 基线。扩展引用这些程序集时，**主版本必须与宿主一致，且不能高于宿主版本**。
 
 ## Noqaro
 
+内置共享库随宿主与 `Noqaro.Sdk` 版本同步发版，运行时 `AssemblyVersion` 固定为 `<NoqaroVersion>.0`：
+
 | 程序集 | 宿主 `AssemblyVersion` |
 | :--- | :--- |
-| `Noqaro.Extensibility` | `0.2.1.0` |
-| `Noqaro.Resvg` | `0.2.1.0` |
-| `Noqaro.Resvg.Avalonia` | `0.2.1.0` |
-| `Noqaro.Jewel` | `0.2.1.0` |
-| `Noqaro.Controls.Markdown` | `0.2.1.0` |
-| `Noqaro.Text` | `0.2.1.0` |
-| `Noqaro.Controls.Editor` | `0.2.1.0` |
+| `Noqaro.Extensibility` | `<NoqaroVersion>.0` |
+| `Noqaro.Resvg` | `<NoqaroVersion>.0` |
+| `Noqaro.Resvg.Avalonia` | `<NoqaroVersion>.0` |
+| `Noqaro.Jewel` | `<NoqaroVersion>.0` |
+| `Noqaro.Controls.Markdown` | `<NoqaroVersion>.0` |
+| `Noqaro.Text` | `<NoqaroVersion>.0` |
+| `Noqaro.Controls.Editor` | `<NoqaroVersion>.0` |
 
 ## Avalonia 与图形底层
 
