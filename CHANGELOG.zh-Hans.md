@@ -7,6 +7,8 @@
 
 ## [未发布]
 
+## [0.2.2] - 2026-12-31
+
 ### 修复
 
 - 修复 `IAccounts` 启动期并发刷新账户目录时可能误销毁单例 `IAccountProvider` 实例的问题。
@@ -76,7 +78,8 @@
 
 - **Noqaro Workbench** 与单包 **`Noqaro.Sdk`**（内置 `Noqaro.Extensibility`、`Noqaro.Jewel`、`Noqaro.Resvg`、`Noqaro.Text`、`Noqaro.Controls.Editor`、`Noqaro.Controls.Markdown`、`Noqaro.Extensibility.Generators` 及 MSBuild 打包任务）首个开源版本发布。
 
-[未发布]: https://github.com/noqaro/noqaro/compare/v0.2.1...HEAD
+[未发布]: https://github.com/noqaro/noqaro/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/noqaro/noqaro/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/noqaro/noqaro/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/noqaro/noqaro/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/noqaro/noqaro/compare/v0.1.0...v0.1.1
