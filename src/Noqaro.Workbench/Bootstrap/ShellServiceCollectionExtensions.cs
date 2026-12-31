@@ -106,6 +106,7 @@ public static class ShellServiceCollectionExtensions
             services.AddSingleton<IPaletteProvider, FilePaletteProvider>();
             services.AddSingleton<IPaletteProvider, ToolWindowPaletteProvider>();
             services.TryAddSingleton<CommandPaletteViewModel>();
+            services.TryAddSingleton<Bootstrap.ActivationTargetDispatcher>();
             services.TryAddSingleton<WorkbenchDropHandler>();
             services.TryAddSingleton<MainWindowServices>();
             services.TryAddSingleton(sp => new MainWindow(

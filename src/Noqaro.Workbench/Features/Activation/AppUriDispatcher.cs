@@ -101,7 +101,7 @@ public sealed class AppUriDispatcher(
             manifest = await extensionManager.InspectPackageManifestAsync(packagePath, cancellationToken)
                 .ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or InvalidDataException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
             await confirmation.ShowUriNoticeAsync("Cannot Install Extension", ex.Message, MessageKind.Warning, cancellationToken)
                 .ConfigureAwait(false);
@@ -170,7 +170,7 @@ public sealed class AppUriDispatcher(
         {
             manifest = extensionManager.ReadLinkedDirectoryManifest(directoryPath);
         }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or InvalidDataException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
             await confirmation.ShowUriNoticeAsync("Cannot Link Extension", ex.Message, MessageKind.Warning, cancellationToken)
                 .ConfigureAwait(false);

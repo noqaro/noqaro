@@ -108,35 +108,55 @@ public sealed class PlatformInteropE2ETests : IDisposable
     }
 
     [Fact]
-    public async Task SingleInstanceActivationBridge_AcquiresPrimary_AndForwardsSecondaryPayloads()
+    public async Task SingleInstanceActivationBridge_AcquiresPrimary_AndForwardsFocusAndMultiTargetMessages()
     {
         var ct = TestContext.Current.CancellationToken;
         var homeDir = Path.Combine(_sandboxRoot, "home");
 
-        var (primary, initialForwarded) = await SingleInstanceActivationBridge.TryAcquirePrimaryOrForwardAsync(
+        var primaryResult = await SingleInstanceActivationBridge.TryAcquireOrForwardAsync(
             homeDir,
             Noqaro.Tests.Common.TestProduct.Default,
             cancellationToken: ct);
-        Assert.NotNull(primary);
-        Assert.False(initialForwarded);
+        var primary = Assert.IsType<PrimaryAcquired>(primaryResult.Value).Bridge;
 
         await using (primary)
         {
-            var received = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
-            using var sub = primary.Activations.Subscribe(payload => received.TrySetResult(payload));
+            var received = new List<ActivationMessage>();
+            var twoMessagesArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var sub = primary.Activations.Subscribe(msg =>
+            {
+                lock (received)
+                {
+                    received.Add(msg);
+                    if (received.Count == 2)
+                        twoMessagesArrived.TrySetResult();
+                }
+            });
 
-            const string expectedPayload = "noqaro://extensions/install?id=acme.hello";
-            var (secondary, forwarded) = await SingleInstanceActivationBridge.TryAcquirePrimaryOrForwardAsync(
+            var focusForward = await SingleInstanceActivationBridge.TryAcquireOrForwardAsync(
                 homeDir,
                 Noqaro.Tests.Common.TestProduct.Default,
-                expectedPayload,
+                targets: [],
                 cancellationToken: ct);
+            Assert.IsType<ForwardedToPrimary>(focusForward.Value);
 
-            Assert.Null(secondary);
-            Assert.True(forwarded);
+            System.Collections.Immutable.ImmutableArray<string> expectedTargets =
+            [
+                "noqaro://extensions/install?uri=file:/mnt/c/pkg/hello.noqaro-ext",
+                "C:\\workspace\\notes.txt"
+            ];
+            var targetsForward = await SingleInstanceActivationBridge.TryAcquireOrForwardAsync(
+                homeDir,
+                Noqaro.Tests.Common.TestProduct.Default,
+                expectedTargets,
+                cancellationToken: ct);
+            Assert.IsType<ForwardedToPrimary>(targetsForward.Value);
 
-            var delivered = await received.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
-            Assert.Equal(expectedPayload, delivered);
+            await twoMessagesArrived.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+            Assert.Same(ActivationMessage.FocusWindow.Instance, received[0]);
+            var openTargets = Assert.IsType<ActivationMessage.OpenTargets>(received[1]);
+            Assert.Equal(expectedTargets, openTargets.Targets);
         }
     }
 

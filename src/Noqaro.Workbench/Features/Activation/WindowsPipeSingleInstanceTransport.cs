@@ -19,7 +19,7 @@ internal sealed class WindowsPipeSingleInstanceTransport : ISingleInstanceTransp
         _pipeName = pipeName;
     }
 
-    public static async Task<(ISingleInstanceTransport? Primary, bool Forwarded)> TryAcquireOrForwardAsync(
+    public static async Task<TransportAcquireResult> TryAcquireOrForwardAsync(
         ProductIdentity product,
         string key,
         Func<Stream, CancellationToken, Task> sendFrameAsync,
@@ -30,11 +30,11 @@ internal sealed class WindowsPipeSingleInstanceTransport : ISingleInstanceTransp
 
         var mutex = new Mutex(initiallyOwned: false, mutexName, out var createdNew);
         if (createdNew)
-            return (new WindowsPipeSingleInstanceTransport(mutex, pipeName), false);
+            return new TransportAcquired(new WindowsPipeSingleInstanceTransport(mutex, pipeName));
 
         mutex.Dispose();
         var forwarded = await ForwardAsync(pipeName, sendFrameAsync, cancellationToken).ConfigureAwait(false);
-        return (null, forwarded);
+        return forwarded ? TransportForwarded.Instance : TransportContended.Instance;
     }
 
     public async Task AcceptOnceAsync(

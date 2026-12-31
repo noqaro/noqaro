@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
 using Noqaro.Extensibility;
@@ -8,16 +9,47 @@ using R3;
 
 namespace Noqaro.Workbench.Platform.Activation;
 
+public closed record ActivationMessage
+{
+    public sealed record FocusWindow : ActivationMessage
+    {
+        private FocusWindow() { }
+        public static FocusWindow Instance { get; } = new();
+    }
+
+    public sealed record OpenTargets(ImmutableArray<string> Targets) : ActivationMessage;
+}
+
+public sealed record PrimaryAcquired(SingleInstanceActivationBridge Bridge);
+
+public sealed record ForwardedToPrimary
+{
+    private ForwardedToPrimary() { }
+    public static ForwardedToPrimary Instance { get; } = new();
+}
+
+public sealed record PrimaryContended
+{
+    private PrimaryContended() { }
+    public static PrimaryContended Instance { get; } = new();
+}
+
+public union SingleInstanceResult(
+    PrimaryAcquired,
+    ForwardedToPrimary,
+    PrimaryContended);
+
 public sealed class SingleInstanceActivationBridge : IAsyncDisposable, IDisposable
 {
     public const int MaxPayloadBytes = 65_536;
+    private const char TargetDelimiter = '\0';
     private const int MaxConnectionsPerWindow = 32;
     private static readonly TimeSpan RateLimitWindow = TimeSpan.FromSeconds(5);
     private static readonly byte[] AckBytes = PlatformIntegrationSpec.SingleInstanceAckFrame.ToArray();
 
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly Queue<string?> _pendingPayloads = new();
-    private readonly Subject<string?> _activations = new();
+    private readonly Queue<ActivationMessage> _pendingMessages = new();
+    private readonly Subject<ActivationMessage> _activations = new();
     private readonly Lock _activationGate = new();
     private readonly Lock _rateGate = new();
     private readonly Queue<DateTimeOffset> _recentConnections = new();
@@ -29,18 +61,18 @@ public sealed class SingleInstanceActivationBridge : IAsyncDisposable, IDisposab
     private int _disposed;
 
     /// <summary>
-    /// Stream of incoming activation payloads from secondary instances.
-    /// Any payloads received before the first subscription are replayed in FIFO order on subscribe.
+    /// Stream of incoming activation messages from secondary instances.
+    /// Any messages received before the first subscription are replayed in FIFO order on subscribe.
     /// </summary>
-    public Observable<string?> Activations => Observable.Create<string?>(observer =>
+    public Observable<ActivationMessage> Activations => Observable.Create<ActivationMessage>(observer =>
     {
-        List<string?> backlog;
+        List<ActivationMessage> backlog;
         IDisposable liveSub;
         lock (_activationGate)
         {
             backlog = [];
-            while (_pendingPayloads.Count > 0)
-                backlog.Add(_pendingPayloads.Dequeue());
+            while (_pendingMessages.Count > 0)
+                backlog.Add(_pendingMessages.Dequeue());
 
             _hasSubscriber = true;
             liveSub = _activations.Subscribe(observer);
@@ -59,10 +91,10 @@ public sealed class SingleInstanceActivationBridge : IAsyncDisposable, IDisposab
         _acceptLoopTask = Task.Run(() => RunAcceptLoopAsync(_lifetime.Token));
     }
 
-    public static async Task<(SingleInstanceActivationBridge? Primary, bool Forwarded)> TryAcquirePrimaryOrForwardAsync(
+    public static async Task<SingleInstanceResult> TryAcquireOrForwardAsync(
         string homeRootPath,
         ProductIdentity product,
-        string? activationPayload = null,
+        ImmutableArray<string> targets = default,
         TimeProvider? timeProvider = null,
         CancellationToken cancellationToken = default)
     {
@@ -72,25 +104,65 @@ public sealed class SingleInstanceActivationBridge : IAsyncDisposable, IDisposab
         Directory.CreateDirectory(normalizedHome);
         var key = ComputeHomeHash(normalizedHome);
         var time = timeProvider ?? TimeProvider.System;
+        var frameBytes = EncodeTargetsFrame(targets);
 
         Task SendAsync(Stream stream, CancellationToken ct) =>
-            SendFrameAndAwaitAckAsync(stream, activationPayload, ct);
+            SendFrameAndAwaitAckAsync(stream, frameBytes, ct);
 
-        var (transport, forwarded) = OperatingSystem.IsWindows()
+        var result = OperatingSystem.IsWindows()
             ? await WindowsPipeSingleInstanceTransport.TryAcquireOrForwardAsync(product, key, SendAsync, cancellationToken).ConfigureAwait(false)
             : await UnixSocketSingleInstanceTransport.TryAcquireOrForwardAsync(product, normalizedHome, key, SendAsync, cancellationToken).ConfigureAwait(false);
 
-        return transport is not null
-            ? (new SingleInstanceActivationBridge(transport, time), false)
-            : (null, forwarded);
+        return result switch
+        {
+            TransportAcquired(var transport) => new PrimaryAcquired(new SingleInstanceActivationBridge(transport, time)),
+            TransportForwarded => ForwardedToPrimary.Instance,
+            TransportContended or null => PrimaryContended.Instance
+        };
     }
 
-    private static async Task SendFrameAndAwaitAckAsync(Stream stream, string? payload, CancellationToken ct)
+    internal static byte[] EncodeTargetsFrame(ImmutableArray<string> targets)
     {
-        var utf8 = string.IsNullOrEmpty(payload) ? [] : Encoding.UTF8.GetBytes(payload);
+        if (targets.IsDefaultOrEmpty)
+            return [];
+
+        var sanitized = new List<string>(targets.Length);
+        foreach (var raw in targets)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+                continue;
+
+            var trimmed = raw.Trim();
+            if (trimmed.Contains(TargetDelimiter))
+                throw new ArgumentException("Activation target cannot contain NUL characters.", nameof(targets));
+
+            sanitized.Add(trimmed);
+        }
+
+        if (sanitized.Count == 0)
+            return [];
+
+        var utf8 = Encoding.UTF8.GetBytes(string.Join(TargetDelimiter, sanitized));
         if (utf8.Length > MaxPayloadBytes)
             throw new InvalidOperationException($"Activation payload exceeds maximum size of {MaxPayloadBytes} bytes.");
 
+        return utf8;
+    }
+
+    internal static ActivationMessage DecodeTargetsFrame(ReadOnlySpan<byte> utf8)
+    {
+        if (utf8.IsEmpty)
+            return ActivationMessage.FocusWindow.Instance;
+
+        var decoded = Encoding.UTF8.GetString(utf8);
+        var parts = decoded.Split(TargetDelimiter, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return parts.Length == 0
+            ? ActivationMessage.FocusWindow.Instance
+            : new ActivationMessage.OpenTargets([.. parts]);
+    }
+
+    private static async Task SendFrameAndAwaitAckAsync(Stream stream, byte[] utf8, CancellationToken ct)
+    {
         var header = new byte[4];
         BinaryPrimitives.WriteInt32LittleEndian(header, utf8.Length);
         await stream.WriteAsync(header, ct).ConfigureAwait(false);
@@ -102,19 +174,19 @@ public sealed class SingleInstanceActivationBridge : IAsyncDisposable, IDisposab
         await stream.ReadExactlyAsync(ack, ct).ConfigureAwait(false);
     }
 
-    private void EnqueuePayload(string? payload)
+    private void EnqueueMessage(ActivationMessage message)
     {
         lock (_activationGate)
         {
             if (!_hasSubscriber)
             {
-                _pendingPayloads.Enqueue(payload);
+                _pendingMessages.Enqueue(message);
                 return;
             }
         }
 
         if (Volatile.Read(ref _disposed) == 0)
-            _activations.OnNext(payload);
+            _activations.OnNext(message);
     }
 
     private async Task RunAcceptLoopAsync(CancellationToken ct)
@@ -166,17 +238,21 @@ public sealed class SingleInstanceActivationBridge : IAsyncDisposable, IDisposab
         if (payloadLen < 0 || payloadLen > MaxPayloadBytes)
             return;
 
-        string? payload = null;
-        if (payloadLen > 0)
+        ActivationMessage message;
+        if (payloadLen == 0)
+        {
+            message = ActivationMessage.FocusWindow.Instance;
+        }
+        else
         {
             var payloadBuf = new byte[payloadLen];
             await stream.ReadExactlyAsync(payloadBuf, ct).ConfigureAwait(false);
-            payload = Encoding.UTF8.GetString(payloadBuf);
+            message = DecodeTargetsFrame(payloadBuf);
         }
 
         await stream.WriteAsync(AckBytes, ct).ConfigureAwait(false);
         await stream.FlushAsync(ct).ConfigureAwait(false);
-        EnqueuePayload(payload);
+        EnqueueMessage(message);
     }
 
     private bool AllowIncomingConnection()

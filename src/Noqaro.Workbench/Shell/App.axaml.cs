@@ -21,15 +21,15 @@ public partial class App : Avalonia.Application
 {
     static App() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
-    private readonly WorkbenchStartupOptions? _startupOptions;
+    private readonly WorkbenchStartup? _startup;
 
     public App()
     {
     }
 
-    internal App(WorkbenchStartupOptions startupOptions)
+    internal App(WorkbenchStartup startup)
     {
-        _startupOptions = startupOptions;
+        _startup = startup;
     }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -48,12 +48,12 @@ public partial class App : Avalonia.Application
 
     private async Task StartWorkbenchAsync(IClassicDesktopStyleApplicationLifetime desktop)
     {
-        var startup = _startupOptions
+        var startup = _startup
             ?? throw new InvalidOperationException("Workbench must be started via WorkbenchLauncher.");
-        var launchOptions = startup.LaunchOptions;
+        var launchOptions = startup.Options;
         var product = launchOptions.Product;
         var homePath = startup.HomePath;
-        var bridge = startup.SingleInstanceBridge;
+        var bridge = startup.Bridge;
         var splashStart = Stopwatch.GetTimestamp();
         var splashStrings = SplashStrings.ForLocale(WorkbenchLocales.ResolveEarlyLocaleTag(homePath));
         WorkbenchSplashWindow? splashWindow = null;
@@ -108,13 +108,11 @@ public partial class App : Avalonia.Application
                     }));
 
             var restoreCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            var initialPayload = startup.InitialActivationPayload
-                ?? WorkbenchLauncher.ExtractInitialActivationPayload(desktop.Args);
             activation = ActivationCoordinator.Start(
                 runtimeHost.MainWindow,
                 runtimeHost.Services,
                 this,
-                initialPayload,
+                startup.InitialTargets,
                 bridge,
                 splashWindow,
                 logger,

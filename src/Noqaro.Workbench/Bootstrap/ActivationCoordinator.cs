@@ -1,14 +1,11 @@
+using System.Collections.Immutable;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Noqaro.Workbench.Activation;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Workspace;
-using Noqaro.Extensibility;
-using Noqaro.Workbench.FileSystem;
 using Noqaro.Workbench.Platform.Activation;
+using Noqaro.Workbench.Runtime;
 using R3;
 
 namespace Noqaro.Workbench.Bootstrap;
@@ -23,7 +20,7 @@ internal sealed class ActivationCoordinator : IAsyncDisposable
         Window mainWindow,
         IServiceProvider services,
         Avalonia.Application application,
-        string? initialPayload,
+        ImmutableArray<string> initialTargets,
         SingleInstanceActivationBridge? bridge,
         Window? postEulaSplashWindow,
         ILogger logger,
@@ -31,14 +28,14 @@ internal sealed class ActivationCoordinator : IAsyncDisposable
     {
         _bridge = bridge;
 
-        void QueueActivation(string? payload, bool isInitial = false) =>
+        void QueueActivation(ActivationMessage message, ActivationOrigin origin) =>
             _activationQueue.EnqueueAsync(async ct =>
                 {
                     if (startupPrerequisite is not null)
                         await startupPrerequisite.WaitAsync(ct).ConfigureAwait(false);
 
                     await Dispatcher.UIThread.InvokeAsync(() =>
-                        DispatchOnUiAsync(payload, isInitial, mainWindow, services, logger, ct));
+                        DispatchOnUiAsync(message, origin, mainWindow, services, logger, ct));
                 })
                 .ObserveBackground(ex => logger.LogWarning(ex, "Activation handling failed."));
 
@@ -54,10 +51,12 @@ internal sealed class ActivationCoordinator : IAsyncDisposable
                 Dispatcher.UIThread.Post(postEulaSplashWindow.Close, DispatcherPriority.Background);
             }
 
-            if (initialPayload is not null)
-                QueueActivation(initialPayload, isInitial: true);
+            if (!initialTargets.IsDefaultOrEmpty)
+                QueueActivation(new ActivationMessage.OpenTargets(initialTargets), ActivationOrigin.ColdStart);
 
-            _bridgeSubscription = bridge?.Activations.Subscribe(payload => QueueActivation(payload));
+            _bridgeSubscription = bridge?.Activations.Subscribe(
+                msg => QueueActivation(msg, ActivationOrigin.ExternalInstance));
+
             if (application.TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
             {
                 activatable.Activated += (_, evt) =>
@@ -65,10 +64,22 @@ internal sealed class ActivationCoordinator : IAsyncDisposable
                     switch (evt)
                     {
                         case ProtocolActivatedEventArgs protocol:
-                            QueueActivation(protocol.Uri.OriginalString);
+                            QueueActivation(
+                                new ActivationMessage.OpenTargets([protocol.Uri.OriginalString]),
+                                ActivationOrigin.SystemEvent);
                             break;
+
                         case FileActivatedEventArgs files when files.Files.Count > 0:
-                            QueueActivation(files.Files[0].Path.LocalPath);
+                            var paths = files.Files
+                                .Select(static f => f.Path.LocalPath)
+                                .Where(static p => !string.IsNullOrWhiteSpace(p))
+                                .ToImmutableArray();
+                            if (!paths.IsEmpty)
+                            {
+                                QueueActivation(
+                                    new ActivationMessage.OpenTargets(paths),
+                                    ActivationOrigin.SystemEvent);
+                            }
                             break;
                     }
                 };
@@ -80,16 +91,16 @@ internal sealed class ActivationCoordinator : IAsyncDisposable
         Window mainWindow,
         IServiceProvider services,
         Avalonia.Application application,
-        string? initialPayload,
+        ImmutableArray<string> initialTargets,
         SingleInstanceActivationBridge? bridge,
         Window? postEulaSplashWindow,
         ILogger logger,
         Task? startupPrerequisite = null) =>
-        new(mainWindow, services, application, initialPayload, bridge, postEulaSplashWindow, logger, startupPrerequisite);
+        new(mainWindow, services, application, initialTargets, bridge, postEulaSplashWindow, logger, startupPrerequisite);
 
     private static async Task DispatchOnUiAsync(
-        string? payload,
-        bool isInitial,
+        ActivationMessage message,
+        ActivationOrigin origin,
         Window mainWindow,
         IServiceProvider services,
         ILogger logger,
@@ -101,58 +112,20 @@ internal sealed class ActivationCoordinator : IAsyncDisposable
                 mainWindow.WindowState = WindowState.Normal;
             mainWindow.Activate();
 
-            if (string.IsNullOrWhiteSpace(payload))
-                return;
-
-            var product = services.GetRequiredService<ProductIdentity>();
-            var trimmed = payload.Trim();
-            if (trimmed.StartsWith($"{product.UriScheme}:", StringComparison.OrdinalIgnoreCase))
+            switch (message)
             {
-                var dispatcher = services.GetRequiredService<AppUriDispatcher>();
-                await dispatcher.DispatchUriAsync(trimmed, ct).ConfigureAwait(false);
-                return;
-            }
+                case ActivationMessage.FocusWindow:
+                    return;
 
-            var targetPath = Path.GetFullPath(trimmed);
-            var fileSystems = services.GetRequiredService<FileSystemRegistry>();
-            var resource = fileSystems.FromLocalPath(targetPath);
-
-            if (File.Exists(targetPath) &&
-                targetPath.EndsWith(HostContract.PackageFileExtension, StringComparison.OrdinalIgnoreCase))
-            {
-                var dispatcher = services.GetRequiredService<AppUriDispatcher>();
-                await dispatcher.DispatchIntentAsync(
-                    new InstallExtensionPackageIntent(resource),
-                    ct).ConfigureAwait(false);
-                return;
-            }
-
-            var workspace = services.GetRequiredService<WorkspaceService>();
-            if (File.Exists(targetPath) && targetPath.EndsWith(product.WorkspaceFileExtension, StringComparison.OrdinalIgnoreCase))
-            {
-                var transfer = services.GetRequiredService<Noqaro.Workbench.Features.Workspace.WorkspaceManifestTransferService>();
-                var imported = await transfer.ImportFromFileAsync(resource, ct).ConfigureAwait(false);
-                if (imported is not null)
-                {
-                    var viewTabs = services.GetRequiredService<IViewTabs>();
-                    await Dispatcher.UIThread.InvokeAsync(() => viewTabs.OpenAsync(Shell.Windowing.KnownWorkbenchIds.ViewTabs.Workspaces));
-                }
-            }
-            else if (File.Exists(targetPath))
-            {
-                var editors = services.GetRequiredService<IEditors>();
-                var opened = await editors.OpenAsync(resource, chooseEditor: false, ct).ConfigureAwait(false);
-                if (isInitial && workspace.Current.IsEmpty && opened.Value is ResourceOpened)
-                {
-                    var toolWindows = services.GetRequiredService<Shell.ToolWindows.ToolWindowHost>();
-                    if (toolWindows is { IsLeftPaneVisible: true })
-                        await Dispatcher.UIThread.InvokeAsync(() => toolWindows.TogglePane(ToolWindowLocation.Left));
-                }
+                case ActivationMessage.OpenTargets(var targets):
+                    var dispatcher = services.GetRequiredService<ActivationTargetDispatcher>();
+                    await dispatcher.DispatchAsync(targets, origin, ct).ConfigureAwait(false);
+                    return;
             }
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Failed to process OS activation payload '{Payload}'.", payload);
+            logger.LogWarning(ex, "Failed to process OS activation message '{Message}'.", message);
         }
     }
 

@@ -24,7 +24,7 @@ internal sealed class UnixSocketSingleInstanceTransport : ISingleInstanceTranspo
         _listener = listener;
     }
 
-    public static async Task<(ISingleInstanceTransport? Primary, bool Forwarded)> TryAcquireOrForwardAsync(
+    public static async Task<TransportAcquireResult> TryAcquireOrForwardAsync(
         ProductIdentity product,
         string normalizedHome,
         string key,
@@ -56,11 +56,11 @@ internal sealed class UnixSocketSingleInstanceTransport : ISingleInstanceTranspo
             listener.Listen(8);
             File.SetUnixFileMode(sockPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
 
-            return (new UnixSocketSingleInstanceTransport(lockStream, sockPath, listener), false);
+            return new TransportAcquired(new UnixSocketSingleInstanceTransport(lockStream, sockPath, listener));
         }
 
         var forwarded = await ForwardAsync(sockPath, sendFrameAsync, cancellationToken).ConfigureAwait(false);
-        return (null, forwarded);
+        return forwarded ? TransportForwarded.Instance : TransportContended.Instance;
     }
 
     public async Task AcceptOnceAsync(

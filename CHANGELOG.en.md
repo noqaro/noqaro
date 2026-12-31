@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Allow overriding `ResvgNativeUrl` via MSBuild property or environment variable when building `Noqaro.Resvg` from source.
+- Support opening multiple files at once when launched from the command line or system file manager.
+
+### Fixed
+
+- Repeatedly prompting to install `.noqaro-ext` packages or re-triggering `noqaro://` links after clicking **Restart Now**.
 
 ## [0.2.0] - 2026-12-30
 
