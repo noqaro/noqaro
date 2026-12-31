@@ -9,19 +9,25 @@
     DOTNET_CLI_TELEMETRY_OPTOUT: "1"
     DOTNET_NOLOGO: "1"
 
+.ci-verify: &ci-verify
+  name: ci-verify
+  <<: *dotnet
+  breakIfModify: true
+  stages:
+    - name: build-and-test
+      script: |
+        set -eu
+        apt-get update -qq && apt-get install -y -qq --no-install-recommends libfontconfig1 squashfs-tools
+        dotnet build Noqaro.slnx -c Release -p:TreatWarningsAsErrors=true
+        dotnet test Noqaro.slnx -c Release --no-build --verbosity minimal
+
 main:
   pull_request:
-    - name: ci-verify
-      <<: *dotnet
-      stages:
-        - name: build-and-test
-          script: |
-            set -eu
-            apt-get update -qq && apt-get install -y -qq --no-install-recommends libfontconfig1 squashfs-tools
-            dotnet build Noqaro.slnx -c Release -p:TreatWarningsAsErrors=true
-            dotnet test Noqaro.slnx -c Release --no-build --verbosity minimal
+    - *ci-verify
 
   push:
+    - *ci-verify
+
     - name: deploy-docs
       <<: *dotnet
       ifModify:
@@ -30,8 +36,6 @@ main:
         - "assets/brand/**"
         - ".config/dotnet-tools.json"
         - ".cnb.yml"
-      imports:
-        - https://cnb.cool/noqaro/secrets/-/blob/main/env.docs.prod.yml
       stages:
         - name: build-docs
           script: |
@@ -52,6 +56,8 @@ main:
 
         - name: deploy-cloudflare
           image: node:22-slim
+          imports:
+            - https://cnb.cool/noqaro/secrets/-/blob/main/env.docs.prod.yml
           script: |
             set -eu
             : "${CLOUDFLARE_API_TOKEN:?missing}" "${CLOUDFLARE_ACCOUNT_ID:?missing}"
@@ -61,20 +67,20 @@ main:
   tag_push:
     - name: release
       <<: *dotnet
-      imports:
-        - https://cnb.cool/noqaro/secrets/-/blob/main/env.nuget.prod.yml
       stages:
         - name: build-and-test
           script: |
             set -eu
-            : "${REGISTRIES_NOQARO_NUGET:?missing}"
-            apt-get update -qq && apt-get install -y -qq --no-install-recommends libfontconfig1 squashfs-tools
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends libfontconfig1 squashfs-tools gh
             dotnet build Noqaro.slnx -c Release -p:TreatWarningsAsErrors=true
             dotnet test Noqaro.slnx -c Release --no-build --verbosity minimal
 
         - name: pack-and-push-nuget
+          imports:
+            - https://cnb.cool/noqaro/secrets/-/blob/main/env.nuget.prod.yml
           script: |
             set -eu
+            : "${REGISTRIES_NOQARO_NUGET:?missing}"
             TAG_VERSION="${CNB_BRANCH#v}"
             SUFFIX_ARG=""
             case "$TAG_VERSION" in *-*) SUFFIX_ARG="--version-suffix ${TAG_VERSION#*-}" ;; esac
@@ -96,19 +102,59 @@ main:
         - name: pack-desktop
           script: |
             set -eu
-            bash scripts/extract-release-notes.sh "${CNB_BRANCH#v}" artifacts/release-notes.md CHANGELOG.zh-Hans.md
-            bash scripts/pack-desktop.sh "${CNB_BRANCH#v}"
+            TAG_VERSION="${CNB_BRANCH#v}"
+            bash scripts/extract-release-notes.sh "$TAG_VERSION" artifacts/release-notes.zh-Hans.md CHANGELOG.zh-Hans.md
+            bash scripts/extract-release-notes.sh "$TAG_VERSION" artifacts/release-notes.en.md CHANGELOG.en.md
 
-        - name: create-git-release
+            PRERELEASE=false
+            LATEST=true
+            case "$TAG_VERSION" in
+              *-*)
+                PRERELEASE=true
+                LATEST=false
+                ;;
+            esac
+            printf '%s\n' \
+              "tag: ${CNB_BRANCH}" \
+              "descriptionFromFile: artifacts/release-notes.zh-Hans.md" \
+              "preRelease: ${PRERELEASE}" \
+              "latest: ${LATEST}" \
+              > artifacts/cnb-release-options.yml
+
+            bash scripts/pack-desktop.sh "$TAG_VERSION"
+
+        - name: create-cnb-release
           type: git:release
-          options:
-            tag: $CNB_BRANCH
-            descriptionFromFile: artifacts/release-notes.md
+          optionsFrom: artifacts/cnb-release-options.yml
 
-        - name: upload-release-attachments
+        - name: upload-cnb-release-attachments
           image: cnbcool/attachments:latest
           settings:
             attachments:
               - "artifacts/release/*.exe"
               - "artifacts/release/*.zip"
               - "artifacts/release/*.AppImage"
+
+        - name: publish-github-release
+          imports:
+            - https://cnb.cool/noqaro/secrets/-/blob/main/env.github.prod.yml
+          script: |
+            set -eu
+            export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:?missing}}"
+            REPO="${GITHUB_REPO:-noqaro/noqaro}"
+            PRERELEASE=false
+            case "${CNB_BRANCH#v}" in *-*) PRERELEASE=true ;; esac
+
+            set -- artifacts/release/*.exe artifacts/release/*.zip artifacts/release/*.AppImage
+            for f in "$@"; do [ -f "$f" ]; done
+
+            if gh release view "$CNB_BRANCH" -R "$REPO" >/dev/null 2>&1; then
+              gh release edit "$CNB_BRANCH" -R "$REPO" \
+                -t "$CNB_BRANCH" -F artifacts/release-notes.en.md \
+                --draft=false --prerelease="$PRERELEASE"
+              gh release upload "$CNB_BRANCH" "$@" -R "$REPO" --clobber
+            else
+              gh release create "$CNB_BRANCH" "$@" -R "$REPO" \
+                --target "$CNB_COMMIT" -t "$CNB_BRANCH" -F artifacts/release-notes.en.md \
+                --prerelease="$PRERELEASE"
+            fi

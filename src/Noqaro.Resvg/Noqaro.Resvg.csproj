@@ -11,7 +11,7 @@
 
     <ResvgNativeVersion>0.51.0</ResvgNativeVersion>
     <ResvgNativeSha256>3fa59dcbcd0c4e87f92c6a4aecd1a4717a11eddf7a97402899642282d57b589d</ResvgNativeSha256>
-    <ResvgNativeUrl>https://github.com/noqaro/native-assets/releases/download/resvg-v$(ResvgNativeVersion)/resvg-$(ResvgNativeVersion)-native.zip</ResvgNativeUrl>
+    <ResvgNativeUrl Condition="'$(ResvgNativeUrl)' == ''">https://github.com/noqaro/native-assets/releases/download/resvg-v$(ResvgNativeVersion)/resvg-$(ResvgNativeVersion)-native.zip</ResvgNativeUrl>
     <ResvgNativeAllowDownload Condition="'$(ResvgNativeAllowDownload)' == ''">true</ResvgNativeAllowDownload>
     <_ResvgLocalAppData>$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))</_ResvgLocalAppData>
     <ResvgNativeCacheDir Condition="'$(ResvgNativeCacheDir)' == '' And '$(_ResvgLocalAppData)' != ''">$([System.IO.Path]::Combine('$(_ResvgLocalAppData)', 'noqaro', 'cache', 'resvg', '$(ResvgNativeVersion)'))</ResvgNativeCacheDir>

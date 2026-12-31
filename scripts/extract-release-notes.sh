@@ -49,6 +49,9 @@ NOTES="$(extract_section "$VERSION")"
 if [ -z "$NOTES" ] && [ "$VERSION" != "$BASE_VERSION" ]; then
   NOTES="$(extract_section "Unreleased")"
   if [ -z "$NOTES" ]; then
+    NOTES="$(extract_section "未发布")"
+  fi
+  if [ -z "$NOTES" ]; then
     NOTES="$(extract_section "$BASE_VERSION")"
   fi
 fi

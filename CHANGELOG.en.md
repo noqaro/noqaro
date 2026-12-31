@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Allow overriding `ResvgNativeUrl` via MSBuild property or environment variable when building `Noqaro.Resvg` from source.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
@@ -59,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial open-source release of **Noqaro Workbench** and single-package **`Noqaro.Sdk`** (`Noqaro.Extensibility`, `Noqaro.Jewel`, `Noqaro.Resvg`, `Noqaro.Text`, `Noqaro.Controls.Editor`, `Noqaro.Controls.Markdown`, `Noqaro.Extensibility.Generators`, and MSBuild packaging tasks).
 
+[Unreleased]: https://github.com/noqaro/noqaro/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/noqaro/noqaro/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/noqaro/noqaro/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/noqaro/noqaro/releases/tag/v0.1.0

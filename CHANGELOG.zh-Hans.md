@@ -5,6 +5,12 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 变更
+
+- 从源码构建 `Noqaro.Resvg` 时支持通过 MSBuild 属性或环境变量覆写 `ResvgNativeUrl` 下载地址。
+
 ## [0.2.0] - 2026-12-30
 
 ### 新增
@@ -59,6 +65,7 @@
 
 - **Noqaro Workbench** 与单包 **`Noqaro.Sdk`**（内置 `Noqaro.Extensibility`、`Noqaro.Jewel`、`Noqaro.Resvg`、`Noqaro.Text`、`Noqaro.Controls.Editor`、`Noqaro.Controls.Markdown`、`Noqaro.Extensibility.Generators` 及 MSBuild 打包任务）首个开源版本发布。
 
+[未发布]: https://github.com/noqaro/noqaro/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/noqaro/noqaro/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/noqaro/noqaro/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/noqaro/noqaro/releases/tag/v0.1.0
