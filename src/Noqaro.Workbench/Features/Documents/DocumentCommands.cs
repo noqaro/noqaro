@@ -1,12 +1,8 @@
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.Shell.Dialogs;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 using Zio;
 
@@ -19,12 +15,12 @@ internal sealed partial class DocumentCommands : IDisposable
     private readonly IDocuments _documents;
     private readonly IEditors _editors;
     private readonly EditorResolver _editorResolver;
-    private readonly OpenResourceWorkflow _openWorkflow;
+    private readonly ResourceOpener _resourceOpener;
     private readonly IDialogHost _dialogs;
     private readonly IPathPickerService _pathPicker;
-    private readonly WorkbenchTabHost _tabs;
-    private readonly DocumentSaveWorkflow _saveWorkflow;
-    private readonly DocumentCloseCoordinator _closeCoordinator;
+    private readonly TabHost _tabs;
+    private readonly TabSaver _tabSaver;
+    private readonly TabCloser _tabCloser;
     private readonly INotifications _notifications;
     private readonly ILocalization _localization;
     private readonly IUiDispatcher _ui;
@@ -36,12 +32,12 @@ internal sealed partial class DocumentCommands : IDisposable
         IDocuments documents,
         IEditors editors,
         EditorResolver editorResolver,
-        OpenResourceWorkflow openWorkflow,
+        ResourceOpener resourceOpener,
         IDialogHost dialogs,
         IPathPickerService pathPicker,
-        WorkbenchTabHost tabs,
-        DocumentSaveWorkflow saveWorkflow,
-        DocumentCloseCoordinator closeCoordinator,
+        TabHost tabs,
+        TabSaver tabSaver,
+        TabCloser tabCloser,
         INotifications notifications,
         ILocalization localization,
         ContributionRegistry contributions,
@@ -50,12 +46,12 @@ internal sealed partial class DocumentCommands : IDisposable
         _documents = documents;
         _editors = editors;
         _editorResolver = editorResolver;
-        _openWorkflow = openWorkflow;
+        _resourceOpener = resourceOpener;
         _dialogs = dialogs;
         _pathPicker = pathPicker;
         _tabs = tabs;
-        _saveWorkflow = saveWorkflow;
-        _closeCoordinator = closeCoordinator;
+        _tabSaver = tabSaver;
+        _tabCloser = tabCloser;
         _notifications = notifications;
         _localization = localization;
         _ui = ui;
@@ -85,7 +81,7 @@ internal sealed partial class DocumentCommands : IDisposable
         if (creatable.Length == 0)
             return;
 
-        EditorDescriptor? selected;
+        RegisteredEditor? selected;
         if (creatable.Length == 1)
         {
             selected = creatable[0];
@@ -97,17 +93,17 @@ internal sealed partial class DocumentCommands : IDisposable
                 var title = _localization[e.EditorName];
                 var provider = e.Origin.FormatProviderSubtitle(_localization);
                 var tooltip = provider is not null ? $"{title} — {provider}" : title;
-                return new QuickPickItem<EditorDescriptor>(
+                return new QuickPickItem<RegisteredEditor>(
                     Value: e,
                     Title: title,
                     Detail: provider,
                     Tooltip: tooltip,
-                    IconContent: OpenResourceWorkflow.CreateQuickPickIcon(e.Icon));
+                    IconContent: ResourceOpener.CreateQuickPickIcon(e.Icon));
             }).ToArray();
 
             var picked = await _dialogs.ShowQuickPickAsync(
                 items,
-                new QuickPickOptions<EditorDescriptor>
+                new QuickPickOptions<RegisteredEditor>
                 {
                     Title = _localization[L10n.EditorNewFileTitle],
                     SearchPlaceholder = _localization[L10n.EditorNewFileHint],
@@ -122,7 +118,7 @@ internal sealed partial class DocumentCommands : IDisposable
             return;
 
         var uri = _documents.NextUntitledUri();
-        await _openWorkflow.OpenWithEditorAsync(_editors, uri, selected.EditorId, ct);
+        await _resourceOpener.OpenWithEditorAsync(_editors, uri, selected.EditorId, ct);
     }
 
     [RelayCommand]
@@ -154,28 +150,28 @@ internal sealed partial class DocumentCommands : IDisposable
     public async Task SaveAsync(CancellationToken ct)
     {
         if (_tabs.SelectedDocumentTab is { } tab)
-            await _saveWorkflow.SaveTabAsync(tab, SaveConflictPolicy.Reject, ct);
+            await _tabSaver.SaveTabAsync(tab, SaveConflictPolicy.Reject, ct);
     }
 
     [RelayCommand(CanExecute = nameof(HasActiveDocument))]
     public async Task SaveAsAsync(CancellationToken ct)
     {
         if (_tabs.SelectedDocumentTab is { } tab)
-            await _saveWorkflow.SaveTabAsAsync(tab, ct);
+            await _tabSaver.SaveTabAsAsync(tab, ct);
     }
 
     [RelayCommand(CanExecute = nameof(CanReloadDocument))]
     public async Task ReloadAsync(CancellationToken ct)
     {
         if (_tabs.SelectedDocumentTab is { } tab)
-            await _saveWorkflow.ReloadTabAsync(tab, confirmIfDirty: true, ct);
+            await _tabSaver.ReloadTabAsync(tab, confirmIfDirty: true, ct);
     }
 
     [RelayCommand(CanExecute = nameof(HasActiveTab))]
     public async Task CloseActiveTabAsync()
     {
         if (_tabs.SelectedTab is { } activeTab)
-            await _closeCoordinator.CloseTabAsync(activeTab);
+            await _tabCloser.CloseTabAsync(activeTab);
     }
 
     public void Dispose()

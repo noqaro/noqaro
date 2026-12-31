@@ -7,5 +7,5 @@ internal sealed partial class ExtensionCommands(IWorkbenchNavigator navigator)
 {
     [RelayCommand]
     public Task OpenAsync(CancellationToken ct) =>
-        navigator.ShowExtensionsAsync(focusExtensionId: null, ct);
+        navigator.OpenExtensionsAsync(focusExtensionId: null, ct);
 }

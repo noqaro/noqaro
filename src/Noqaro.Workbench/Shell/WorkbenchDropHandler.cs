@@ -1,13 +1,9 @@
 using System.Collections.Immutable;
 using Avalonia.Platform.Storage;
 using Microsoft.Extensions.Logging;
-using Noqaro.Extensibility;
 using Noqaro.Workbench.Bootstrap;
-using Noqaro.Workbench.Chrome;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Features.Keyboard;
-using Noqaro.Workbench.Shell.Threading;
+using Noqaro.Workbench.Features.Documents;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Workbench.Shell.Windowing;
 
 namespace Noqaro.Workbench.Shell;
@@ -39,8 +35,8 @@ internal sealed class MainWindowServices(
     WorkbenchWindowHost windowHost,
     WorkbenchRestartSignal restartSignal,
     WindowFocusService focusService,
-    DocumentCloseCoordinator closeCoordinator,
-    KeyboardShortcutRouter shortcutRouter,
+    TabCloser tabCloser,
+    ShortcutRouter shortcutRouter,
     KeyBindingService keyBindings,
     ICommandTargetProvider commandTargets,
     WorkbenchDropHandler dropHandler,
@@ -52,8 +48,8 @@ internal sealed class MainWindowServices(
     public WorkbenchWindowHost WindowHost { get; } = windowHost;
     public WorkbenchRestartSignal RestartSignal { get; } = restartSignal;
     public WindowFocusService FocusService { get; } = focusService;
-    public DocumentCloseCoordinator CloseCoordinator { get; } = closeCoordinator;
-    public KeyboardShortcutRouter ShortcutRouter { get; } = shortcutRouter;
+    public TabCloser TabCloser { get; } = tabCloser;
+    public ShortcutRouter ShortcutRouter { get; } = shortcutRouter;
     public KeyBindingService KeyBindings { get; } = keyBindings;
     public ICommandTargetProvider CommandTargets { get; } = commandTargets;
     public WorkbenchDropHandler DropHandler { get; } = dropHandler;

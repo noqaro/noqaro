@@ -8,7 +8,6 @@ using Microsoft.CodeAnalysis.Text;
 using Nerdbank.MessagePack;
 using Nerdbank.Streams;
 using Noqaro.Extensibility.Generators;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Extensibility;
 using PolyType;
 using StreamJsonRpc;

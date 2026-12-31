@@ -3,11 +3,6 @@ using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 
 namespace Noqaro.Workbench.Features.Settings;
@@ -30,7 +25,7 @@ internal sealed class SettingsNavNode
     public string Description { get; init; } = string.Empty;
     public bool IsGroupHeader { get; init; }
     public bool IsFullHeight { get; init; }
-    public SettingsPageEntry? Page { get; init; }
+    public SettingsPageDescriptor? Page { get; init; }
     public List<SettingsNavNode> Children { get; } = [];
 
     public bool Matches(string query) =>
@@ -43,15 +38,15 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     private static readonly ExtensionId WorkbenchOwner = HostContract.WorkbenchOwner;
     private static readonly ExtensionId ApplicationOwner = HostContract.ApplicationOwner;
 
-    private readonly SettingsCatalog _catalog;
-    private readonly ExtensionStateStore _manifests;
+    private readonly ExtensionRegistry _extensions;
     private readonly ContributionRegistry _contributions;
     private readonly ILocalization _localization;
     private readonly IUiDispatcher _ui;
     private readonly ProductIdentity _product;
     private readonly ILogger? _logger;
+    private readonly LifetimeDefinition _lifetime = new();
     private readonly List<SettingsNavNode> _allRootNodes = [];
-    private ViewLifecycleSlot? _activePageSlot;
+    private ViewSlot? _activePageSlot;
     private SettingsNavNode? _activeLeafNode;
     private bool _suppressSelectionGuard;
     private bool _disposed;
@@ -59,8 +54,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     private string? _selectedKey;
 
     internal SettingsViewModel(
-        SettingsCatalog catalog,
-        ExtensionStateStore manifests,
+        ExtensionRegistry extensions,
         ContributionRegistry contributions,
         ILocalization localization,
         IUiDispatcher ui,
@@ -68,8 +62,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         ILogger? logger = null)
         : base(localization, ui)
     {
-        _catalog = catalog;
-        _manifests = manifests;
+        _extensions = extensions;
         _contributions = contributions;
         _localization = localization;
         _ui = ui;
@@ -162,7 +155,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
             else
             {
                 RevertSelectionToActiveLeaf();
-                AwaitGuardAndSwitchAsync(currentSlot, canCloseTask, value).ObserveBackground();
+                _lifetime.Lifetime.RunBackground(_ => AwaitGuardAndSwitchAsync(currentSlot, canCloseTask, value));
                 return;
             }
         }
@@ -191,7 +184,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
     }
 
     private async Task AwaitGuardAndSwitchAsync(
-        ViewLifecycleSlot guardedSlot,
+        ViewSlot guardedSlot,
         Task<bool> guardTask,
         SettingsNavNode targetNode)
     {
@@ -285,7 +278,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         _activeLeafNode = null;
         _allRootNodes.Clear();
 
-        var builtInPages = _catalog.Pages
+        var builtInPages = _contributions.Current.SettingsPages
             .Where(static s => IsBuiltInOwner(s.Id.Owner))
             .OrderBy(static s => s.Order)
             .ThenBy(s => _localization[s.Title], StringComparer.CurrentCultureIgnoreCase)
@@ -368,8 +361,8 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private List<(ExtensionId Owner, string DisplayName, SettingsPageEntry[] Pages)> BuildExtensionGroups() =>
-        _catalog.Pages
+    private List<(ExtensionId Owner, string DisplayName, SettingsPageDescriptor[] Pages)> BuildExtensionGroups() =>
+        _contributions.Current.SettingsPages
             .Where(static s => !IsBuiltInOwner(s.Id.Owner))
             .GroupBy(static s => s.Id.Owner)
             .Select(g => (
@@ -383,12 +376,12 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
             .ToList();
 
     private string ResolveExtensionDisplayName(ExtensionId owner) =>
-        _manifests.ResolveDisplayName(owner, _localization);
+        _extensions.ResolveDisplayName(owner, _localization);
 
     private static bool IsBuiltInOwner(ExtensionId owner) =>
         owner == WorkbenchOwner || owner == ApplicationOwner;
 
-    private SettingsNavNode CreatePageNode(string groupTitle, SettingsPageEntry page) =>
+    private SettingsNavNode CreatePageNode(string groupTitle, SettingsPageDescriptor page) =>
         new()
         {
             Key = $"section:{page.Id.Value}",
@@ -399,7 +392,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
             Page = page,
         };
 
-    private object ActivateSettingsPageBody(SettingsPageEntry page)
+    private object ActivateSettingsPageBody(SettingsPageDescriptor page)
     {
         if (!_contributions.Current.TryGetSettingsPage(page.Id, out var contributionItem))
             return new SettingsMessageBody(_localization[L10n.SettingsPageUnavailable]);
@@ -410,8 +403,8 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
             var context = new WorkbenchSettingsPageContext(page.Id, pageCts.Token);
             var activation = _contributions.Activate(contributionItem.ViewFactory, context);
             var spinnerMargin = page.Layout == SettingsPageLayout.Fill ? default : new Thickness(0, 48);
-            ViewLifecycleSlot? createdSlot = null;
-            createdSlot = new ViewLifecycleSlot(
+            ViewSlot? createdSlot = null;
+            createdSlot = new ViewSlot(
                 activation,
                 ownedCts: pageCts,
                 closedToken: pageCts.Token,
@@ -440,9 +433,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
         if (_activePageSlot is { } slot)
         {
             _activePageSlot = null;
-            var task = slot.DisposeAsync();
-            if (!task.IsCompleted)
-                task.AsTask().ObserveBackground();
+            _ = slot.DisposeAsync().AsTask();
         }
     }
 
@@ -452,6 +443,7 @@ internal sealed partial class SettingsViewModel : ViewModelBase, IDisposable
             return;
 
         _disposed = true;
+        _lifetime.Dispose();
         _subscriptions.Dispose();
         DisposeActivePage();
     }

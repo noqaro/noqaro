@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
 using Noqaro.Workbench.Shell.Collections;
 
 namespace Noqaro.Workbench.Features.FileAssociations;
@@ -37,18 +36,18 @@ internal readonly record struct AssociationStatusBadge(string Text, AssociationB
     public bool IsWarning => Tone == AssociationBadgeTone.Warning;
 
     public static AssociationStatusBadge FromState(PatternAssociationState state, ILocalization localization) =>
-        state.Value switch
+        state switch
         {
             ModifiedPatternAssociation => new(localization[L10n.FileAssocBadgeModified], AssociationBadgeTone.Accent),
             CustomPatternAssociation => new(localization[L10n.FileAssocBadgeCustom], AssociationBadgeTone.Accent),
             ConflictingPatternAssociation => new(localization[L10n.FileAssocBadgeConflict], AssociationBadgeTone.Warning),
             UnavailablePatternAssociation => new(localization[L10n.FileAssocBadgeUnavailable], AssociationBadgeTone.Warning),
-            _ => new(localization[L10n.FileAssocBadgeDefault], AssociationBadgeTone.Plain)
+            DefaultPatternAssociation => new(localization[L10n.FileAssocBadgeDefault], AssociationBadgeTone.Plain)
         };
 }
 
 internal sealed record EditorCatalogItem(
-    EditorDescriptor Descriptor,
+    RegisteredEditor Descriptor,
     string DisplayName,
     string FilterLabel,
     AssociationSourceFilter SourceFilter,

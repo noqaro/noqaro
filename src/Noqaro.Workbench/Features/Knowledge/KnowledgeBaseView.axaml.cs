@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
-using Avalonia;
+
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -12,7 +12,7 @@ using Noqaro.Resvg.Avalonia;
 using Noqaro.Controls.Markdown;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Icons;
-using Noqaro.Workbench.Features.TextEditor;
+
 using R3;
 
 namespace Noqaro.Workbench.Features.Knowledge;

@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Noqaro.Extensibility;
 
-namespace Noqaro.Workbench.Chrome;
+namespace Noqaro.Workbench.Shell.Chrome;
 
 public sealed record ContextualToolState(
     ContextualToolWindowId? LastSelected,

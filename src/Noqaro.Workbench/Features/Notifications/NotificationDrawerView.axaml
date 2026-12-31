@@ -2,9 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:jewel="https://noqaro.com/jewel"
              xmlns:icons="using:Noqaro.Jewel.Icons"
-             xmlns:notif="using:Noqaro.Workbench.Shell.Notifications"
+             xmlns:notif="using:Noqaro.Workbench.Features.Notifications"
              xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
-             x:Class="Noqaro.Workbench.Shell.Notifications.NotificationDrawerView"
+             x:Class="Noqaro.Workbench.Features.Notifications.NotificationDrawerView"
              x:DataType="notif:NotificationCenterViewModel"
              Width="388"
              MaxHeight="460">

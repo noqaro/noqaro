@@ -2,20 +2,18 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
 using Noqaro.Workbench.Shell.Chrome;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 
-namespace Noqaro.Workbench.Editors;
+namespace Noqaro.Workbench.Features.Documents;
 
 internal sealed partial class DocumentTabsViewModel : ViewModelBase, IDisposable
 {
     private static readonly CommandId NewUntitledCommandId = new("noqaro.workbench/document.new-untitled");
 
-    private readonly WorkbenchTabHost _tabs;
-    private readonly DocumentCloseCoordinator _closer;
-    private readonly DocumentSaveWorkflow _saveWorkflow;
+    private readonly TabHost _tabs;
+    private readonly TabCloser _closer;
+    private readonly TabSaver _saver;
     private readonly IEditors _editorService;
     private readonly INotifications _notifications;
     private readonly ILocalization _localization;
@@ -24,9 +22,9 @@ internal sealed partial class DocumentTabsViewModel : ViewModelBase, IDisposable
     private readonly IDisposable _keyBindingsSubscription;
 
     public DocumentTabsViewModel(
-        WorkbenchTabHost tabs,
-        DocumentCloseCoordinator closer,
-        DocumentSaveWorkflow saveWorkflow,
+        TabHost tabs,
+        TabCloser closer,
+        TabSaver saver,
         IEditors editorService,
         INotifications notifications,
         WorkbenchCommands commands,
@@ -36,7 +34,7 @@ internal sealed partial class DocumentTabsViewModel : ViewModelBase, IDisposable
     {
         _tabs = tabs;
         _closer = closer;
-        _saveWorkflow = saveWorkflow;
+        _saver = saver;
         _editorService = editorService;
         _notifications = notifications;
         _localization = localization;
@@ -82,25 +80,25 @@ internal sealed partial class DocumentTabsViewModel : ViewModelBase, IDisposable
     private Task ReloadTabAsync(DocumentTab? tab, CancellationToken ct)
     {
         var target = tab ?? SelectedDocumentTab;
-        return target is null ? Task.CompletedTask : _saveWorkflow.ReloadTabAsync(target, confirmIfDirty: true, ct);
+        return target is null ? Task.CompletedTask : _saver.ReloadTabAsync(target, confirmIfDirty: true, ct);
     }
 
     [RelayCommand]
     private Task ReloadSelectedAsync(CancellationToken ct) =>
         SelectedDocumentTab is { } tab
-            ? _saveWorkflow.ReloadTabAsync(tab, confirmIfDirty: false, ct)
+            ? _saver.ReloadTabAsync(tab, confirmIfDirty: false, ct)
             : Task.CompletedTask;
 
     [RelayCommand]
     private Task OverwriteSelectedAsync(CancellationToken ct) =>
         SelectedDocumentTab is { } tab
-            ? _saveWorkflow.SaveTabAsync(tab, SaveConflictPolicy.Overwrite, ct)
+            ? _saver.SaveTabAsync(tab, SaveConflictPolicy.Overwrite, ct)
             : Task.CompletedTask;
 
     [RelayCommand]
     private Task SaveSelectedAsAsync(CancellationToken ct) =>
         SelectedDocumentTab is { } tab
-            ? _saveWorkflow.SaveTabAsAsync(tab, ct)
+            ? _saver.SaveTabAsAsync(tab, ct)
             : Task.CompletedTask;
 
     [RelayCommand]

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Shell.Windowing;
+using Noqaro.Workbench.Bootstrap;
 
 namespace Noqaro.Workbench.Features.About;
 

@@ -1,16 +1,15 @@
 using System.Collections.Immutable;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Runtime;
 using R3;
 
-namespace Noqaro.Workbench.Chrome;
+namespace Noqaro.Workbench.Shell.Chrome;
 
 public sealed class WorkbenchStore : IDisposable
 {
     private readonly StateStore<WorkbenchState> _store = new(WorkbenchState.Initial);
 
     public WorkbenchState Current => _store.Current;
-    public ReadOnlyReactiveProperty<WorkbenchState> State => _store.Property;
+    public ReadOnlyReactiveProperty<WorkbenchState> State => _store.State;
 
     public WorkbenchState OpenCommandPalette(CommandPaletteScope scope) =>
         _store.Update(s => s with { Overlay = new CommandPaletteOverlay(scope) });

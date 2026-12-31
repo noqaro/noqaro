@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.ComponentModel;
-using System.IO.Pipelines;
 using System.Windows.Input;
 using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Noqaro.Extensibility.Modules;
 using PolyType;
-using R3;
+
 using StreamJsonRpc;
 using Zio;
 

@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.Windowing;
 
 namespace Noqaro.Workbench.Shell.Dialogs;

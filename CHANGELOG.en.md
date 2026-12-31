@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Deactivate extensions in reverse dependency order before closing open documents and core services on exit.
+- Cap retention across live logs, notification history, and `IDiagnostics` entries to bound memory usage during long-running sessions.
+
+### Fixed
+
+- Closed documents, view tabs, and tool windows not releasing memory promptly.
+- Background file watchers occasionally faulting during workspace switches or application exit.
+
 ## [0.2.2] - 2026-12-31
 
 ### Fixed

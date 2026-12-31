@@ -1,7 +1,5 @@
 using System.Collections.Frozen;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Runtime;
 
 namespace Noqaro.Workbench.Features.Terminal;
 

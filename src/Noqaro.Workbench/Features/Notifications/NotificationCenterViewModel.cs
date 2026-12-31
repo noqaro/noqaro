@@ -3,17 +3,13 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Notifications;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Extensibility;
-using R3;
+using Noqaro.Jewel.Controls;
 using Noqaro.Jewel.Icons;
 using Noqaro.Workbench.Shell.Collections;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Jewel.Controls;
+using R3;
 
-namespace Noqaro.Workbench.Shell.Notifications;
+namespace Noqaro.Workbench.Features.Notifications;
 
 internal sealed class NotificationActionViewModel(
     string label,
@@ -109,29 +105,29 @@ internal sealed class NotificationItemViewModel : ObservableObject
     };
     public bool HasMetaText => !string.IsNullOrEmpty(MetaText);
 
-    public string RelativeTimeText => _record.Lifecycle.Value switch
+    public string RelativeTimeText => _record.Lifecycle switch
     {
         SuggestionLifecycle s => _owner.FormatRelativeTimestamp(s.CreatedAt, _now, _timeZone),
         TimelineLifecycle t => _owner.FormatRelativeTimestamp(t.OccurredAt, _now, _timeZone),
-        _ => string.Empty
+        ActiveLifecycle or TransientLifecycle => string.Empty
     };
 
-    public string TimeTooltipText => _record.Lifecycle.Value switch
+    public string TimeTooltipText => _record.Lifecycle switch
     {
         ActiveLifecycle a => _owner.FormatStartedTooltip(a.StartedAt, _now, _timeZone),
         SuggestionLifecycle s => _owner.FormatSentTooltip(s.CreatedAt, _now, _timeZone),
         TimelineLifecycle t => t.StartedAt is { } started
             ? _owner.FormatCompletedTooltip(started, t.OccurredAt, DurationText, _now, _timeZone)
             : _owner.FormatSentTooltip(t.OccurredAt, _now, _timeZone),
-        _ => string.Empty
+        TransientLifecycle => string.Empty
     };
 
-    private NotificationSeverity RawSeverity => _record.Lifecycle.Value switch
+    private NotificationSeverity RawSeverity => _record.Lifecycle switch
     {
         SuggestionLifecycle s => s.Severity,
         TimelineLifecycle t => t.Severity,
         TransientLifecycle tr => tr.Severity,
-        _ => NotificationSeverity.Information
+        ActiveLifecycle => NotificationSeverity.Information
     };
 
     public BannerSeverity Severity => RawSeverity switch
@@ -197,7 +193,8 @@ internal sealed partial class NotificationCenterViewModel : ViewModelBase, IDisp
     private readonly NotificationService _notifications;
     private readonly ILocalization _localization;
     private readonly IUiDispatcher _ui;
-    private readonly ExtensionStateStore? _extensions;
+    private readonly ExtensionRegistry? _extensions;
+    private readonly LifetimeDefinition _lifetime = new();
     private readonly IDisposable _snapshotSubscription;
     private readonly IDisposable? _extensionsSubscription;
     private readonly Dictionary<NotificationId, NotificationItemViewModel> _itemCache = [];
@@ -212,7 +209,7 @@ internal sealed partial class NotificationCenterViewModel : ViewModelBase, IDisp
         NotificationService notifications,
         ILocalization localization,
         IUiDispatcher ui,
-        ExtensionStateStore? extensions = null)
+        ExtensionRegistry? extensions = null)
         : base(localization, ui)
     {
         _notifications = notifications;
@@ -267,7 +264,7 @@ internal sealed partial class NotificationCenterViewModel : ViewModelBase, IDisp
     public string DrawerCountText => _latestSnapshot.DrawerCount > 0 ? $"({_latestSnapshot.DrawerCount})" : string.Empty;
     public bool HasActiveItems => ActiveItems.Count > 0;
     public string ActiveSectionHeader => HasActiveItems
-        ? _localization.NotificationsSectionActive(ActiveItems.Count)
+        ? _localization.Format(L10n.NotificationsSectionActive, ("count", ActiveItems.Count))
         : string.Empty;
     public bool HasSuggestionItems => SuggestionItems.Count > 0;
     public bool HasTimelineItems => TimelineItems.Count > 0;
@@ -284,7 +281,7 @@ internal sealed partial class NotificationCenterViewModel : ViewModelBase, IDisp
     public bool HasImportantIndicator => _latestSnapshot.Indicator == NotificationIndicatorKind.Important;
 
     internal void InvokeAction(NotificationId id, string actionId) =>
-        _notifications.InvokeActionAsync(id, actionId).ObserveBackground();
+        _lifetime.Lifetime.RunBackground(ct => _notifications.InvokeActionAsync(id, actionId, ct));
 
     internal void AcquirePauseHold()
     {
@@ -317,9 +314,9 @@ internal sealed partial class NotificationCenterViewModel : ViewModelBase, IDisp
         NotificationTimeRules.ClassifyTimestamp(occurredAt, now, timeZone, _localization.Culture.CurrentValue) switch
         {
             TimestampJustNow => _localization[L10n.NotificationsTimeJustNow],
-            TimestampMinutesAgo m => _localization.NotificationsTimeMinutesAgo(m.Minutes),
-            TimestampToday t => _localization.NotificationsTimeToday(t.ClockHm),
-            TimestampYesterday y => _localization.NotificationsTimeYesterday(y.ClockHm),
+            TimestampMinutesAgo m => _localization.Format(L10n.NotificationsTimeMinutesAgo, ("minutes", m.Minutes)),
+            TimestampToday t => _localization.Format(L10n.NotificationsTimeToday, ("time", t.ClockHm)),
+            TimestampYesterday y => _localization.Format(L10n.NotificationsTimeYesterday, ("time", y.ClockHm)),
             TimestampSameYear sy => sy.MonthDayHm,
             TimestampOlder o => o.FullDateHm,
             _ => string.Empty
@@ -328,20 +325,22 @@ internal sealed partial class NotificationCenterViewModel : ViewModelBase, IDisp
     internal string? FormatDuration(TimeSpan? duration) =>
         NotificationTimeRules.ClassifyDuration(duration) switch
         {
-            DurationSeconds s => _localization.NotificationsDurationSeconds(s.Seconds),
-            DurationMinutes { Seconds: 0 } m => _localization.NotificationsDurationMinutes(m.Minutes),
-            DurationMinutes m => _localization.NotificationsDurationMinutesSeconds(m.Minutes, m.Seconds),
-            DurationHours h => _localization.NotificationsDurationHoursMinutes(h.Hours, h.Minutes),
+            DurationSeconds s => _localization.Format(L10n.NotificationsDurationSeconds, ("seconds", s.Seconds)),
+            DurationMinutes { Seconds: 0 } m => _localization.Format(L10n.NotificationsDurationMinutes, ("minutes", m.Minutes)),
+            DurationMinutes m => _localization.Format(L10n.NotificationsDurationMinutesSeconds, ("minutes", m.Minutes), ("seconds", m.Seconds)),
+            DurationHours h => _localization.Format(L10n.NotificationsDurationHoursMinutes, ("hours", h.Hours), ("minutes", h.Minutes)),
             _ => null
         };
 
     internal string FormatStartedTooltip(DateTimeOffset startedAt, DateTimeOffset now, TimeZoneInfo timeZone) =>
-        _localization.NotificationsTooltipActive(
-            NotificationTimeRules.FormatLocalClockHms(startedAt, now, timeZone, _localization.Culture.CurrentValue));
+        _localization.Format(
+            L10n.NotificationsTooltipActive,
+            ("time", NotificationTimeRules.FormatLocalClockHms(startedAt, now, timeZone, _localization.Culture.CurrentValue)));
 
     internal string FormatSentTooltip(DateTimeOffset createdAt, DateTimeOffset now, TimeZoneInfo timeZone) =>
-        _localization.NotificationsTooltipSent(
-            NotificationTimeRules.FormatLocalClockHms(createdAt, now, timeZone, _localization.Culture.CurrentValue));
+        _localization.Format(
+            L10n.NotificationsTooltipSent,
+            ("time", NotificationTimeRules.FormatLocalClockHms(createdAt, now, timeZone, _localization.Culture.CurrentValue)));
 
     internal string FormatCompletedTooltip(
         DateTimeOffset startedAt,
@@ -353,10 +352,14 @@ internal sealed partial class NotificationCenterViewModel : ViewModelBase, IDisp
         var culture = _localization.Culture.CurrentValue;
         var finishedClock = NotificationTimeRules.FormatLocalClockHms(completedAt, now, timeZone, culture);
         if (string.IsNullOrEmpty(durationLabel))
-            return _localization.NotificationsTooltipInstant(finishedClock);
+            return _localization.Format(L10n.NotificationsTooltipInstant, ("time", finishedClock));
 
         var startedClock = NotificationTimeRules.FormatLocalClockHms(startedAt, now, timeZone, culture);
-        return _localization.NotificationsTooltipCompleted(startedClock, finishedClock, durationLabel);
+        return _localization.Format(
+            L10n.NotificationsTooltipCompleted,
+            ("started", startedClock),
+            ("completed", finishedClock),
+            ("duration", durationLabel));
     }
 
     private void ApplySnapshot(NotificationSnapshot snapshot)
@@ -507,6 +510,7 @@ internal sealed partial class NotificationCenterViewModel : ViewModelBase, IDisp
             return;
 
         _disposed = true;
+        _lifetime.Dispose();
         _clockTimer?.Dispose();
         _clockTimer = null;
         _extensionsSubscription?.Dispose();

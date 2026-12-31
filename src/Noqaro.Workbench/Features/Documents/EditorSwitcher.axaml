@@ -1,11 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:jewel="https://noqaro.com/jewel"
-             xmlns:editors="using:Noqaro.Workbench.Editors"
+             xmlns:editors="using:Noqaro.Workbench.Features.Documents"
              xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
              xmlns:shell="using:Noqaro.Workbench.Shell"
              xmlns:tools="using:Noqaro.Workbench.Shell.ToolWindows"
-             x:Class="Noqaro.Workbench.Editors.EditorSwitcher"
+             x:Class="Noqaro.Workbench.Features.Documents.EditorSwitcher"
              x:DataType="editors:EditorSwitcherViewModel">
   <jewel:PopupContainer Width="560"
                         MaxWidth="560"

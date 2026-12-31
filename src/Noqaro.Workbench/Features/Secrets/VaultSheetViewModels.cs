@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.Secrets;
 
 namespace Noqaro.Workbench.Features.Secrets;
 
@@ -44,17 +43,17 @@ internal sealed partial class CreateMasterPasswordViewModel(ILocalization locali
 
     public DialogValidationIssue? Validate()
     {
-        if (Password.Length < VaultFormatSpec.MinMasterPasswordLength)
+        if (Password.Length < VaultSpec.MinMasterPasswordLength)
         {
             return new DialogValidationIssue(
-                localization.Format(L10n.VaultErrorPasswordTooShort, ("min", VaultFormatSpec.MinMasterPasswordLength)),
+                localization.Format(L10n.VaultErrorPasswordTooShort, ("min", VaultSpec.MinMasterPasswordLength)),
                 PasswordTarget);
         }
 
         if (!string.Equals(Password, ConfirmPassword, StringComparison.Ordinal))
             return new DialogValidationIssue(localization[L10n.VaultErrorPasswordMismatch], ConfirmTarget);
 
-        if (!VaultFormatSpec.IsValidAntiPhishingPhrase(PhraseInput))
+        if (!VaultSpec.IsValidAntiPhishingPhrase(PhraseInput))
             return new DialogValidationIssue(localization[L10n.VaultErrorPhraseInvalid], PhraseTarget);
 
         return null;
@@ -151,24 +150,35 @@ internal sealed partial class UnlockVaultViewModel
         var usedPin = UsingPin;
         var attempt = new VaultUnlockAttempt(Input, usedPin);
         var result = await _tryUnlock(attempt, cancellationToken);
-        switch (result.Value)
+        return result switch
         {
-            case VaultUnlocked:
-                return null;
-            case VaultWrongPin wrongPin:
-                Input = string.Empty;
-                return new DialogValidationIssue(
-                    _localization.Format(L10n.VaultErrorWrongPinRemaining, ("remaining", wrongPin.RemainingAttempts)),
-                    InputTarget);
-            case VaultPinRevoked:
-                CanUsePin = false;
-                SelectedModeIndex = 1;
-                Input = string.Empty;
-                WarningBannerText = _localization[L10n.VaultUnlockPinRevokedWarning];
-                return new DialogValidationIssue(_localization[L10n.VaultUnlockPinRevokedWarning], InputTarget);
-            default:
-                Input = string.Empty;
-                return new DialogValidationIssue(_localization[L10n.VaultErrorWrongMasterPassword], InputTarget);
+            VaultUnlocked => null,
+            VaultWrongPin wrongPin => RejectWrongPin(wrongPin.RemainingAttempts),
+            VaultPinRevoked => RejectPinRevoked(),
+            VaultWrongMasterPassword => RejectWrongMasterPassword()
+        };
+
+        DialogValidationIssue RejectWrongPin(int remainingAttempts)
+        {
+            Input = string.Empty;
+            return new DialogValidationIssue(
+                _localization.Format(L10n.VaultErrorWrongPinRemaining, ("remaining", remainingAttempts)),
+                InputTarget);
+        }
+
+        DialogValidationIssue RejectPinRevoked()
+        {
+            CanUsePin = false;
+            SelectedModeIndex = 1;
+            Input = string.Empty;
+            WarningBannerText = _localization[L10n.VaultUnlockPinRevokedWarning];
+            return new DialogValidationIssue(_localization[L10n.VaultUnlockPinRevokedWarning], InputTarget);
+        }
+
+        DialogValidationIssue RejectWrongMasterPassword()
+        {
+            Input = string.Empty;
+            return new DialogValidationIssue(_localization[L10n.VaultErrorWrongMasterPassword], InputTarget);
         }
     }
 
@@ -221,10 +231,10 @@ internal sealed partial class ChangeMasterPasswordViewModel(
         if (string.IsNullOrEmpty(CurrentPassword))
             return new DialogValidationIssue(localization[L10n.VaultDialogCurrentPasswordPlaceholder], CurrentTarget);
 
-        if (NewPassword.Length < VaultFormatSpec.MinMasterPasswordLength)
+        if (NewPassword.Length < VaultSpec.MinMasterPasswordLength)
         {
             return new DialogValidationIssue(
-                localization.Format(L10n.VaultErrorPasswordTooShort, ("min", VaultFormatSpec.MinMasterPasswordLength)),
+                localization.Format(L10n.VaultErrorPasswordTooShort, ("min", VaultSpec.MinMasterPasswordLength)),
                 NewTarget);
         }
 
@@ -278,10 +288,10 @@ internal sealed partial class SetPinViewModel(
 
     public DialogValidationIssue? Validate()
     {
-        if (Pin.Length < VaultFormatSpec.MinPinLength || Pin.Length > VaultFormatSpec.MaxPinLength)
+        if (Pin.Length < VaultSpec.MinPinLength || Pin.Length > VaultSpec.MaxPinLength)
         {
             return new DialogValidationIssue(
-                localization.Format(L10n.VaultErrorPinLength, ("min", VaultFormatSpec.MinPinLength), ("max", VaultFormatSpec.MaxPinLength)),
+                localization.Format(L10n.VaultErrorPinLength, ("min", VaultSpec.MinPinLength), ("max", VaultSpec.MaxPinLength)),
                 PinTarget);
         }
 
@@ -308,7 +318,7 @@ internal sealed partial class EditAntiPhishingPhraseViewModel(
     public partial string PhraseInput { get; set; } = currentPhrase;
 
     public DialogValidationIssue? Validate() =>
-        VaultFormatSpec.IsValidAntiPhishingPhrase(PhraseInput)
+        VaultSpec.IsValidAntiPhishingPhrase(PhraseInput)
             ? null
             : new DialogValidationIssue(localization[L10n.VaultErrorPhraseInvalid], PhraseTarget);
 }

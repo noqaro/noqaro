@@ -55,7 +55,7 @@ internal sealed class EditorRenderer
             double top = inter.TopY - scrollY;
             var bandRect = new Rect(0, top, viewport.Width, inter.Height);
 
-            switch (inter.Value)
+            switch (inter)
             {
                 case DiffGapInterLine:
                     DrawDiagonalHatch(context, bandRect, GetOrCreatePen(palette.DiffDiagonalHatchBrush, 1.0));
@@ -321,7 +321,7 @@ internal sealed class EditorRenderer
             if (inter.TopY > maxVisibleY)
                 break;
 
-            switch (inter.Value)
+            switch (inter)
             {
                 case CodeLensInterLine codeLensRow:
                     RenderCodeLensRow(context, frame, codeLensRow, hoveredCodeLens, codeLensHitOutput);

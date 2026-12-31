@@ -2,11 +2,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Secrets;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 
 namespace Noqaro.Workbench.Features.Settings;
@@ -32,7 +27,7 @@ internal sealed partial class StoredSecretAuditRowViewModel(
 internal sealed partial class VaultSettingsViewModel : ViewModelBase, ISettingsPage, IInitialize, IDisposable
 {
     private readonly SettingsService _settings;
-    private readonly EnvelopeSecretVault _vault;
+    private readonly SecretVault _vault;
     private readonly IDialogs _dialogs;
     private readonly ILocalization _localization;
     private readonly IUiDispatcher _ui;
@@ -70,7 +65,7 @@ internal sealed partial class VaultSettingsViewModel : ViewModelBase, ISettingsP
 
     public VaultSettingsViewModel(
         SettingsService settings,
-        EnvelopeSecretVault vault,
+        SecretVault vault,
         IDialogs dialogs,
         ILocalization localization,
         IUiDispatcher ui)
@@ -87,7 +82,7 @@ internal sealed partial class VaultSettingsViewModel : ViewModelBase, ISettingsP
 
         RefreshStateSync();
 
-        _settingsSub = _settings.SubscribeDocument(_ => _ui.Post(RefreshStateSync));
+        _settingsSub = _settings.DocumentChanges.Subscribe(_ => _ui.Post(RefreshStateSync));
         _vaultSub = _vault.VaultChanged.Subscribe(_ => _ui.Post(HandleVaultChanged));
     }
 
@@ -96,7 +91,7 @@ internal sealed partial class VaultSettingsViewModel : ViewModelBase, ISettingsP
     private void HandleVaultChanged()
     {
         RefreshStateSync();
-        RefreshSecretsAsync().ObserveBackground();
+        RefreshSecretsAsync().ObserveUi();
     }
 
     public bool IsUninitialized => VaultState == SecretVaultState.Uninitialized;
@@ -115,7 +110,7 @@ internal sealed partial class VaultSettingsViewModel : ViewModelBase, ISettingsP
         SelectedAutoLock = AutoLockOptions.FirstOrDefault(o => o.Timeout == currentTimeout) ?? AutoLockOptions[0];
         _syncing = false;
         OnPropertyChanged(nameof(PinModeBadgeText));
-        RefreshSecretsAsync().ObserveBackground();
+        RefreshSecretsAsync().ObserveUi();
     }
 
     partial void OnSelectedAutoLockChanged(VaultAutoLockOption value)
@@ -123,8 +118,8 @@ internal sealed partial class VaultSettingsViewModel : ViewModelBase, ISettingsP
         if (_syncing || value is null)
             return;
 
-        if (_settings.Get(WorkbenchSettings.VaultAutoLockTimeout) != value.Timeout)
-            _settings.SetAsync(WorkbenchSettings.VaultAutoLockTimeout, value.Timeout).ObserveBackground();
+        if (_settings.Get(KernelSettings.VaultAutoLockTimeout) != value.Timeout)
+            _settings.SetAsync(KernelSettings.VaultAutoLockTimeout, value.Timeout).ObserveUi();
     }
 
     partial void OnIsPinPersistentChanged(bool value)
@@ -132,7 +127,7 @@ internal sealed partial class VaultSettingsViewModel : ViewModelBase, ISettingsP
         if (_syncing || !IsPinConfigured)
             return;
 
-        _vault.SetPinPersistenceAsync(value).ObserveBackground();
+        _vault.SetPinPersistenceAsync(value).ObserveUi();
     }
 
     [RelayCommand]
@@ -203,7 +198,7 @@ internal sealed partial class VaultSettingsViewModel : ViewModelBase, ISettingsP
         IsPinConfigured = _vault.IsPinConfigured;
         IsPinPersistent = _vault.IsPinPersistent;
 
-        var timeout = _settings.Get(WorkbenchSettings.VaultAutoLockTimeout);
+        var timeout = _settings.Get(KernelSettings.VaultAutoLockTimeout);
         SelectedAutoLock = AutoLockOptions.FirstOrDefault(o => o.Timeout == timeout) ?? AutoLockOptions[0];
         _syncing = false;
     }

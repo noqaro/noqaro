@@ -1,4 +1,3 @@
-using Noqaro.Workbench.Documents;
 using Noqaro.Extensibility;
 
 namespace Noqaro.Workbench.Shell;

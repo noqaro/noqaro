@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 using Noqaro.Extensibility;
 
-namespace Noqaro.Workbench.Chrome;
+namespace Noqaro.Workbench.Shell.Chrome;
 
 public enum ThemeMode
 {
@@ -171,3 +171,24 @@ public sealed record WorkbenchBackgroundSettings
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(WorkbenchBackgroundSettings))]
 public sealed partial class WorkbenchBackgroundJsonContext : JsonSerializerContext;
+
+public static class AppearanceSettings
+{
+    private static ExtensionId Owner => HostContract.WorkbenchOwner;
+
+    public static Setting<ThemeMode> Theme { get; } = new(
+        Owner, "appearance.theme", ThemeMode.System);
+
+    public static Setting<ToolStripeLabelMode> ToolStripeLabels { get; } = new(
+        Owner, "appearance.tool-stripe-labels", ToolStripeLabelMode.IconOnly);
+
+    public static Setting<LocalePreference> Language => KernelSettings.Language;
+
+    public static Setting<WorkbenchBackgroundSettings> Background { get; } = new(
+        Owner,
+        "appearance.background",
+        WorkbenchBackgroundSettings.Empty)
+    {
+        JsonTypeInfo = WorkbenchBackgroundJsonContext.Default.WorkbenchBackgroundSettings
+    };
+}

@@ -1,7 +1,5 @@
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.ToolWindows;
 using R3;
 
@@ -47,7 +45,7 @@ internal sealed class ToolWindowPaletteProvider : IPaletteProvider
         var kindLabel = _localization[L10n.PaletteKindToolWindow];
         foreach (var tw in _contributions.Current.ToolWindows)
         {
-            var tool = tw.Entry;
+            var tool = tw.Descriptor;
             var paneLabel = tool.Location switch
             {
                 ToolWindowLocation.Left => _localization[L10n.PalettePaneLeft],

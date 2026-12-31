@@ -17,7 +17,7 @@
       <_BrandLine Include="namespace Noqaro.App%3B" />
       <_BrandLine Include="internal static class BrandIdentity" />
       <_BrandLine Include="{" />
-      <_BrandLine Include="    public static global::Noqaro.Workbench.Primitives.ProductIdentity Current { get%3B } = new(" />
+      <_BrandLine Include="    public static global::Noqaro.Kernel.ProductIdentity Current { get%3B } = new(" />
       <_BrandLine Include="        Slug: &quot;$(_EscapedSlug)&quot;," />
       <_BrandLine Include="        DisplayName: &quot;$(_EscapedName)&quot;," />
       <_BrandLine Include="        UriScheme: &quot;$(_EscapedScheme)&quot;," />

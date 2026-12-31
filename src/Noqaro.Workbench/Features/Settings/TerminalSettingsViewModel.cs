@@ -4,10 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Features.Terminal;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
+
 using R3;
 
 namespace Noqaro.Workbench.Features.Settings;
@@ -111,7 +108,7 @@ internal sealed partial class TerminalSettingsViewModel : ViewModelBase, ISettin
         if (_syncing || value is null)
             return;
 
-        _settings.SetAsync(TerminalSettings.DefaultProfileId, value.Id).ObserveBackground();
+        _settings.SetAsync(TerminalSettings.DefaultProfileId, value.Id).ObserveUi();
     }
 
     partial void OnFontSizeChanged(decimal? value)
@@ -120,7 +117,7 @@ internal sealed partial class TerminalSettingsViewModel : ViewModelBase, ISettin
             return;
 
         var clamped = Math.Clamp((int)num, 10, 28);
-        _settings.SetAsync(TerminalSettings.FontSize, clamped).ObserveBackground();
+        _settings.SetAsync(TerminalSettings.FontSize, clamped).ObserveUi();
     }
 
     partial void OnScrollbackChanged(decimal? value)
@@ -129,7 +126,7 @@ internal sealed partial class TerminalSettingsViewModel : ViewModelBase, ISettin
             return;
 
         var clamped = Math.Clamp((int)num, 500, 100_000);
-        _settings.SetAsync(TerminalSettings.Scrollback, clamped).ObserveBackground();
+        _settings.SetAsync(TerminalSettings.Scrollback, clamped).ObserveUi();
     }
 
     [RelayCommand]
@@ -225,7 +222,7 @@ internal sealed partial class TerminalSettingsViewModel : ViewModelBase, ISettin
 
     private void DeleteProfile(CustomTerminalProfile profile)
     {
-        DeleteProfileAsync(profile).ObserveBackground();
+        DeleteProfileAsync(profile).ObserveUi();
     }
 
     private async Task DeleteProfileAsync(CustomTerminalProfile profile)

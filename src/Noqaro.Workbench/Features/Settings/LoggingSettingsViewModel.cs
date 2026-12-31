@@ -1,14 +1,9 @@
+using R3;
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Features.Logging;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
 
 namespace Noqaro.Workbench.Features.Settings;
 
@@ -62,7 +57,7 @@ internal sealed partial class LoggingSettingsViewModel : ViewModelBase, ISetting
         LogsDirectoryPath = home?.ToPhysicalPath(AppHomeLayout.LogsZone, Zio.UPath.Root)
             ?? (home?.PhysicalRoot is { } root ? Path.Combine(root, "logs") : string.Empty);
         Refresh();
-        _subscription = _settings.SubscribeDocument(_ => ui.Post(Refresh));
+        _subscription = _settings.DocumentChanges.Subscribe(_ => ui.Post(Refresh));
     }
 
     partial void OnSelectedLevelChanged(LogLevelOption? value)
@@ -70,7 +65,7 @@ internal sealed partial class LoggingSettingsViewModel : ViewModelBase, ISetting
         if (_syncing || value is null)
             return;
 
-        _settings.SetAsync(LoggingSettings.MinimumLevel, value.Level).ObserveBackground();
+        _settings.SetAsync(LoggingSettings.MinimumLevel, value.Level).ObserveUi();
     }
 
     partial void OnMaxFileSizeMbChanged(decimal? value)
@@ -79,7 +74,7 @@ internal sealed partial class LoggingSettingsViewModel : ViewModelBase, ISetting
             return;
 
         var clamped = Math.Clamp((int)decimal.Round(number), 1, 100);
-        _settings.SetAsync(LoggingSettings.MaxFileSizeMb, clamped).ObserveBackground();
+        _settings.SetAsync(LoggingSettings.MaxFileSizeMb, clamped).ObserveUi();
     }
 
     partial void OnMaxRetainedFilesChanged(decimal? value)
@@ -88,7 +83,7 @@ internal sealed partial class LoggingSettingsViewModel : ViewModelBase, ISetting
             return;
 
         var clamped = Math.Clamp((int)decimal.Round(number), 1, 50);
-        _settings.SetAsync(LoggingSettings.MaxRetainedFiles, clamped).ObserveBackground();
+        _settings.SetAsync(LoggingSettings.MaxRetainedFiles, clamped).ObserveUi();
     }
 
     [RelayCommand]

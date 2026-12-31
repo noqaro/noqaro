@@ -6,13 +6,9 @@ using Avalonia.Data;
 using Avalonia.Markup.Xaml;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Features.Keyboard;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Chrome;
-using Noqaro.Workbench.Workspace;
+using Noqaro.Workbench.Features.Documents;
+using Noqaro.Workbench.Features.Commands;
+
 using R3;
 
 namespace Noqaro.Workbench.Shell.Chrome;
@@ -33,7 +29,7 @@ internal sealed class WorkbenchCommands : IDisposable
     public WorkbenchCommands(
         CommandService commands,
         WorkbenchStore workbench,
-        WorkbenchTabHost editors,
+        TabHost editors,
         WorkspaceService workspace,
         ContributionRegistry contributions,
         IUiDispatcher ui)

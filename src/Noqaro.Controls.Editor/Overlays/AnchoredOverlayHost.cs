@@ -184,12 +184,11 @@ public sealed class AnchoredOverlayHost
         }
 
         EditorSessionState state = _editor.Session.Current;
-        ByteOffset targetOffset = handle.Anchor.Value switch
+        ByteOffset targetOffset = handle.Anchor switch
         {
-            PrimaryCaretOverlayAnchor => state.Selections.Primary.Head,
+            PrimaryCaretOverlayAnchor or AttachedOverlayAnchor => state.Selections.Primary.Head,
             OffsetOverlayAnchor(var off) => new ByteOffset(Math.Clamp(off.Value, 0, state.Text.ByteLength.Value)),
-            CrdtOverlayAnchor(var crdt) => state.Document.Buffer.ResolveAnchor(crdt),
-            _ => state.Selections.Primary.Head
+            CrdtOverlayAnchor(var crdt) => state.Document.Buffer.ResolveAnchor(crdt)
         };
 
         if (!surface.TryGetViewportRectForOffset(targetOffset, out Rect surfaceRect))

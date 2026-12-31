@@ -1,7 +1,6 @@
 using Avalonia.Input;
-using Noqaro.Extensibility;
 
-namespace Noqaro.Workbench.Features.Keyboard;
+namespace Noqaro.Workbench.Features.Commands;
 
 internal static class AvaloniaKeyMapper
 {

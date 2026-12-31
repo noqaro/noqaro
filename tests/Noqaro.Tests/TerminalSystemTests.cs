@@ -1,9 +1,7 @@
 using System.Collections.Immutable;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
 using Noqaro.Workbench.Features.Settings;
 using Noqaro.Workbench.Features.Terminal;
-using Noqaro.Workbench.Runtime;
 using Xunit;
 
 namespace Noqaro.Tests;

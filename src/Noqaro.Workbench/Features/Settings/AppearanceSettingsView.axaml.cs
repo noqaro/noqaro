@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Noqaro.Workbench.Runtime;
 
 namespace Noqaro.Workbench.Features.Settings;
 
@@ -17,7 +16,7 @@ public partial class AppearanceSettingsView : UserControl
     private void OnBrowseBackgroundClicked(object? sender, RoutedEventArgs e)
     {
         if (ViewModel is { } vm)
-            vm.BrowseBackgroundImageAsync().ObserveBackground();
+            vm.BrowseBackgroundImageAsync().ObserveUi();
     }
 
     private void OnRecentImagesClicked(object? sender, RoutedEventArgs e)
@@ -30,14 +29,14 @@ public partial class AppearanceSettingsView : UserControl
         {
             var captured = uri;
             var item = new MenuItem { Header = captured.ToString() };
-            item.Click += (_, _) => vm.SetBackgroundImageAsync(captured).ObserveBackground();
+            item.Click += (_, _) => vm.SetBackgroundImageAsync(captured).ObserveUi();
             flyout.Items.Add(item);
         }
 
         flyout.Items.Add(new Separator());
         var clearItem = new MenuItem { Header = vm.Localize(L10n.AppearanceBgRecentClear) };
         clearItem.Classes.Add("danger");
-        clearItem.Click += (_, _) => vm.ClearRecentBackgroundImagesAsync().ObserveBackground();
+        clearItem.Click += (_, _) => vm.ClearRecentBackgroundImagesAsync().ObserveUi();
         flyout.Items.Add(clearItem);
 
         flyout.ShowAt(BackgroundPathBox);

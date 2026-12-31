@@ -1,10 +1,8 @@
+using Noqaro.Kernel.Activation;
 using System.Text.RegularExpressions;
-using Noqaro.Workbench;
-using Noqaro.Workbench.Activation;
-using Noqaro.Extensibility;
-using Noqaro.Workbench.Platform;
+
 using Noqaro.Tests.Common;
-using Noqaro.Workbench.Shell.Localization;
+using Noqaro.Workbench.Features.Localization;
 using Xunit;
 
 namespace Noqaro.Tests;
@@ -65,14 +63,14 @@ public sealed partial class ProductIdentityTests
     [Fact]
     public void AppUriParser_UsesProductUriScheme_AndKeepsUniversalExtensionPackageFormat()
     {
-        var parsed = AppUriParser.Parse("acmestudio://extensions/install?uri=file:/tmp/sample.noqaro-ext", "acmestudio");
+        var parsed = Noqaro.Kernel.Activation.UriParser.Parse("acmestudio://extensions/install?uri=file:/tmp/sample.noqaro-ext", "acmestudio");
         Assert.IsType<UriParsed>(parsed.Value);
 
-        var wrongScheme = AppUriParser.Parse("noqaro://extensions", "acmestudio");
+        var wrongScheme = Noqaro.Kernel.Activation.UriParser.Parse("noqaro://extensions", "acmestudio");
         var rejected = Assert.IsType<UriParseRejected>(wrongScheme.Value);
         Assert.Contains("acmestudio", rejected.Reason, StringComparison.OrdinalIgnoreCase);
 
-        var badRoute = AppUriParser.Parse("acmestudio://extensions/unlink", "acmestudio");
+        var badRoute = Noqaro.Kernel.Activation.UriParser.Parse("acmestudio://extensions/unlink", "acmestudio");
         var routeRejected = Assert.IsType<UriParseRejected>(badRoute.Value);
         Assert.Contains("acmestudio://extensions/unlink", routeRejected.Reason, StringComparison.Ordinal);
         Assert.DoesNotContain("noqaro://", routeRejected.Reason, StringComparison.OrdinalIgnoreCase);
@@ -110,6 +108,7 @@ public sealed partial class ProductIdentityTests
         var repoRoot = FindRepoRoot();
         string[] roots =
         [
+            Path.Combine(repoRoot, "src", "Noqaro.Kernel"),
             Path.Combine(repoRoot, "src", "Noqaro.Workbench"),
         ];
 

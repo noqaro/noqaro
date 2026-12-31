@@ -1,5 +1,5 @@
 using System.Windows.Input;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Icons;
 using R3;

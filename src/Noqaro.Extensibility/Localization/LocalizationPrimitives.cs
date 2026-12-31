@@ -58,11 +58,11 @@ public readonly record struct LocalizationKey : IComparable<LocalizationKey>
 /// </summary>
 public union LocalizedText(LocalizationKey, string) : IEquatable<LocalizedText>
 {
-    public bool IsEmpty => Value switch
+    public bool IsEmpty => this switch
     {
         LocalizationKey key => !key.IsInitialized,
         string s => string.IsNullOrWhiteSpace(s),
-        _ => true
+        null => true
     };
 
     public bool Equals(LocalizedText other) => Equals(Value, other.Value);

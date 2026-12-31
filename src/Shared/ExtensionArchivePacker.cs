@@ -13,7 +13,7 @@ using NuGet.Versioning;
 #if NOQARO_SHARED_INTERNAL
 namespace Noqaro.Extensibility.Loader;
 #else
-namespace Noqaro.Workbench.Runtime;
+namespace Noqaro.Kernel.Extensibility;
 #endif
 
 public sealed record ExtensionBuildDiagnostic(

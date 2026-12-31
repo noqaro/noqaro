@@ -4,13 +4,9 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Chrome;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Icons;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Shell.Threading;
+using Noqaro.Workbench.Shell.Chrome;
 using R3;
 
 namespace Noqaro.Workbench.Features.CommandPalette;
@@ -79,10 +75,11 @@ internal sealed partial class CommandPaletteViewModel : ViewModelBase, IDisposab
 
     private readonly WorkbenchStore _store;
     private readonly IReadOnlyDictionary<CommandPaletteScope, IPaletteProvider> _providers;
-    private readonly WorkbenchUiStateStore _uiState;
+    private readonly UiStateStore _uiState;
     private readonly ILocalization _localization;
     private readonly IUiDispatcher _ui;
     private readonly ILogger<CommandPaletteViewModel> _logger;
+    private readonly LifetimeDefinition _lifetime = new();
     private readonly Subject<bool> _closed = new();
     private readonly IDisposable _storeSubscription;
     private DisposableBag _subscriptions;
@@ -147,7 +144,7 @@ internal sealed partial class CommandPaletteViewModel : ViewModelBase, IDisposab
     public CommandPaletteViewModel(
         WorkbenchStore store,
         IEnumerable<IPaletteProvider> providers,
-        WorkbenchUiStateStore uiState,
+        UiStateStore uiState,
         ILocalization localization,
         IUiDispatcher ui,
         ILogger<CommandPaletteViewModel> logger)
@@ -333,34 +330,33 @@ internal sealed partial class CommandPaletteViewModel : ViewModelBase, IDisposab
     {
         var history = _uiState.CommandPaletteHistory.CurrentValue;
         var pinned = _uiState.CommandPalettePinned.CurrentValue;
-        var transition = CommandPaletteReducer.Reduce(
+        var (nextState, _) = CommandPaletteReducer.Reduce(
             _state,
             new CommandPaletteIntent.SyncPersisted(history, pinned));
-        if (!Equals(transition.State, _state))
+        if (!Equals(nextState, _state))
         {
-            _state = transition.State;
+            _state = nextState;
             ProjectState(rebuildItems: IsOpen);
         }
     }
 
     private void Dispatch(CommandPaletteIntent intent, bool rebuildItems = true)
     {
-        var transition = CommandPaletteReducer.Reduce(_state, intent);
-        _state = transition.State;
+        var (nextState, effect) = CommandPaletteReducer.Reduce(_state, intent);
+        _state = nextState;
 
-        foreach (var effect in transition.Effects)
+        switch (effect)
         {
-            switch (effect)
-            {
-                case CommandPaletteEffect.PersistHistory persistHistory:
-                    _uiState.SetCommandPaletteHistoryAsync(persistHistory.RecentQueries)
-                        .ObserveBackground(ex => _logger.LogWarning(ex, "Failed to persist command palette history."));
-                    break;
-                case CommandPaletteEffect.PersistPinned persistPinned:
-                    _uiState.SetCommandPalettePinnedAsync(persistPinned.PinnedKeys)
-                        .ObserveBackground(ex => _logger.LogWarning(ex, "Failed to persist pinned command palette items."));
-                    break;
-            }
+            case CommandPaletteEffect.PersistHistory persistHistory:
+                _lifetime.Lifetime.RunBackground(
+                    ct => _uiState.SetCommandPaletteHistoryAsync(persistHistory.RecentQueries, ct),
+                    ex => _logger.LogWarning(ex, "Failed to persist command palette history."));
+                break;
+            case CommandPaletteEffect.PersistPinned persistPinned:
+                _lifetime.Lifetime.RunBackground(
+                    ct => _uiState.SetCommandPalettePinnedAsync(persistPinned.PinnedKeys, ct),
+                    ex => _logger.LogWarning(ex, "Failed to persist pinned command palette items."));
+                break;
         }
 
         ProjectState(rebuildItems: rebuildItems && _state.IsOpen);
@@ -626,6 +622,7 @@ internal sealed partial class CommandPaletteViewModel : ViewModelBase, IDisposab
 
     public void Dispose()
     {
+        _lifetime.Dispose();
         _storeSubscription.Dispose();
         _subscriptions.Dispose();
         _closed.OnCompleted();

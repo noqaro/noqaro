@@ -1,8 +1,9 @@
 using System.Collections.Immutable;
 using Generator.Equals;
+using Noqaro.Workbench.Shell.Chrome;
 using ZLinq;
 
-namespace Noqaro.Workbench.Chrome;
+namespace Noqaro.Workbench.Features.CommandPalette;
 
 [Equatable]
 public sealed partial record CommandPaletteState(
@@ -105,69 +106,74 @@ public static class CommandPaletteReducer
         CommandPaletteScope.Tools
     ];
 
-    public static Transition<CommandPaletteState, CommandPaletteEffect> Reduce(
+    public static (CommandPaletteState State, CommandPaletteEffect? Effect) Reduce(
         CommandPaletteState state,
         CommandPaletteIntent intent) => intent switch
     {
-        CommandPaletteIntent.Open open => Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
+        CommandPaletteIntent.Open open => (
             state with
             {
                 IsOpen = true,
                 Scope = open.Scope,
                 PrefixLock = null,
                 Query = string.Empty
-            }),
+            },
+            null),
 
-        CommandPaletteIntent.Close => Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
+        CommandPaletteIntent.Close => (
             state with
             {
                 IsOpen = false,
                 PrefixLock = null,
                 Query = string.Empty
-            }),
+            },
+            null),
 
         CommandPaletteIntent.UpdateInput input => UpdateInput(state, input.RawText),
 
-        CommandPaletteIntent.ClearPrefixLock => Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
-            state with { PrefixLock = null }),
+        CommandPaletteIntent.ClearPrefixLock => (
+            state with { PrefixLock = null },
+            null),
 
-        CommandPaletteIntent.SelectScope select => Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
-            state with { Scope = select.Scope, PrefixLock = null }),
+        CommandPaletteIntent.SelectScope select => (
+            state with { Scope = select.Scope, PrefixLock = null },
+            null),
 
         CommandPaletteIntent.CycleScope cycle => CycleScope(state, cycle.Direction),
 
-        CommandPaletteIntent.SetShowDisabled toggle => Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
-            state with { ShowDisabledCommands = toggle.Show }),
+        CommandPaletteIntent.SetShowDisabled toggle => (
+            state with { ShowDisabledCommands = toggle.Show },
+            null),
 
-        CommandPaletteIntent.ResetFilters => Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
+        CommandPaletteIntent.ResetFilters => (
             state with
             {
                 Query = string.Empty,
                 PrefixLock = null,
                 ShowDisabledCommands = false
-            }),
+            },
+            null),
 
         CommandPaletteIntent.ApplyHistory apply => ApplyHistory(state, apply.RawEntry),
 
         CommandPaletteIntent.ClearHistory => state.RecentQueries.IsEmpty
-            ? Transition<CommandPaletteState, CommandPaletteEffect>.Stay(state)
-            : Transition<CommandPaletteState, CommandPaletteEffect>.Next(
-                state with { RecentQueries = [] },
-                new CommandPaletteEffect.PersistHistory([])),
+            ? (state, null)
+            : (state with { RecentQueries = [] }, new CommandPaletteEffect.PersistHistory([])),
 
         CommandPaletteIntent.CommitExecution => CommitExecution(state),
 
         CommandPaletteIntent.TogglePin toggle => TogglePin(state, toggle.EntryKey),
 
-        CommandPaletteIntent.SyncPersisted sync => Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
+        CommandPaletteIntent.SyncPersisted sync => (
             state with
             {
                 RecentQueries = NormalizeList(sync.RecentQueries, CommandPaletteState.MaxHistoryCount, StringComparer.OrdinalIgnoreCase),
                 PinnedKeys = NormalizeList(sync.PinnedKeys, CommandPaletteState.MaxPinnedCount, StringComparer.Ordinal)
-            })
+            },
+            null)
     };
 
-    private static Transition<CommandPaletteState, CommandPaletteEffect> UpdateInput(
+    private static (CommandPaletteState State, CommandPaletteEffect? Effect) UpdateInput(
         CommandPaletteState state,
         string rawText)
     {
@@ -176,16 +182,13 @@ public static class CommandPaletteReducer
         {
             var (prefixLock, stripped) = CommandPaletteState.ParsePrefixedText(text);
             if (prefixLock is not null)
-            {
-                return Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
-                    state with { PrefixLock = prefixLock, Query = stripped });
-            }
+                return (state with { PrefixLock = prefixLock, Query = stripped }, null);
         }
 
-        return Transition<CommandPaletteState, CommandPaletteEffect>.Stay(state with { Query = text });
+        return (state with { Query = text }, null);
     }
 
-    private static Transition<CommandPaletteState, CommandPaletteEffect> CycleScope(
+    private static (CommandPaletteState State, CommandPaletteEffect? Effect) CycleScope(
         CommandPaletteState state,
         int direction)
     {
@@ -195,20 +198,18 @@ public static class CommandPaletteReducer
 
         var step = direction >= 0 ? 1 : -1;
         var nextIndex = ((currentIndex + step) % ScopeOrder.Length + ScopeOrder.Length) % ScopeOrder.Length;
-        return Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
-            state with { Scope = ScopeOrder[nextIndex], PrefixLock = null });
+        return (state with { Scope = ScopeOrder[nextIndex], PrefixLock = null }, null);
     }
 
-    private static Transition<CommandPaletteState, CommandPaletteEffect> ApplyHistory(
+    private static (CommandPaletteState State, CommandPaletteEffect? Effect) ApplyHistory(
         CommandPaletteState state,
         string rawEntry)
     {
         var (prefixLock, query) = CommandPaletteState.ParsePrefixedText(rawEntry.Trim());
-        return Transition<CommandPaletteState, CommandPaletteEffect>.Stay(
-            state with { PrefixLock = prefixLock, Query = query });
+        return (state with { PrefixLock = prefixLock, Query = query }, null);
     }
 
-    private static Transition<CommandPaletteState, CommandPaletteEffect> CommitExecution(CommandPaletteState state)
+    private static (CommandPaletteState State, CommandPaletteEffect? Effect) CommitExecution(CommandPaletteState state)
     {
         var entry = state.FormatHistoryEntry();
         var closed = state with
@@ -219,7 +220,7 @@ public static class CommandPaletteReducer
         };
 
         if (entry.Length == 0)
-            return Transition<CommandPaletteState, CommandPaletteEffect>.Stay(closed);
+            return (closed, null);
 
         var nextHistory = PrependUnique(
             state.RecentQueries,
@@ -228,26 +229,26 @@ public static class CommandPaletteReducer
             StringComparer.OrdinalIgnoreCase);
 
         if (nextHistory.SequenceEqual(state.RecentQueries, StringComparer.Ordinal))
-            return Transition<CommandPaletteState, CommandPaletteEffect>.Stay(closed);
+            return (closed, null);
 
-        return Transition<CommandPaletteState, CommandPaletteEffect>.Next(
+        return (
             closed with { RecentQueries = nextHistory },
             new CommandPaletteEffect.PersistHistory(nextHistory));
     }
 
-    private static Transition<CommandPaletteState, CommandPaletteEffect> TogglePin(
+    private static (CommandPaletteState State, CommandPaletteEffect? Effect) TogglePin(
         CommandPaletteState state,
         string entryKey)
     {
         if (string.IsNullOrWhiteSpace(entryKey))
-            return Transition<CommandPaletteState, CommandPaletteEffect>.Stay(state);
+            return (state, null);
 
         var existingIdx = state.PinnedKeys.IndexOf(entryKey);
         var nextPinned = existingIdx >= 0
             ? state.PinnedKeys.RemoveAt(existingIdx)
             : PrependUnique(state.PinnedKeys, entryKey, CommandPaletteState.MaxPinnedCount, StringComparer.Ordinal);
 
-        return Transition<CommandPaletteState, CommandPaletteEffect>.Next(
+        return (
             state with { PinnedKeys = nextPinned },
             new CommandPaletteEffect.PersistPinned(nextPinned));
     }

@@ -1,20 +1,20 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Shell.ToolWindows;
-using Noqaro.Workbench.Chrome;
 
-namespace Noqaro.Workbench.Editors;
+using Noqaro.Workbench.Shell.Chrome;
+using Noqaro.Workbench.Shell.ToolWindows;
+
+namespace Noqaro.Workbench.Features.Documents;
 
 internal sealed partial class EditorSwitcherViewModel : ViewModelBase, IDisposable
 {
     private readonly WorkbenchStore _store;
-    private readonly WorkbenchTabHost _editors;
+    private readonly TabHost _editors;
     private readonly ToolWindowHost _toolWindows;
     private readonly IDisposable _subscription;
 
     public EditorSwitcherViewModel(
         WorkbenchStore store,
-        WorkbenchTabHost editors,
+        TabHost editors,
         ToolWindowHost toolWindows,
         IUiDispatcher ui)
     {
@@ -80,11 +80,10 @@ internal sealed partial class EditorSwitcherViewModel : ViewModelBase, IDisposab
             _editors.SelectTab(selected);
     }
 
-    internal Task ActivateToolWindowAsync(ToolWindowItemViewModel tool)
+    internal void ActivateToolWindow(ToolWindowItemViewModel tool)
     {
         Cancel();
         _toolWindows.Show(tool.Id);
-        return Task.CompletedTask;
     }
 
     internal void Cancel() => _store.CloseOverlay();

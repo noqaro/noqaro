@@ -7,14 +7,10 @@ using Microsoft.Extensions.Logging;
 using Noqaro.Controls.Editor;
 using Noqaro.Controls.Markdown;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Localization;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Hosting;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Localization;
-using Noqaro.Workbench.Shell.Threading;
+using Noqaro.Workbench.Features.Documents;
+using Noqaro.Workbench.Features.Localization;
 using Noqaro.Workbench.Shell.Windowing;
+using R3;
 
 namespace Noqaro.Workbench.Bootstrap;
 
@@ -29,14 +25,16 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
     private readonly AppHome _home;
     private readonly bool _ownsHome;
     private readonly ServiceProvider _services;
+    private readonly KernelSession _kernelSession;
     private readonly IDisposable? _localeRegistration;
     private int _disposed;
 
     private WorkbenchRuntimeHost(
         AppHome home,
         bool ownsHome,
-        ExtensionManager extensionManager,
+        ExtensionService extensions,
         ServiceProvider services,
+        KernelSession kernelSession,
         IDisposable? localeRegistration,
         MainWindow mainWindow,
         ImmutableArray<(string Id, Exception Error)> activationFailures,
@@ -44,15 +42,16 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
     {
         _home = home;
         _ownsHome = ownsHome;
-        ExtensionManager = extensionManager;
+        Extensions = extensions;
         _services = services;
+        _kernelSession = kernelSession;
         _localeRegistration = localeRegistration;
         MainWindow = mainWindow;
         ActivationFailures = activationFailures;
         StartupTimings = startupTimings;
     }
 
-    public ExtensionManager ExtensionManager { get; }
+    public ExtensionService Extensions { get; }
     public ServiceProvider Services => _services;
     public MainWindow MainWindow { get; }
     public ImmutableArray<(string Id, Exception Error)> ActivationFailures { get; }
@@ -63,7 +62,8 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
         AppHome home,
         bool ownsHome,
         ServiceProvider services,
-        ExtensionManager extensionManager,
+        KernelSession kernelSession,
+        ExtensionService extensions,
         ImmutableArray<(string Id, Exception Error)> activationFailures,
         double servicesInitMs,
         double extensionsActivateMs)
@@ -71,7 +71,8 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
         public AppHome Home { get; } = home;
         public bool OwnsHome { get; } = ownsHome;
         public ServiceProvider Services { get; } = services;
-        public ExtensionManager ExtensionManager { get; } = extensionManager;
+        public KernelSession KernelSession { get; } = kernelSession;
+        public ExtensionService Extensions { get; } = extensions;
         public ImmutableArray<(string Id, Exception Error)> ActivationFailures { get; } = activationFailures;
         public double ServicesInitMs { get; } = servicesInitMs;
         public double ExtensionsActivateMs { get; } = extensionsActivateMs;
@@ -109,7 +110,7 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
             cancellationToken.ThrowIfCancellationRequested();
 
             var servicesStart = Stopwatch.GetTimestamp();
-            var startupState = await WorkbenchStartupState.LoadAsync(home, cancellationToken).ConfigureAwait(false);
+            var startupState = await KernelStartupState.LoadAsync(home, cancellationToken).ConfigureAwait(false);
             var services = new ServiceCollection();
             services.AddSingleton(home);
             services.AddSingleton(startupState);
@@ -117,25 +118,30 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
             launchOptions.ConfigureServices?.Invoke(services);
 
             var provider = services.BuildServiceProvider(CreateServiceProviderOptions());
+            _ = provider.GetRequiredService<WorkbenchCompositionRoot.KernelProviderAnchor>();
+
+            KernelSession? kernelSession = null;
             double servicesInitMs;
-            ExtensionManager extensionManager;
+            ExtensionService extensions;
             ImmutableArray<(ExtensionId Id, Exception Error)> failures;
             double activateMs;
             try
             {
-                await provider.InitializeAsync(cancellationToken).ConfigureAwait(false);
-                var localizationService = provider.GetRequiredService<LocalizationService>();
-                WorkbenchLocales.MountBuiltIn(localizationService, product);
+                kernelSession = await provider.InitializeKernelAsync(
+                    loc => WorkbenchLocales.MountBuiltIn(loc, product),
+                    cancellationToken).ConfigureAwait(false);
                 servicesInitMs = Stopwatch.GetElapsedTime(servicesStart).TotalMilliseconds;
 
                 reportProgress?.Invoke(splash.ActivatingExtensions, 0.72);
                 var activateStart = Stopwatch.GetTimestamp();
-                extensionManager = provider.GetRequiredService<ExtensionManager>();
-                failures = await extensionManager.StartAsync(cancellationToken).ConfigureAwait(false);
+                extensions = provider.GetRequiredService<ExtensionService>();
+                failures = await extensions.StartAsync(cancellationToken).ConfigureAwait(false);
                 activateMs = Stopwatch.GetElapsedTime(activateStart).TotalMilliseconds;
             }
             catch
             {
+                if (kernelSession is not null)
+                    await kernelSession.DisposeAsync().ConfigureAwait(false);
                 await provider.DisposeAsync().ConfigureAwait(false);
                 if (ownsHome)
                     await home.DisposeAsync().ConfigureAwait(false);
@@ -146,7 +152,8 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
                 home,
                 ownsHome,
                 provider,
-                extensionManager,
+                kernelSession,
+                extensions,
                 [.. failures.Select(static f => (f.Id.Value, f.Error))],
                 servicesInitMs,
                 activateMs);
@@ -177,8 +184,8 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
                 mainWindow.Icon = windowIcon;
             if (restoreSession)
             {
-                var sessionCoordinator = bg.Services.GetRequiredService<Editors.DocumentSessionCoordinator>();
-                await sessionCoordinator.RestoreStartupSessionAsync(cancellationToken);
+                var restorer = bg.Services.GetRequiredService<TabSessionRestorer>();
+                await restorer.RestoreStartupSessionAsync(cancellationToken);
             }
             var windowMs = Stopwatch.GetElapsedTime(windowStart).TotalMilliseconds;
             var totalMs = bg.ServicesInitMs + bg.ExtensionsActivateMs + Stopwatch.GetElapsedTime(uiStart).TotalMilliseconds;
@@ -186,8 +193,9 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
             return new WorkbenchRuntimeHost(
                 bg.Home,
                 bg.OwnsHome,
-                bg.ExtensionManager,
+                bg.Extensions,
                 bg.Services,
+                bg.KernelSession,
                 localeRegistration,
                 mainWindow,
                 bg.ActivationFailures,
@@ -195,13 +203,13 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
         }
         catch
         {
-            await DisposeCoreAsync(bg.Services, localeRegistration, bg.Home, bg.OwnsHome).ConfigureAwait(false);
+            await DisposeCoreAsync(bg.Services, bg.KernelSession, localeRegistration, bg.Home, bg.OwnsHome).ConfigureAwait(false);
             throw;
         }
     }
 
     public Task RestoreStartupSessionAsync(CancellationToken cancellationToken = default) =>
-        _services.GetRequiredService<Editors.DocumentSessionCoordinator>().RestoreStartupSessionAsync(cancellationToken);
+        _services.GetRequiredService<TabSessionRestorer>().RestoreStartupSessionAsync(cancellationToken);
 
     public static Task<WorkbenchRuntimeHost> StartAsync(
         string homePath,
@@ -239,7 +247,7 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
 
         try
         {
-            await DisposeCoreAsync(_services, _localeRegistration, _home, _ownsHome)
+            await DisposeCoreAsync(_services, _kernelSession, _localeRegistration, _home, _ownsHome)
                 .WaitAsync(TimeSpan.FromSeconds(5));
         }
         catch (TimeoutException)
@@ -270,7 +278,7 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
             active => Dispatcher.UIThread.Post(() => SyncLocaleToUi(active)),
             emitCurrent: false);
 
-        return R3.Disposable.Create(() =>
+        return Disposable.Create(() =>
         {
             subscription.Dispose();
             if (Dispatcher.UIThread.CheckAccess())
@@ -288,17 +296,19 @@ internal sealed class WorkbenchRuntimeHost : IAsyncDisposable
         }
         catch (CultureNotFoundException)
         {
-            return CultureInfo.GetCultureInfo(Primitives.SupportedLanguages.DefaultFallbackLocale);
+            return CultureInfo.GetCultureInfo(SupportedLanguages.DefaultFallbackLocale);
         }
     }
 
     private static async Task DisposeCoreAsync(
         ServiceProvider provider,
+        KernelSession kernelSession,
         IDisposable? localeRegistration,
         AppHome home,
         bool ownsHome)
     {
         localeRegistration?.Dispose();
+        await kernelSession.DisposeAsync().ConfigureAwait(false);
 
         var ui = provider.GetRequiredService<IUiDispatcher>();
         if (ui.CheckAccess())

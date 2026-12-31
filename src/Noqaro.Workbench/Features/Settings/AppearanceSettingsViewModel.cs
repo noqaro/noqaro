@@ -2,14 +2,9 @@ using System.Collections.Immutable;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Features.Knowledge;
-using Noqaro.Workbench.FileSystem;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 using Zio;
 
@@ -115,7 +110,7 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
                 async (target, _) => await _settings.SetAsync(AppearanceSettings.Background, target).ConfigureAwait(false),
                 AwaitOperation.Switch);
         Refresh();
-        _subscription = _settings.SubscribeDocument(_ => _ui.Post(Refresh));
+        _subscription = _settings.DocumentChanges.Subscribe(_ => _ui.Post(Refresh));
     }
 
     internal FileSystemRegistry? FileSystems => _fileSystems;
@@ -168,12 +163,12 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
 
             if (value)
             {
-                SetThemeAsync(ThemeMode.System).ObserveBackground();
+                SetThemeAsync(ThemeMode.System).ObserveUi();
             }
             else if (SelectedTheme == ThemeMode.System)
             {
                 var explicitMode = ResolveEffectiveExplicitTheme();
-                SetThemeAsync(explicitMode).ObserveBackground();
+                SetThemeAsync(explicitMode).ObserveUi();
             }
         }
     }
@@ -189,7 +184,7 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
             if (_syncing)
                 return;
 
-            SetStripeLabelModeAsync(value ? ToolStripeLabelMode.IconAndText : ToolStripeLabelMode.IconOnly).ObserveBackground();
+            SetStripeLabelModeAsync(value ? ToolStripeLabelMode.IconAndText : ToolStripeLabelMode.IconOnly).ObserveUi();
         }
     }
 
@@ -280,7 +275,7 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
             return;
 
         if (SelectedTheme != value.Mode)
-            SetThemeAsync(value.Mode).ObserveBackground();
+            SetThemeAsync(value.Mode).ObserveUi();
     }
 
     partial void OnSelectedLanguageChanged(LanguageOption? value)
@@ -290,7 +285,7 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
 
         var current = _settings.Get(AppearanceSettings.Language);
         if (current != value.Preference)
-            _settings.SetAsync(AppearanceSettings.Language, value.Preference).ObserveBackground();
+            _settings.SetAsync(AppearanceSettings.Language, value.Preference).ObserveUi();
     }
 
     partial void OnSelectedDocLanguageChanged(DocLanguageOption? value)
@@ -299,9 +294,9 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
             return;
 
         var normalized = SupportedLanguages.IsSupported(value.Code) ? value.Code.Trim() : string.Empty;
-        var current = _settings.Get(KnowledgeSettings.PreferredLanguage);
+        var current = _settings.Get(KernelSettings.KnowledgePreferredLanguage);
         if (!string.Equals(current, normalized, StringComparison.OrdinalIgnoreCase))
-            _settings.SetAsync(KnowledgeSettings.PreferredLanguage, normalized).ObserveBackground();
+            _settings.SetAsync(KernelSettings.KnowledgePreferredLanguage, normalized).ObserveUi();
     }
 
     [RelayCommand]
@@ -405,7 +400,7 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
             {
                 Background = latestBackground;
                 BackgroundImageInput = Background.ImageUri?.ToString() ?? string.Empty;
-                ProbeBackgroundFileExistsAsync(Background.ImageUri).ObserveBackground();
+                ProbeBackgroundFileExistsAsync(Background.ImageUri).ObserveUi();
             }
             RefreshThemeOptionsCore();
             RefreshLanguageOptionsCore();
@@ -430,7 +425,7 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
         }
 
         var missing = await Task.Run(async () =>
-            _fileSystems?.TryGet(target.Scheme) is not { } fs ||
+            _fileSystems?.Find(target.Scheme) is not { } fs ||
             !await fs.FileExistsAsync(target.Path).ConfigureAwait(false)).ConfigureAwait(false);
 
         _ui.Post(() =>
@@ -490,7 +485,7 @@ internal sealed partial class AppearanceSettingsViewModel : ViewModelBase, ISett
         SelectedLanguage = LanguageOptions.FirstOrDefault(o => o.Preference == currentPref)
             ?? LanguageOptions[0];
 
-        var currentDocLang = _settings.Get(KnowledgeSettings.PreferredLanguage);
+        var currentDocLang = _settings.Get(KernelSettings.KnowledgePreferredLanguage);
         var docOptions = ImmutableArray.CreateBuilder<DocLanguageOption>(1 + SupportedLanguages.All.Length);
         docOptions.Add(new DocLanguageOption(string.Empty, _localization[L10n.KbLanguageFollowUi]));
         foreach (var lang in SupportedLanguages.All)

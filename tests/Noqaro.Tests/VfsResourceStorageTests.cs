@@ -1,10 +1,6 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Ports;
-using Noqaro.Workbench.Storage;
 using Xunit;
 using Zio;
 using Zio.FileSystems;
@@ -21,7 +17,7 @@ public sealed class VfsResourceStorageTests
         await using var memFs = new MemoryFileSystemAsync();
         await using var fileSystems = new FileSystemRegistry(registerBuiltIns: false);
         fileSystems.Register(scheme, memFs);
-        using var storage = new VfsResourceStorage(fileSystems, NullLogger<VfsResourceStorage>.Instance);
+        using var storage = new ResourceStorage(fileSystems, NullLogger<ResourceStorage>.Instance);
 
         var uriA = new ResourceUri(scheme, "/a.bin");
         var uriB = new ResourceUri(scheme, "/b.bin");
@@ -49,13 +45,13 @@ public sealed class VfsResourceStorageTests
             expectedFingerprint: null,
             ct).WaitAsync(TimeSpan.FromSeconds(5), ct);
 
-        var writtenB = Assert.IsType<StorageWritten>(writeBResult.Value);
+        var writtenB = Assert.IsType<ResourceWritten>(writeBResult.Value);
         var inspectB = await storage.InspectAsync(uriB, writtenB.Fingerprint, ct).WaitAsync(TimeSpan.FromSeconds(5), ct);
-        Assert.IsType<StorageUnchanged>(inspectB.Value);
+        Assert.IsType<ResourceUnchanged>(inspectB.Value);
 
         releaseA.SetResult();
         var writeAResult = await writeA;
-        Assert.IsType<StorageWritten>(writeAResult.Value);
+        Assert.IsType<ResourceWritten>(writeAResult.Value);
         Assert.Equal(0, storage.ActiveResourceLockCount);
     }
 
@@ -67,7 +63,7 @@ public sealed class VfsResourceStorageTests
         await using var memFs = new MemoryFileSystemAsync();
         await using var fileSystems = new FileSystemRegistry(registerBuiltIns: false);
         fileSystems.Register(scheme, memFs);
-        using var storage = new VfsResourceStorage(fileSystems, NullLogger<VfsResourceStorage>.Instance);
+        using var storage = new ResourceStorage(fileSystems, NullLogger<ResourceStorage>.Instance);
 
         var uri = new ResourceUri(scheme, "/same.bin");
         var firstEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -118,7 +114,7 @@ public sealed class VfsResourceStorageTests
         await using var countingFs = new CountingReadFileSystem(memFs);
         await using var fileSystems = new FileSystemRegistry(registerBuiltIns: false);
         fileSystems.Register(scheme, countingFs);
-        using var storage = new VfsResourceStorage(fileSystems, NullLogger<VfsResourceStorage>.Instance)
+        using var storage = new ResourceStorage(fileSystems, NullLogger<ResourceStorage>.Instance)
         {
             MaxHashInspectBytes = 64
         };
@@ -126,18 +122,18 @@ public sealed class VfsResourceStorageTests
         var uri = new ResourceUri(scheme, "/large.bin");
 
         var firstInspect = await storage.InspectAsync(uri, ContentFingerprint.Empty, ct);
-        var modified = Assert.IsType<StorageModified>(firstInspect.Value);
+        var modified = Assert.IsType<ResourceModified>(firstInspect.Value);
         Assert.False(modified.CurrentFingerprint.HasHash);
         Assert.Equal(128, modified.CurrentFingerprint.Length);
         Assert.Equal(0, countingFs.ReadOpenCount);
 
         var unchangedInspect = await storage.InspectAsync(uri, modified.CurrentFingerprint, ct);
-        Assert.IsType<StorageUnchanged>(unchangedInspect.Value);
+        Assert.IsType<ResourceUnchanged>(unchangedInspect.Value);
         Assert.Equal(0, countingFs.ReadOpenCount);
 
         await memFs.WriteAllBytesAsync("/large.bin", new byte[160], ct);
         var secondInspect = await storage.InspectAsync(uri, modified.CurrentFingerprint, ct);
-        var modifiedAgain = Assert.IsType<StorageModified>(secondInspect.Value);
+        var modifiedAgain = Assert.IsType<ResourceModified>(secondInspect.Value);
         Assert.False(modifiedAgain.CurrentFingerprint.HasHash);
         Assert.Equal(160, modifiedAgain.CurrentFingerprint.Length);
         Assert.Equal(0, countingFs.ReadOpenCount);
@@ -151,7 +147,7 @@ public sealed class VfsResourceStorageTests
         await using var memFs = new MemoryFileSystemAsync();
         await using var fileSystems = new FileSystemRegistry(registerBuiltIns: false);
         fileSystems.Register(scheme, memFs);
-        using var storage = new VfsResourceStorage(fileSystems, NullLogger<VfsResourceStorage>.Instance);
+        using var storage = new ResourceStorage(fileSystems, NullLogger<ResourceStorage>.Instance);
 
         var reported = new ConcurrentQueue<long>();
         var progress = new DirectProgress<long>(bytes => reported.Enqueue(bytes));
@@ -167,7 +163,7 @@ public sealed class VfsResourceStorageTests
             ct,
             progress: progress);
 
-        Assert.IsType<StorageWritten>(result.Value);
+        Assert.IsType<ResourceWritten>(result.Value);
         Assert.Equal([30L, 75L], reported.ToArray());
     }
 

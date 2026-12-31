@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Editors;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Shell.ToolWindows;
 using Noqaro.Workbench.Shell.Windowing;
 
@@ -12,8 +11,8 @@ internal sealed partial class TerminalCommands(
     TerminalViewModel terminal,
     IViewTabs viewTabs,
     TerminalProfileService profiles,
-    WorkbenchTabHost tabs,
-    DocumentCloseCoordinator closeCoordinator)
+    TabHost tabs,
+    TabCloser closeCoordinator)
 {
 
     [RelayCommand]

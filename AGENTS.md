@@ -2,21 +2,24 @@
 
 - **活文档**：项目处于持续演进与重构期，本文件作为默认工程指引而非刚性教条；与现行代码冲突或有更优解时以代码事实为准，允许破坏性重构并同步更新本文。
 - **极简原则**：直接删除废弃契约、死代码、单实现空壳接口与冗余判空，不留兼容层；优先复用 .NET BCL 与成熟类库（`NuGet.Versioning`、`Microsoft.Extensions.Options`、`Zio`）。
-- **模块边界**：
-  - 主链路：`Noqaro.Extensibility` ← `Noqaro.Workbench` ← `Noqaro.App`。
-  - 独立引擎/控件：`Noqaro.Text`、`Noqaro.Controls.Editor*`、`Noqaro.Controls.Markdown`、`Noqaro.Jewel*`、`Noqaro.Resvg*` 零宿主依赖；`Noqaro.Workbench` 仅内置纯文本编辑与阅读（`*.txt`），不耦合 `Noqaro.Controls.Editor.TreeSitter` 或代码语言智能协议。
-  - 发包边界：全仓库仅对外发布单包 `Noqaro.Sdk`（内置 `Extensibility`、`Jewel`、`Resvg*`、`Text`、`Controls.Editor`、`Controls.Markdown`、`Generators` 与 `Build` 任务），其余项目均为 `IsPackable=false`。
-  - 生产项目间禁用 `InternalsVisibleTo`。
+- **模块边界与统一命名**：
+  - 主链路：`Noqaro.Extensibility` ← `Noqaro.Kernel` ← `Noqaro.Workbench` ← `Noqaro.App`。
+  - `Noqaro.Kernel`：零窗口/零 UI 壳层依赖的运行时与领域核心（`Lifetime`、`AsyncLock`、`SignalStream<T>`、`StateStore<T>`、`RingBuffer<T>`、`AppHome`、`IHostNavigator`、`FileSystem`、`Settings`、`Localization`、`Logging`、`Privacy`、`Secrets`、`Extensibility`、`Messaging`、`Workspaces`、`Documents`、`Commands`、`Accounts`、`Notifications`、`Diagnostics`、`Knowledge`、`Activation`），可由 `KernelHost` 独立无头启动并经 `KernelSession` 执行分阶段确定性停机（先冻结外部 Watcher 与响应式绑定 → 逆序停用扩展 → 关闭活文档 → 释放容器）；底层零业务依赖的 `ExtensionRegistry` 与顶层生命周期编排的 `ExtensionService` 严格分层构成单向无环图（DAG，禁用 `Func<T>` 绕循环依赖）；跨模块页面跳转统一走 `IHostNavigator`，模态交互点仅通过极简 `I*Prompts` / `IExtensionUiHost` 注入。
+  - `Noqaro.Workbench`：纯 Avalonia UI 壳层与内置功能视图（仅内置 `*.txt` 纯文本编辑与阅读，不耦合 `Noqaro.Controls.Editor.TreeSitter` 或代码语言智能协议）。
+  - 独立引擎/控件：`Noqaro.Text`、`Noqaro.Controls.Editor*`、`Noqaro.Controls.Markdown`、`Noqaro.Jewel*`、`Noqaro.Resvg*` 零宿主依赖。
+  - 发包边界：全仓库仅对外发布单包 `Noqaro.Sdk`（内置 `Extensibility`、`Jewel`、`Resvg*`、`Text`、`Controls.Editor`、`Controls.Markdown`、`Generators` 与 `Build` 任务），其余项目均为 `IsPackable=false`；生产项目间禁用 `InternalsVisibleTo`。
+  - 命名铁律：`Noqaro.Kernel` 与 `Noqaro.Workbench` 严格遵循 `目录路径 == 命名空间`；统一采用精准领域名词与职责后缀（`*Service`、`*Registry`、`*Store`、`I*Prompts`、`OpenDocument`、`ViewSlot`），禁用无实义或冗余包装后缀（`*Manager`、`*Coordinator`、`*Workflow`、`*Port`、`*Adapter`、`*Bridge`、`*Catalog`）。
 - **扩展与跨插件**：
-  - 扩展于启动期按 `[ExtensionDependency]` 经 Kahn 拓扑排序（`IsBundled` 优先 + `ExtensionId` 字典序，退出逆序，带单扩展启动超时；`[ExtensionRecommendation]` 仅作静态说明元数据）一次性激活并运行在进程内非可回收 `PluginLoadContext`（共享 `src/Shared/HostSharedAssemblies.props`，Dev-Link 走影子目录，可选 `RuntimeIdentifier` 平台过滤，运行态 `ExtensionRuntimeState` union 区分 `RuntimeActive` / `RuntimeInactive` / `RuntimeIncompatible` / `RuntimeBlocked` / `RuntimeFaulted`，禁用/卸载提供反向依赖拦截与级联停用，安装/替换/启停/卸载统一于下次重启生效）。
+  - 扩展于启动期按 `[ExtensionDependency]` 经 Kahn 拓扑排序（`IsBundled` 优先 + `ExtensionId` 字典序，退出逆序且早于内核服务释放，带单扩展启动超时；`[ExtensionRecommendation]` 仅作静态说明元数据）一次性激活并运行在进程内非可回收 `PluginLoadContext`（共享 `src/Shared/HostSharedAssemblies.props`，Dev-Link 走影子目录，可选 `RuntimeIdentifier` 平台过滤，运行态 `ExtensionRuntimeState` union 区分 `RuntimeActive` / `RuntimeInactive` / `RuntimeIncompatible` / `RuntimeBlocked` / `RuntimeFaulted`，禁用/卸载提供反向依赖拦截与级联停用，安装/替换/启停/卸载统一于下次重启生效）。
   - 入口继承 `NoqaroExtension`，通过 `IExtensionApplicationBuilder` 显式注册服务、`IHostedService`、文档（`IDocumentFormat<TContent>` 后台无状态读写 + `IDocument<TContent>` UI 线程活文档，注入 `IDocumentContext<TContent>`，按需叠加无 DIM 角色 `ICreatableDocument<TContent>` / `IReloadableDocument<TContent>`）、ViewModel-First UI（`IViewModel` → `IToolWindow` / `IContextualToolWindow` / `ISettingsPage` / `IViewTab` / `IEditorSession`，槽位上下文 `IViewContext` → `I*Context`，按需叠加无 DIM 角色 `IInitialize` / `IGuardClose` / `IFlushEdits`）、设置、VFS（宿主保留 `file` / `untitled`，多扩展同 `ResourceScheme` 共存并由用户选择默认提供方锁定至设置）与 RPC；编译期仅保留 `Noqaro.Extensibility.Generators`（`.ftl` → `L10n`）。
   - UI 命令基于 `System.Windows.Input.ICommand`（`CommunityToolkit.Mvvm` `[RelayCommand]` / `RelayCommand` / `AsyncRelayCommand`），无命令参数，按作用域树显式注册在 `builder.Commands`（工作台全局）或 `AddEditor` / `AddViewTab` / `AddToolWindow` / `AddContextualToolWindow`（局部视图）；`IDocument` / `IEditorSession` / `IViewTab` 强制实现 `DisposeAsync()`（禁止 DIM 空实现），且连同 `ISettingsPage` 由宿主按槽位独立实例化（禁止手动注册进 `builder.Services` 或根 `builder.Commands`）。
-  - 跨插件通信统一走 `IServiceBroker`（`BrokeredServiceId` 归属命名空间，支持同 ID 多主版本 `ServiceMoniker` 并存，同 ALC 短路直连，跨 ALC 走 `StreamJsonRpc` + `Nerdbank.MessagePack` + `PolyType`，支持 OpenRPC 自省导出与动态 `JsonRpc` 租用）。
-- **响应式、并发与 DI**：
-  - 状态 `ReadOnlyReactiveProperty<T>`，事件流 `Observable<T>`，批量拉取 `IAsyncEnumerable<T>`；VM 与命令统一使用共享 `CommunityToolkit.Mvvm`（禁用 `Ioc.Default`）+ AXAML。
-  - 同步互斥 `Lock`，异步串行 `SemaphoreSlim(1, 1)`，生产者-消费者 `Channel<T>`；禁用手写业务 `event` 与孤儿 `FireAndForget`。
+  - 跨插件通信统一走 `IServiceBroker`（`BrokeredServiceId` 归属命名空间，支持同 ID 多主版本 `ServiceMoniker` 并存，同 ALC 短路直连，跨 ALC 走 `StreamJsonRpc` + `Nerdbank.MessagePack` + `PolyType` 零契约 DLL 耦合通信，支持 OpenRPC 自省导出与动态 `JsonRpc` 租用）。
+- **响应式、并发、DI 与内存治理**：
+  - 状态 `ReadOnlyReactiveProperty<T>`（内部聚合优先 `StateStore<T>`），事件流 `Observable<T>`，批量拉取 `IAsyncEnumerable<T>`；VM 与命令统一使用共享 `CommunityToolkit.Mvvm`（禁用 `Ioc.Default`）+ AXAML。
+  - 同步互斥 `Lock`，异步互斥 `AsyncLock`，跨线程/OS 异步回调事件源 `SignalStream<T>`（禁止裸 `Subject<T>` 跨线程 `OnNext` 与 `Dispose` 并发），生产者-消费者 `Channel<T>`；禁用手写业务 `event` 与孤儿 `FireAndForget`。
+  - 结构化生命周期与长时运行内存治理：订阅与后台任务统一绑定 `Lifetime` / `LifetimeDefinition`（`CreateChild()` 终止时自动从父级摘除回调，杜绝长生命周期父节点累积闭包）；日志与通知历史统一采用定长 `RingBuffer<T>`（O(1) 淘汰并清空槽位引用）；诊断按单资源与单来源施加配额上限并在卸载时 `ClearOwner`；`ViewSlot` 关闭时在 UI 线程显式断开 `Control.DataContext = null` 再释放 VM；`OpenDocument` 在最后视图租约释放关闭时立即清空激活引用。
   - DI 在 Debug 与测试下开启 `ValidateOnBuild` / `ValidateScopes`，零 Service Locator，无 `Attach*` 两阶段初始化，覆盖注册用 `Replace`。
 - **类型、注释与合规**：
   - 多分支结果用 `union`，有/无用 `T?` / `Try*`；判空只守外部边界；契约错误抛标准异常；善用 .NET 11 特性。
   - 注释只写非显而易见的行为契约或平台陷阱，公开文本不暴露内部实现；引入新依赖同步更新 `NOTICE.txt`。
-- **测试与基线**：聚焦核心不变量（含 `CsCheck`）、架构守门、跨 ALC RPC 与关键 E2E；版本与 Schema 基线见 `build/Versions.props`（未经明确要求不递增）。
+- **测试与基线**：聚焦核心不变量（含 `CsCheck`）、程序集与依赖反射架构守门（禁用脆弱的 Markdown/源码文本正则扫描）、跨 ALC RPC、确定性 GC `WeakReference` 内存泄漏金丝雀测试与关键 E2E；版本与 Schema 基线见 `build/Versions.props`（未经明确要求不递增）。

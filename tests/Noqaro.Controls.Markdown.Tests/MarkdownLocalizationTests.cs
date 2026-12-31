@@ -1,5 +1,5 @@
 using System.Globalization;
-using Noqaro.Controls.Markdown;
+
 using Xunit;
 
 namespace Noqaro.Controls.Markdown.Tests;

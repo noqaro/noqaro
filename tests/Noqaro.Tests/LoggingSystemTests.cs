@@ -14,7 +14,7 @@ public sealed class LoggingSystemTests
     {
         var ct = TestContext.Current.CancellationToken;
         await using var logsFs = new MemoryFileSystemAsync();
-        await using var service = new WorkbenchLogService(
+        await using var service = new LogService(
             logsFs,
             Noqaro.Tests.Common.TestProduct.Default,
             ringBufferCapacity: 64);
@@ -57,8 +57,8 @@ public sealed class LoggingSystemTests
     [Fact]
     public void WorkbenchRedactorProvider_TogglesRedactionExplicitlyWithoutTouchingUnmarkedValues()
     {
-        var provider = new WorkbenchRedactorProvider();
-        var sensitive = new DataClassificationSet(NoqaroDataTaxonomy.Sensitive);
+        var provider = new LogRedactorProvider();
+        var sensitive = new DataClassificationSet(DataTaxonomy.Sensitive);
 
         Assert.Equal("[REDACTED]", provider.GetRedactor(sensitive).Redact("sk-live-secret-999"));
         Assert.Equal(string.Empty, provider.GetRedactor(sensitive).Redact(string.Empty));

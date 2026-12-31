@@ -1,8 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Shell;
 
 namespace Noqaro.Workbench.Features.FileAssociations;
 
@@ -76,7 +74,7 @@ internal sealed partial class AssociationPathTesterViewModel(
         var res = resolver.ResolveSamplePath(trimmed);
         Resolution = res;
 
-        switch (res.Value)
+        switch (res)
         {
             case SamplePathMatched(var editor, var pattern, _):
                 MatchedIcon = ResourceIcons.OrDefaultFile(editor.Icon);

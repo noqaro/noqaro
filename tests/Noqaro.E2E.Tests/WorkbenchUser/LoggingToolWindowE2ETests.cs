@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Features.Logging;
-using Noqaro.Workbench.Settings;
 using Noqaro.Workbench.Shell.ToolWindows;
 using Xunit;
 
@@ -20,7 +19,7 @@ public sealed class LoggingToolWindowE2ETests
         await using var wb = await NoqaroTestWorkbench.StartAsync(ct: ct);
 
         var settings = wb.Get<SettingsService>();
-        var logService = wb.Get<WorkbenchLogService>();
+        var logService = wb.Get<LogService>();
         var redactorProvider = wb.Get<IRedactorProvider>();
         var logger = wb.Get<ILoggerFactory>().CreateLogger("E2E.Logging");
 
@@ -35,7 +34,7 @@ public sealed class LoggingToolWindowE2ETests
 
         // Default minimum level is Information: Debug is suppressed, Info/Error are captured
         logger.LogDebug("hidden-debug-marker");
-        var redacted = redactorProvider.GetRedactor(new DataClassificationSet(NoqaroDataTaxonomy.Sensitive)).Redact("top-secret");
+        var redacted = redactorProvider.GetRedactor(new DataClassificationSet(DataTaxonomy.Sensitive)).Redact("top-secret");
         logger.LogInformation("visible-info-marker token={Token}", redacted);
         logger.LogError("visible-error-marker");
         wb.RunJobs();
@@ -54,7 +53,7 @@ public sealed class LoggingToolWindowE2ETests
         await settings.SetAsync(LoggingSettings.EnableRedaction, false, ct);
         wb.RunJobs();
 
-        var passThrough = redactorProvider.GetRedactor(new DataClassificationSet(NoqaroDataTaxonomy.Sensitive)).Redact("plain-when-disabled");
+        var passThrough = redactorProvider.GetRedactor(new DataClassificationSet(DataTaxonomy.Sensitive)).Redact("plain-when-disabled");
         logger.LogDebug("now-visible-debug-marker val={Val}", passThrough);
         wb.RunJobs();
 

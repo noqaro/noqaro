@@ -495,7 +495,7 @@ public sealed class CompletionFeature : IEditorFeature, IEditorInputHandler
                 targetSpan = new Interval<ByteOffset>(targetSpan.Start + shift, targetSpan.End + shift);
             }
 
-            switch (item.EffectiveInsert.Value)
+            switch (item.EffectiveInsert)
             {
                 case SnippetCompletionInsert(var snippet):
                     session.InsertSnippet(snippet, targetSpan);

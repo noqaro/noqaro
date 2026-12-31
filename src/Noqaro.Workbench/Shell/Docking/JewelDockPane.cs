@@ -440,7 +440,7 @@ public class JewelDockPane : HeaderedContentControl
         {
             foreach (var item in actions)
             {
-                switch (item.Value)
+                switch (item)
                 {
                     case DockPaneCommandItem cmd:
                     {
@@ -509,7 +509,7 @@ public class JewelDockPane : HeaderedContentControl
         {
             foreach (var item in items)
             {
-                switch (item.Value)
+                switch (item)
                 {
                     case DockPaneSeparatorItem:
                         _overflowFlyout.Items.Add(new Separator());

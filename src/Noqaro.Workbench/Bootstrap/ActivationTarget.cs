@@ -1,12 +1,9 @@
 using System.Collections.Immutable;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Activation;
+using Noqaro.Kernel.Activation;
 using Noqaro.Workbench.Features.Workspace;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.ToolWindows;
 using Noqaro.Workbench.Shell.Windowing;
-using Noqaro.Workbench.Workspace;
 
 namespace Noqaro.Workbench.Bootstrap;
 
@@ -68,7 +65,7 @@ internal closed record ActivationTarget
 internal sealed class ActivationTargetDispatcher(
     ProductIdentity product,
     FileSystemRegistry fileSystems,
-    AppUriDispatcher uriDispatcher,
+    UriRouter uriRouter,
     IEditors editors,
     IViewTabs viewTabs,
     WorkspaceService workspace,
@@ -84,7 +81,7 @@ internal sealed class ActivationTargetDispatcher(
         if (rawTargets.IsDefaultOrEmpty)
             return;
 
-        var hasLocalFileSystem = fileSystems.TryGet(ResourceScheme.File) is not null;
+        var hasLocalFileSystem = fileSystems.Find(ResourceScheme.File) is not null;
         var collapseEmptyLeftPane = origin is ActivationOrigin.ColdStart && rawTargets.Length == 1;
 
         foreach (var raw in rawTargets)
@@ -93,11 +90,11 @@ internal sealed class ActivationTargetDispatcher(
             switch (ActivationTarget.Classify(raw, product))
             {
                 case ActivationTarget.AppUri(var uri):
-                    await uriDispatcher.DispatchUriAsync(uri, cancellationToken).ConfigureAwait(false);
+                    await uriRouter.DispatchUriAsync(uri, cancellationToken).ConfigureAwait(false);
                     break;
 
                 case ActivationTarget.ExtensionPackage(var packageUri) when hasLocalFileSystem:
-                    await uriDispatcher.DispatchIntentAsync(
+                    await uriRouter.DispatchIntentAsync(
                         new InstallExtensionPackageIntent(packageUri),
                         cancellationToken).ConfigureAwait(false);
                     break;

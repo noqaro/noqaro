@@ -1,8 +1,7 @@
 using Avalonia.Interactivity;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.Shell.Windowing;
+using Noqaro.Workbench.Bootstrap;
 
 namespace Noqaro.Workbench.Features.About;
 
@@ -23,7 +22,7 @@ public partial class AboutWindow : DecoratedWindow
         if (DataContext is AboutViewModel vm &&
             GetTopLevel(this)?.Clipboard is { } clipboard)
         {
-            Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, vm.FormatDiagnosticSummary()).ObserveBackground();
+            Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, vm.FormatDiagnosticSummary()).ObserveUi();
         }
     }
 

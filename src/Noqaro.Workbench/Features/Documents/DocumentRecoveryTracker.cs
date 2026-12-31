@@ -2,33 +2,29 @@ using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Workspace;
 using R3;
 
-namespace Noqaro.Workbench.Editors;
+namespace Noqaro.Workbench.Features.Documents;
 
 internal sealed class DocumentRecoveryTracker : IDisposable
 {
-    private readonly DocumentRegistry _documentRegistry;
+    private readonly DocumentService _documents;
     private readonly WorkspaceAccessPolicy _workspacePolicy;
     private readonly DocumentRecoveryStore? _recoveryStore;
     private readonly ILogger<DocumentRecoveryTracker> _logger;
     private readonly ConcurrentDictionary<DocumentId, ContentVersion> _stagedDirtyVersions = new();
     private readonly AsyncDebouncer _dirtyStageDebouncer;
-    private readonly IDisposable _openDocumentsSubscription;
+    private readonly LifetimeDefinition _lifetime = new();
     private int _disposed;
 
     public DocumentRecoveryTracker(
-        DocumentRegistry documentRegistry,
+        DocumentService documents,
         WorkspaceAccessPolicy workspacePolicy,
         ILogger<DocumentRecoveryTracker> logger,
         DocumentRecoveryStore? recoveryStore = null,
         TimeProvider? timeProvider = null)
     {
-        _documentRegistry = documentRegistry;
+        _documents = documents;
         _workspacePolicy = workspacePolicy;
         _recoveryStore = recoveryStore;
         _logger = logger;
@@ -39,7 +35,7 @@ internal sealed class DocumentRecoveryTracker : IDisposable
             ex => _logger.LogWarning(ex, "Failed to stage dirty document recovery draft."),
             timeProvider);
 
-        _openDocumentsSubscription = _documentRegistry.OpenDocuments.Subscribe(OnOpenDocumentsChanged);
+        _documents.OpenDocuments.Subscribe(OnOpenDocumentsChanged).AttachTo(_lifetime.Lifetime);
     }
 
     public DocumentRecoveryStore? Store => _recoveryStore;
@@ -80,8 +76,10 @@ internal sealed class DocumentRecoveryTracker : IDisposable
         {
             if (!dirtyIds.Contains(trackedId) && _stagedDirtyVersions.TryRemove(trackedId, out _))
             {
-                _recoveryStore.RemoveDraftAsync(trackedId).ObserveBackground(
-                    ex => _logger.LogWarning(ex, "Failed to remove clean document recovery draft '{DocumentId}'.", trackedId));
+                var removedId = trackedId;
+                _lifetime.Lifetime.RunBackground(
+                    ct => _recoveryStore.RemoveDraftAsync(removedId, ct),
+                    ex => _logger.LogWarning(ex, "Failed to remove clean document recovery draft '{DocumentId}'.", removedId));
             }
         }
 
@@ -95,15 +93,15 @@ internal sealed class DocumentRecoveryTracker : IDisposable
             return;
 
         var workspaceId = _workspacePolicy.HostState.Id ?? WorkspacePathRules.EmptySessionId;
-        var sessions = _documentRegistry.GetActiveSessionsSnapshot();
+        var openDocs = _documents.GetOpenDocumentsSnapshot();
 
-        foreach (var session in sessions)
+        foreach (var doc in openDocs)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (session.IsClosed)
+            if (doc.IsClosed)
                 continue;
 
-            var info = session.Info;
+            var info = doc.Info;
             var docId = info.Id;
             if (!info.IsDirty)
             {
@@ -118,14 +116,14 @@ internal sealed class DocumentRecoveryTracker : IDisposable
             try
             {
                 using var buffer = new MemoryStream();
-                await session.EncodeCurrentSnapshotAsync(buffer, cancellationToken).ConfigureAwait(false);
+                await doc.EncodeCurrentSnapshotAsync(buffer, cancellationToken).ConfigureAwait(false);
                 var entry = new RecoveryDraftEntry(
                     docId,
                     workspaceId,
                     info.Resource,
                     info.ModelId,
-                    session.GetOpenEditorIds(),
-                    session.PersistedFingerprint);
+                    doc.GetOpenEditorIds(),
+                    doc.PersistedFingerprint);
                 await _recoveryStore.UpsertDraftAsync(entry, buffer.ToArray(), cancellationToken).ConfigureAwait(false);
                 _stagedDirtyVersions[docId] = info.Version;
             }
@@ -145,7 +143,7 @@ internal sealed class DocumentRecoveryTracker : IDisposable
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
             return;
 
-        _openDocumentsSubscription.Dispose();
+        _lifetime.Dispose();
         _dirtyStageDebouncer.Dispose();
     }
 }

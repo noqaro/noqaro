@@ -2,11 +2,9 @@ using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Noqaro.Workbench.Accounts;
 using Noqaro.Extensibility;
 using R3;
 using Noqaro.Workbench.Features.Settings;
-using Noqaro.Workbench.Shell.Threading;
 
 namespace Noqaro.Workbench.Features.Accounts;
 

@@ -1,10 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:jewel="https://noqaro.com/jewel"
-             xmlns:editors="using:Noqaro.Workbench.Editors"
+             xmlns:editors="using:Noqaro.Workbench.Features.Documents"
              xmlns:chrome="using:Noqaro.Workbench.Shell.Chrome"
              xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
-             x:Class="Noqaro.Workbench.Editors.DocumentTabs"
+             x:Class="Noqaro.Workbench.Features.Documents.DocumentTabs"
              x:DataType="editors:DocumentTabsViewModel"
              Focusable="True"
              Background="{DynamicResource JewelCanvasBackgroundBrush}">

@@ -5,8 +5,6 @@ using Noqaro.Controls.Markdown;
 using Noqaro.Controls.Markdown.Markdig;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Icons;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.Windowing;
 using R3;
 
@@ -341,7 +339,7 @@ internal sealed partial class KnowledgeBaseViewModel : ViewModelBase, IViewTab
         _ui = ui;
         _clipboard = clipboard;
 
-        _knowledgeService.Catalog.Snapshot
+        _knowledgeService.Index.Snapshot
             .Subscribe(_ => _ui.Post(RefreshSidebar))
             .AddTo(_subscriptions);
 
@@ -443,7 +441,7 @@ internal sealed partial class KnowledgeBaseViewModel : ViewModelBase, IViewTab
     private void OpenMissingExtensions()
     {
         if (_missingOwner is { } owner)
-            _navigator.ShowExtensionsAsync(owner).ObserveBackground();
+            _navigator.OpenExtensionsAsync(owner).ObserveUi();
     }
 
     public void SelectTocNode(KnowledgeTocNodeVm? node)
@@ -457,7 +455,7 @@ internal sealed partial class KnowledgeBaseViewModel : ViewModelBase, IViewTab
         if (_activeTopicId is not { } sourceTopic)
             return;
 
-        _knowledgeService.DispatchLinkAsync(url, sourceTopic, _activeRelativePath).ObserveBackground();
+        _knowledgeService.DispatchLinkAsync(url, sourceTopic, _activeRelativePath).ObserveUi();
     }
 
     public Stream? TryOpenActiveAsset(string cleanPath) =>
@@ -622,7 +620,7 @@ internal sealed partial class KnowledgeBaseViewModel : ViewModelBase, IViewTab
         IsSearchEmpty = false;
         SearchHits = [];
 
-        ImmutableArray<KnowledgeOwnerTocGroup> groups = _knowledgeService.Catalog.Current.BuildTocGroups(
+        ImmutableArray<KnowledgeOwnerTocGroup> groups = _knowledgeService.Index.Current.BuildTocGroups(
             _knowledgeService.EffectiveLocale,
             _knowledgeService.UiLocale);
         TocGroups = groups
@@ -651,7 +649,7 @@ internal sealed partial class KnowledgeBaseViewModel : ViewModelBase, IViewTab
         if (_syncingLanguage || value is null)
             return;
 
-        _knowledgeService.SetPreferredLanguageAsync(value.Code).ObserveBackground();
+        _knowledgeService.SetPreferredLanguageAsync(value.Code).ObserveUi();
     }
 
     private void SyncLanguageOptions()

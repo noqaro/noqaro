@@ -1,17 +1,9 @@
 using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Controls.Primitives;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Workspace;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.FileSystem;
 using Noqaro.Jewel.Controls;
 using Noqaro.Workbench.Shell.Dialogs;
-using Noqaro.Workbench.Shell.Threading;
 
 namespace Noqaro.Workbench.Shell.Pickers;
 
@@ -21,7 +13,7 @@ internal sealed class ManagedPathPickerService(
     WorkspaceAccessPolicy workspace,
     EditorResolver editorResolver,
     SettingsService settings,
-    WorkbenchUiStateStore uiState,
+    UiStateStore uiState,
     ILocalization localization,
     IUiDispatcher ui,
     ContributionRegistry? contributions = null) : IPathPickerService
@@ -32,7 +24,7 @@ internal sealed class ManagedPathPickerService(
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var initialShowHidden = settings.Get(WorkbenchSettings.ShowHiddenFiles);
+        var initialShowHidden = settings.Get(KernelSettings.ShowHiddenFiles);
         var recentDirectories = uiState.RecentDirectories.CurrentValue;
         using var dialog = new PathPickerViewModel(
             fileSystems,

@@ -1,9 +1,7 @@
 using System.Collections.Immutable;
 using CsCheck;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Home;
-using R3;
+
 using Xunit;
 
 namespace Noqaro.Tests;
@@ -80,7 +78,7 @@ public sealed class ExtensionLifecycleTests : IDisposable
                         var origin = new PackagedExtensionOrigin($"store/{id.Value}/1.{p.Version}.0-slot{slotCounter}", $"sha-{slotCounter}", now);
                         var enabled = state.Extensions.TryGetValue(id, out var existing) ? existing.IsEnabled : p.Enabled;
                         var entry = new CatalogExtensionEntry(id, manifest, origin, enabled, now, schemes);
-                        state = ExtensionCatalogReducer.PutEntry(state, entry);
+                        state = state.PutEntry(entry);
                         Assert.DoesNotContain(id, state.PendingPurgeDataExtensions);
                         break;
                     }
@@ -91,19 +89,19 @@ public sealed class ExtensionLifecycleTests : IDisposable
                         var origin = new LinkedDirectoryOrigin($"/dev/{id.Value}", now.AddMinutes(slotCounter));
                         var enabled = !state.Extensions.TryGetValue(id, out var existing) || existing.IsEnabled;
                         var entry = new CatalogExtensionEntry(id, manifest, origin, enabled, now, schemes);
-                        state = ExtensionCatalogReducer.PutEntry(state, entry);
+                        state = state.PutEntry(entry);
                         break;
                     }
                     case CatalogOp.SetEnabled se:
                     {
-                        (state, _) = ExtensionCatalogReducer.SetEnabled(state, extIds[se.ExtIndex], se.Enabled);
+                        (state, _) = state.SetEnabled(extIds[se.ExtIndex], se.Enabled);
                         break;
                     }
                     case CatalogOp.Remove rm:
                     {
                         var id = extIds[rm.ExtIndex];
                         var hadEntry = state.Extensions.ContainsKey(id);
-                        (state, _) = ExtensionCatalogReducer.RemoveEntry(state, id, rm.SchedulePurge);
+                        (state, _) = state.RemoveEntry(id, rm.SchedulePurge);
                         Assert.False(state.Extensions.ContainsKey(id));
                         if (hadEntry)
                             Assert.Equal(rm.SchedulePurge, state.PendingPurgeDataExtensions.Contains(id));
@@ -112,7 +110,7 @@ public sealed class ExtensionLifecycleTests : IDisposable
                     case CatalogOp.SetBundledEnabled sb:
                     {
                         var id = bundledIds[sb.BundledIndex];
-                        state = ExtensionCatalogReducer.SetBundledEnabled(state, id, sb.Enabled);
+                        state = state.SetBundledEnabled(id, sb.Enabled);
                         Assert.Equal(!sb.Enabled, state.DisabledBundledExtensions.Contains(id));
                         break;
                     }
@@ -182,8 +180,8 @@ public sealed class ExtensionLifecycleTests : IDisposable
 
         await store.MutateAsync(current =>
         {
-            var next = ExtensionCatalogReducer.PutEntry(current, entry);
-            next = ExtensionCatalogReducer.SetBundledEnabled(next, bundledId, enabled: false);
+            var next = current.PutEntry(entry);
+            next = next.SetBundledEnabled(bundledId, enabled: false);
             next = next with { PendingPurgeDataExtensions = next.PendingPurgeDataExtensions.Add(purgedId) };
             return (next, true, true);
         }, ct);
@@ -220,8 +218,7 @@ public sealed class ExtensionLifecycleTests : IDisposable
 
         var alphaId = ExtensionId.Parse("acme.alpha");
         var (manifest, _) = MakeManifestAndSchemes(alphaId, "1.0.0", schemeSlot: 1);
-        var catalog = ExtensionCatalogReducer.PutEntry(
-            ExtensionCatalogState.Empty,
+        var catalog = ExtensionCatalogState.Empty.PutEntry(
             new CatalogExtensionEntry(
                 alphaId,
                 manifest,

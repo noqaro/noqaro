@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -9,12 +8,7 @@ using Microsoft.Extensions.Logging;
 using Noqaro.Controls.Editor;
 using Noqaro.Extensibility;
 using Noqaro.Text;
-using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 using Zio;
 
@@ -29,7 +23,7 @@ internal sealed record LogSourceOption(string? SourceId, string Label);
 
 internal sealed partial class LogsViewModel : ViewModelBase, IToolWindow, IInitialize, IDisposable
 {
-    private readonly WorkbenchLogService _logService;
+    private readonly LogService _logService;
     private readonly LogArchiveReader _archiveReader;
     private readonly IPathPickerService _pathPicker;
     private readonly FileSystemRegistry _fileSystems;
@@ -97,7 +91,7 @@ internal sealed partial class LogsViewModel : ViewModelBase, IToolWindow, IIniti
     public bool CanOpenLogsFolder => _home?.PhysicalRoot is not null;
 
     public LogsViewModel(
-        WorkbenchLogService logService,
+        LogService logService,
         LogArchiveReader archiveReader,
         IPathPickerService pathPicker,
         FileSystemRegistry fileSystems,
@@ -161,7 +155,7 @@ internal sealed partial class LogsViewModel : ViewModelBase, IToolWindow, IIniti
         if (value.IsLive)
             LoadLiveSnapshot();
         else
-            LoadArchiveAsync(value.Path!.Value).ObserveBackground();
+            LoadArchiveAsync(value.Path!.Value).ObserveUi();
     }
 
     partial void OnSelectedSourceChanged(LogSourceOption? value)
@@ -216,7 +210,7 @@ internal sealed partial class LogsViewModel : ViewModelBase, IToolWindow, IIniti
         if (SelectedArchive is { IsLive: true })
             LoadLiveSnapshot();
         else if (SelectedArchive is { Path: { } path })
-            LoadArchiveAsync(path).ObserveBackground();
+            LoadArchiveAsync(path).ObserveUi();
     }
 
     [RelayCommand]
@@ -266,7 +260,7 @@ internal sealed partial class LogsViewModel : ViewModelBase, IToolWindow, IIniti
         if (picked is not { } destination)
             return;
 
-        if (_fileSystems.TryGet(destination.Scheme) is not { } fs)
+        if (_fileSystems.Find(destination.Scheme) is not { } fs)
             return;
 
         var snapshot = _filteredRecords.ToArray();
@@ -331,8 +325,8 @@ internal sealed partial class LogsViewModel : ViewModelBase, IToolWindow, IIniti
             return;
 
         _allRecords.AddRange(batch);
-        if (_allRecords.Count > WorkbenchLogService.DefaultRingBufferCapacity)
-            _allRecords.RemoveRange(0, _allRecords.Count - WorkbenchLogService.DefaultRingBufferCapacity);
+        if (_allRecords.Count > LogService.DefaultRingBufferCapacity)
+            _allRecords.RemoveRange(0, _allRecords.Count - LogService.DefaultRingBufferCapacity);
 
         EnsureSourceOptions(_allRecords);
         RebuildFilteredView();

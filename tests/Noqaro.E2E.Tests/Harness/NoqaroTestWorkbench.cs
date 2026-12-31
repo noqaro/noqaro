@@ -1,22 +1,18 @@
+using Noqaro.Kernel.Activation;
 using Avalonia.Controls;
 using System.Collections.Immutable;
 using System.Reflection;
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Noqaro.Workbench.Activation;
-using Noqaro.Workbench.Secrets;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Home;
 using Noqaro.Workbench.Bootstrap;
-using Noqaro.Workbench.Hosting;
 using Noqaro.Workbench.Shell;
 using Noqaro.Workbench.Shell.Dialogs;
 
 namespace Noqaro.E2E.Tests.Harness;
 
-internal sealed class FakeSecretPrompt : ISecretPromptPort
+internal sealed class FakeSecretPrompt : ISecretPrompts
 {
     public Func<SecretInputPromptContext, string?> Handler { get; set; } = _ => "test-secret-value";
     public Func<(string MasterPassword, string AntiPhishingPhrase)?> CreateMasterPasswordHandler { get; set; } =
@@ -189,7 +185,7 @@ internal sealed class NoqaroTestWorkbench : IAsyncDisposable
     {
         await using var home = new AppHome(homeDir);
         var hostIds = ContributionRegistration.ExtractContributedIds(WorkbenchCompositionRoot.HostContributionAssemblies);
-        using var manager = ExtensionManager.CreateOffline(
+        using var manager = ExtensionService.CreateOffline(
             home,
             WorkbenchExtension.Assembly,
             hostIds,
@@ -206,7 +202,7 @@ internal sealed class NoqaroTestWorkbench : IAsyncDisposable
     {
         await using var home = new AppHome(homeDir);
         var hostIds = ContributionRegistration.ExtractContributedIds(WorkbenchCompositionRoot.HostContributionAssemblies);
-        using var manager = ExtensionManager.CreateOffline(
+        using var manager = ExtensionService.CreateOffline(
             home,
             WorkbenchExtension.Assembly,
             hostIds,
@@ -239,8 +235,8 @@ internal sealed class NoqaroTestWorkbench : IAsyncDisposable
             {
                 services.Replace(ServiceDescriptor.Singleton<IWorkbenchPrompts>(_ => dialogs));
                 services.Replace(ServiceDescriptor.Singleton<IDialogs>(_ => dialogs));
-                services.Replace(ServiceDescriptor.Singleton<ISecretPromptPort>(secretPrompt));
-                services.Replace(ServiceDescriptor.Singleton<IUriProtocolRegistrar>(NoopUriProtocolRegistrar.Instance));
+                services.Replace(ServiceDescriptor.Singleton<ISecretPrompts>(secretPrompt));
+                services.Replace(ServiceDescriptor.Singleton<IProtocolRegistrar>(NoopProtocolRegistrar.Instance));
                 configureServices?.Invoke(services);
             }
         };

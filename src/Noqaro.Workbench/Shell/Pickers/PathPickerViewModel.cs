@@ -3,16 +3,10 @@ using System.Collections.ObjectModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Workspace;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.FileSystem;
 using Noqaro.Jewel;
 using Noqaro.Jewel.Controls;
 using Noqaro.Workbench.Shell.Collections;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 using Zio;
 
@@ -263,13 +257,13 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
                 return;
 
             if (change.State.Value is FileSystemConnected)
-                ProbeRecentDirectoriesAsync().ObserveBackground();
+                ProbeRecentDirectoriesAsync().ObserveUi();
 
             if (change.Scheme != _state.Scheme)
                 return;
 
             RefreshSidebar(_state);
-            switch (change.State.Value)
+            switch (change.State)
             {
                 case FileSystemConnected:
                     var (refreshed, load) = _state.Refresh();
@@ -299,7 +293,7 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
         }
 
         ProjectState(previous: null, _state);
-        ProbeRecentDirectoriesAsync().ObserveBackground();
+        ProbeRecentDirectoriesAsync().ObserveUi();
         NavigateTo(initialScheme, initialDir, recordHistory: false);
     }
 
@@ -529,7 +523,7 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
             return;
         }
 
-        if (_fileSystems.TryGet(root.Scheme) is not { } fs)
+        if (_fileSystems.Find(root.Scheme) is not { } fs)
         {
             SetNewFolderValidation(_localization.Format(L10n.PathPickerErrorUnknownScheme, ("scheme", root.Scheme.Value)));
             return;
@@ -645,7 +639,7 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
         ProjectState(previous, _state);
 
         if (load is { } request)
-            ExecuteLoadDirectoryAsync(request).ObserveBackground();
+            ExecuteLoadDirectoryAsync(request).ObserveUi();
     }
 
     private async Task ExecuteLoadDirectoryAsync(PathPickerLoadRequest load)
@@ -679,11 +673,11 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
                         return;
 
                     RefreshSidebar(_state);
-                    ApplyState(connState.Value switch
+                    ApplyState(connState switch
                     {
                         FileSystemConnecting => _state.WithConnecting(load.Generation),
                         FileSystemDisconnected d => _state.WithDisconnected(load.Generation, d.RequiresInteraction, d.Reason),
-                        _ => _state
+                        FileSystemConnected => _state
                     });
                 });
                 return;
@@ -701,11 +695,10 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
                     return;
 
                 RefreshSidebar(_state);
-                ApplyState(readResult.Value switch
+                ApplyState(readResult switch
                 {
                     PathPickerListingLoaded ok => _state.WithListingLoaded(load.Generation, ok.Listing),
-                    PathPickerListingFailed fail => _state.WithListingFailed(load.Generation, fail.Kind, fail.Message),
-                    _ => _state
+                    PathPickerListingFailed fail => _state.WithListingFailed(load.Generation, fail.Kind, fail.Message)
                 });
             });
         }
@@ -791,7 +784,7 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
                     continue;
 
                 if (_fileSystems.IsConnected(recent.Scheme) &&
-                    _fileSystems.TryGet(recent.Scheme) is { } fs &&
+                    _fileSystems.Find(recent.Scheme) is { } fs &&
                     await fs.DirectoryExistsAsync(recent.Path, _disposeCts.Token).ConfigureAwait(false))
                 {
                     builder.Add(recent);
@@ -1028,7 +1021,7 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
             if (!recent.IsInitialized || !_allowedSchemes.Contains(recent.Scheme))
                 continue;
 
-            if (!_fileSystems.IsConnected(recent.Scheme) || _fileSystems.TryGet(recent.Scheme) is null)
+            if (!_fileSystems.IsConnected(recent.Scheme) || _fileSystems.Find(recent.Scheme) is null)
                 continue;
 
             if (recent.Scheme == ResourceScheme.File)
@@ -1126,8 +1119,8 @@ internal sealed partial class PathPickerViewModel : ViewModelBase, IDialogContex
         if (_contributions is not null &&
             _contributions.Current.FileSystemsByScheme.TryGetValue(scheme, out var item))
         {
-            var displayName = _localization[item.Entry.DisplayName];
-            var icon = item.Entry.Icon.Or(IntellijIcons.Nodes.Folder);
+            var displayName = _localization[item.Descriptor.DisplayName];
+            var icon = item.Descriptor.Icon.Or(IntellijIcons.Nodes.Folder);
             return (string.IsNullOrWhiteSpace(displayName) ? GetSchemeLabel(scheme) : displayName, icon);
         }
 

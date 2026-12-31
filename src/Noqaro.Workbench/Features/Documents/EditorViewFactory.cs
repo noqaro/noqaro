@@ -1,14 +1,10 @@
 using Avalonia.Controls;
 using Microsoft.Extensions.Logging;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
+
 using R3;
 
-namespace Noqaro.Workbench.Editors;
+namespace Noqaro.Workbench.Features.Documents;
 
 internal sealed class WorkbenchEditorContext(
     EditorId id,
@@ -62,7 +58,7 @@ internal sealed class WorkbenchEditorContext(
 }
 
 internal sealed class EditorViewFactory(
-    DocumentRegistry documentRegistry,
+    DocumentService documents,
     ContributionRegistry contributions,
     IUiDispatcher ui,
     ILogger<EditorViewFactory>? logger = null)
@@ -81,13 +77,13 @@ internal sealed class EditorViewFactory(
             return new EditorShowRejected($"Editor '{editorId}' is not registered.");
         }
 
-        var descriptor = item.Descriptor;
-        var leaseResult = await documentRegistry.TryReserveViewAsync(
+        var editor = item.Editor;
+        var leaseResult = await documents.TryReserveViewAsync(
             documentId,
-            descriptor.EditorId,
-            descriptor.EditorName,
-            descriptor.ModelId,
-            descriptor.SupportsConcurrentEditors);
+            editor.EditorId,
+            editor.EditorName,
+            editor.ModelId,
+            editor.SupportsConcurrentEditors);
 
         if (leaseResult.Value is ViewLeaseRejected(var reason))
             return new EditorShowRejected(reason);
@@ -95,7 +91,7 @@ internal sealed class EditorViewFactory(
         var (lease, initialDocument) = (ViewLeaseGranted)leaseResult.Value!;
 
         WorkbenchEditorContext? currentContext = null;
-        ViewLifecycleSlot? currentSlot = null;
+        ViewSlot? currentSlot = null;
         IEditorSession? currentSession = null;
         IDocument currentDocument = initialDocument;
         var viewChanged = new Subject<Control>();
@@ -127,7 +123,7 @@ internal sealed class EditorViewFactory(
                     nextContext.SetActive(wasActive);
                     var nextActivation = item.SessionFactory(extProvider, nextDoc, nextContext);
                     var nextSession = (IEditorSession)nextActivation.ViewModel;
-                    var nextSlot = new ViewLifecycleSlot(
+                    var nextSlot = new ViewSlot(
                         nextActivation,
                         ownedCts: null,
                         closedToken: nextContext.Closed,
@@ -147,7 +143,7 @@ internal sealed class EditorViewFactory(
                     return () => DisposeSlotPairAsync(oldContext, oldSlot);
                 });
 
-            currentSlot = new ViewLifecycleSlot(
+            currentSlot = new ViewSlot(
                 activation,
                 ownedCts: null,
                 closedToken: currentContext.Closed,
@@ -164,7 +160,7 @@ internal sealed class EditorViewFactory(
                 () => currentSession!,
                 isActive => currentContext?.SetActive(isActive),
                 editorId,
-                descriptor.EditorName,
+                editor.EditorName,
                 info,
                 lease,
                 () => currentSlot?.CanCloseAsync() ?? Task.FromResult(true),
@@ -205,7 +201,7 @@ internal sealed class EditorViewFactory(
         }
     }
 
-    private static async Task DisposeSlotPairAsync(WorkbenchEditorContext? context, ViewLifecycleSlot? slot)
+    private static async Task DisposeSlotPairAsync(WorkbenchEditorContext? context, ViewSlot? slot)
     {
         try
         {

@@ -3,16 +3,10 @@ using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Workspace;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Storage;
-using Noqaro.Workbench.Editors;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Workbench.Shell.Dialogs;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.Windowing;
 using R3;
 using Zio;
@@ -28,7 +22,7 @@ internal sealed partial class FileExplorerViewModel : ViewModelBase, IToolWindow
     private readonly WorkspaceMountDialogService _mountDialogs;
     private readonly IEditors _editors;
     private readonly IViewTabs _viewTabs;
-    private readonly WorkbenchTabHost _editorTabs;
+    private readonly TabHost _editorTabs;
     private readonly WorkspaceTreeStore _treeStore;
     private readonly WorkspaceFileOperations _fileOperations;
     private readonly ReactiveProperty<bool> _hasWorkspaceState = new(false);
@@ -61,11 +55,11 @@ internal sealed partial class FileExplorerViewModel : ViewModelBase, IToolWindow
         WorkspaceFileService fileService,
         IEditors editors,
         IViewTabs viewTabs,
-        WorkbenchTabHost editorTabs,
+        TabHost editorTabs,
         EditorResolver editorResolver,
         EditorAssociations associations,
         ContributionRegistry contributions,
-        VfsResourceWatcher watcher,
+        ResourceWatcher watcher,
         IWorkbenchPrompts prompts,
         ILocalization localization,
         IUiDispatcher ui,
@@ -102,7 +96,7 @@ internal sealed partial class FileExplorerViewModel : ViewModelBase, IToolWindow
             OnPropertyChanged(nameof(SelectedOpenDocument));
             LocateActiveFileCommand.NotifyCanExecuteChanged();
             if (_alwaysSelectOpenedState.Value && tab is not null)
-                LocateActiveFileAsync().ObserveBackground();
+                LocateActiveFileAsync().ObserveUi();
         });
         _selectionRegistration = _selectionTracker?.RegisterExplorer(LocateWorkspacePathAsync);
     }
@@ -180,7 +174,7 @@ internal sealed partial class FileExplorerViewModel : ViewModelBase, IToolWindow
                 {
                     _alwaysSelectOpenedState.Value = next;
                     if (next)
-                        LocateActiveFileAsync().ObserveBackground();
+                        LocateActiveFileAsync().ObserveUi();
                 }));
     }
 

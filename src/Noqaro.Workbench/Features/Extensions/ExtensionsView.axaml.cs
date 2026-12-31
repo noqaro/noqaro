@@ -3,8 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Noqaro.Controls.Markdown;
-using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.Runtime;
 
 namespace Noqaro.Workbench.Features.Extensions;
 
@@ -46,7 +44,7 @@ public partial class ExtensionsView : UserControl
         {
             if (item.TryGetLocalPath() is { Length: > 0 } localPath)
             {
-                vm.HandleDroppedLocalPathAsync(localPath).ObserveBackground();
+                vm.HandleDroppedLocalPathAsync(localPath).ObserveUi();
                 e.Handled = true;
                 break;
             }

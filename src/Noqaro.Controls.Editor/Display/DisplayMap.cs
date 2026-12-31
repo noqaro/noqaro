@@ -66,24 +66,22 @@ internal union InterLineRow(
     GhostTailInterLine,
     ControlBlockInterLine)
 {
-    public double TopY => Value switch
+    public double TopY => this switch
     {
         CodeLensInterLine c => c.TopY,
         DiffGapInterLine g => g.TopY,
         DeletedHunkInterLine d => d.TopY,
         GhostTailInterLine t => t.TopY,
-        ControlBlockInterLine b => b.TopY,
-        _ => 0.0
+        ControlBlockInterLine b => b.TopY
     };
 
-    public double Height => Value switch
+    public double Height => this switch
     {
         CodeLensInterLine c => c.Height,
         DiffGapInterLine g => g.Height,
         DeletedHunkInterLine d => d.Height,
         GhostTailInterLine t => t.Height,
-        ControlBlockInterLine b => b.EffectiveHeight,
-        _ => 0.0
+        ControlBlockInterLine b => b.EffectiveHeight
     };
 
     public double BottomY => TopY + Height;
@@ -505,7 +503,7 @@ internal sealed class DisplayMap : IDisplayNavigator
         double currentY = TopPadding;
         IReadOnlyDictionary<string, double>? measuredHeights = req.MeasuredBlockHeights;
 
-        double ResolveBlockHeight(BlockZone zone) => zone.HeightMode.Value switch
+        double ResolveBlockHeight(BlockZone zone) => zone.HeightMode switch
         {
             FixedBlockHeight(var px) => Math.Max(0.0, px),
             AutoBlockHeight(var estimate) =>
@@ -513,8 +511,7 @@ internal sealed class DisplayMap : IDisplayNavigator
                 measuredHeights.TryGetValue(zone.Id, out double measured) &&
                 measured > 0.0
                     ? measured
-                    : Math.Max(0.0, estimate),
-            _ => 48.0
+                    : Math.Max(0.0, estimate)
         };
 
         foreach (int docLine in specialLines)

@@ -6,22 +6,14 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Noqaro.Controls.Markdown;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Extensibility;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.Extensions;
 using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Hosting;
-using Noqaro.Workbench.Settings;
 using Noqaro.Workbench.Shell;
 using Noqaro.Workbench.Shell.Dialogs;
 using Noqaro.Workbench.Shell.Windowing;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Xunit;
-using Zio;
 
 namespace Noqaro.E2E.Tests.WorkbenchUser;
 
@@ -89,7 +81,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
         // Disabling an active extension keeps RuntimeActive in current session and marks RequiresRestart
         await extVm.Overview.ToggleEnabledAsync(extItem);
         wb.RunJobs();
-        var manager = wb.Get<ExtensionManager>();
+        var manager = wb.Get<ExtensionService>();
         var recordAfterDisable = manager.TryGetRecord(extItem.Id)!;
         Assert.IsType<RuntimeActive>(recordAfterDisable.RuntimeState.Value);
         Assert.True(recordAfterDisable.BootEnabled);
@@ -113,7 +105,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
         await wb.CloseWindowAsync(ct);
 
         await using var wbAfterRestart = await NoqaroTestWorkbench.StartAsync(_sandboxRoot, homeDir, showWindow: false, ct: ct);
-        var restartedRecord = wbAfterRestart.Get<ExtensionManager>().TryGetRecord(extItem.Id)!;
+        var restartedRecord = wbAfterRestart.Get<ExtensionService>().TryGetRecord(extItem.Id)!;
         Assert.False(restartedRecord.IsEnabled);
         Assert.False(restartedRecord.BootEnabled);
         Assert.False(restartedRecord.RequiresRestart);
@@ -134,7 +126,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
         string v1SlotPhysical;
         await using (var wb1 = await NoqaroTestWorkbench.StartAsync(_sandboxRoot, homeDir, showWindow: false, ct: ct))
         {
-            var manager = wb1.Get<ExtensionManager>();
+            var manager = wb1.Get<ExtensionService>();
             var v1Rec = manager.TryGetRecord(extId)!;
             Assert.Equal("1.0.0", v1Rec.Version);
             Assert.IsType<RuntimeActive>(v1Rec.RuntimeState.Value);
@@ -182,7 +174,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
             // Unlocked old slot is swept, and even if the in-process xUnit runner still holds a CLR handle on v1SlotPhysical's DLL,
             // startup GC tolerates the Windows handle without failing and activates v2.0.0 from its immutable slot!
             Assert.False(Directory.Exists(unmappedOldSlot));
-            var manager2 = wb2.Get<ExtensionManager>();
+            var manager2 = wb2.Get<ExtensionService>();
             var v2Rec = manager2.TryGetRecord(extId)!;
             Assert.Equal("2.0.0", v2Rec.Version);
             Assert.IsType<RuntimeActive>(v2Rec.RuntimeState.Value);
@@ -205,7 +197,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
         // 6. Next startup removes uninstalled record and purges data directory
         await using (var wb3 = await NoqaroTestWorkbench.StartAsync(_sandboxRoot, homeDir, showWindow: false, ct: ct))
         {
-            Assert.Null(wb3.Get<ExtensionManager>().TryGetRecord(extId));
+            Assert.Null(wb3.Get<ExtensionService>().TryGetRecord(extId));
             Assert.False(Directory.Exists(Path.Combine(homeDir, "data", "extensions", extId.Value)));
         }
     }
@@ -215,18 +207,16 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
     {
         var ct = TestContext.Current.CancellationToken;
         await using var home = new AppHome(Path.Combine(_sandboxRoot, "home-uninstall"));
-        var hostIds = ContributionRegistration.ExtractContributedIds(WorkbenchCompositionRoot.HostContributionAssemblies);
-        using var manager = ExtensionManager.CreateOffline(
-            home, WorkbenchExtension.Assembly, hostIds, Noqaro.Tests.Common.TestProduct.Default);
+        var hostIds = ContributionRegistration.ExtractContributedIds(Noqaro.Workbench.Bootstrap.WorkbenchCompositionRoot.HostContributionAssemblies);
+        using var manager = ExtensionService.CreateOffline(
+            home, Noqaro.Workbench.Bootstrap.WorkbenchExtension.Assembly, hostIds, Noqaro.Tests.Common.TestProduct.Default);
         var package = await BuildPackedNoteExtensionAsync(Path.Combine(_sandboxRoot, "build-uninstall"), version: "1.0.0", ct);
         Assert.IsType<ExtensionStaged>((await manager.InstallPackageAsync(package, cancellationToken: ct)).Value);
 
-        using var l10n = new Workbench.Localization.LocalizationService(
-            new EnUsSettings(),
-            AppearanceSettings.Language,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<Workbench.Localization.LocalizationService>.Instance);
-        l10n.Initialize();
-        l10n.MountResources(new ExtensionId("noqaro.workbench"), Workbench.Shell.Localization.WorkbenchLocales.LoadEmbeddedFtlMap(Noqaro.Tests.Common.TestProduct.Default));
+        using var l10n = new LocalizationService(
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<LocalizationService>.Instance);
+        l10n.ApplyPreference(new LocalePreference("en"));
+        l10n.MountResources(new ExtensionId("noqaro.workbench"), Noqaro.Workbench.Features.Localization.WorkbenchLocales.LoadEmbeddedFtlMap(Noqaro.Tests.Common.TestProduct.Default));
 
         using var declining = new ExtensionsViewModel(manager, new AnsweringDialogs(answer: false), l10n);
         await declining.Overview.UninstallCommand.ExecuteAsync(declining.SelectedItem);
@@ -255,7 +245,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
         // 1. Linking while running stages PackageStagedInstall without dynamic ALC load
         await using (var wb0 = await NoqaroTestWorkbench.StartAsync(_sandboxRoot, homeDir, showWindow: false, ct: ct))
         {
-            var manager0 = wb0.Get<ExtensionManager>();
+            var manager0 = wb0.Get<ExtensionService>();
             Assert.IsType<ExtensionStaged>((await manager0.LinkDirectoryAsync(linkDir, cancellationToken: ct)).Value);
             var stagedRec = manager0.TryGetRecord(extId)!;
             Assert.True(stagedRec.IsDevelopmentLink);
@@ -267,7 +257,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
         // 2. Restart activates v1.0.0 from shadow directory, leaving linkDir unlocked for in-place rebuild!
         await using (var wb1 = await NoqaroTestWorkbench.StartAsync(_sandboxRoot, homeDir, ct: ct))
         {
-            var manager1 = wb1.Get<ExtensionManager>();
+            var manager1 = wb1.Get<ExtensionService>();
             var v1Record = manager1.TryGetRecord(extId)!;
             Assert.Equal("1.0.0", v1Record.Manifest.Version);
             Assert.IsType<RuntimeActive>(v1Record.RuntimeState.Value);
@@ -290,7 +280,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
         // 3. Next startup automatically syncs linked directory snapshot to v1.1.0
         await using (var wb2 = await NoqaroTestWorkbench.StartAsync(_sandboxRoot, homeDir, ct: ct))
         {
-            var manager2 = wb2.Get<ExtensionManager>();
+            var manager2 = wb2.Get<ExtensionService>();
             var v2Record = manager2.TryGetRecord(extId)!;
             Assert.Equal("1.1.0", v2Record.Manifest.Version);
             Assert.IsType<RuntimeActive>(v2Record.RuntimeState.Value);
@@ -309,7 +299,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
 
         await using (var wb3 = await NoqaroTestWorkbench.StartAsync(_sandboxRoot, homeDir, showWindow: false, ct: ct))
         {
-            Assert.Null(wb3.Get<ExtensionManager>().TryGetRecord(extId));
+            Assert.Null(wb3.Get<ExtensionService>().TryGetRecord(extId));
             Assert.True(File.Exists(Path.Combine(linkDir, "Noqaro.DevLinkExtension.dll")));
         }
     }
@@ -335,7 +325,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
         // Create a dirty untitled text document
         Assert.IsType<CommandSucceeded>((await wb.Get<CommandService>().ExecuteAsync(new CommandId("noqaro.workbench/document.new-untitled"), ct)).Value);
         wb.RunJobs();
-        var untitledUri = wb.Get<WorkbenchTabHost>().DocumentTabs[0].Resource;
+        var untitledUri = wb.Get<TabHost>().DocumentTabs[0].Resource;
         var doc = Assert.IsType<DocumentOpened<TextDocument>>(
             (await wb.Get<IDocuments>().OpenAsync<TextDocument>(untitledUri, ct)).Value).Document;
         doc.ReplaceAll("unsaved text");
@@ -1032,7 +1022,7 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
 
         await using (var wb = await NoqaroTestWorkbench.StartAsync(_sandboxRoot, homeDir, ct: ct))
         {
-            var manager = wb.Get<ExtensionManager>();
+            var manager = wb.Get<ExtensionService>();
             Assert.IsType<RuntimeActive>(manager.TryGetRecord(new ExtensionId("zeta.base"))!.RuntimeState.Value);
             Assert.IsType<RuntimeActive>(manager.TryGetRecord(new ExtensionId("alpha.consumer"))!.RuntimeState.Value);
             Assert.IsType<RuntimeBlocked>(manager.TryGetRecord(new ExtensionId("orphan.ext"))!.RuntimeState.Value);
@@ -1067,9 +1057,9 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
             // Verify Settings -> Workspace ViewModel exposes both 's3://' (multi-provider) and 'webdav://' (single-provider)
             using (var wsSettingsVm = new Noqaro.Workbench.Features.Settings.WorkspaceSettingsViewModel(
                 wb.Get<SettingsService>(),
-                wb.Get<Noqaro.Workbench.Workspace.WorkspaceService>(),
+                wb.Get<WorkspaceService>(),
                 wb.Get<ILocalization>(),
-                wb.Get<Noqaro.Workbench.Shell.Threading.IUiDispatcher>(),
+                wb.Get<IUiDispatcher>(),
                 fsRegistry))
             {
                 Assert.True(wsSettingsVm.HasSchemeProviders);
@@ -1080,14 +1070,14 @@ public sealed class WorkbenchExtensionLifecycleE2ETests : IDisposable
                 Assert.True(webdavRow.IsSingleProvider);
             }
 
-            Assert.True(await FileSystemProviderPrompt.EnsureProviderSelectedAsync(
+            Assert.True(await Noqaro.Workbench.Features.Workspace.FileSystemProviderPrompt.EnsureProviderSelectedAsync(
                 fsRegistry,
                 s3,
                 wb.Get<IWorkbenchPrompts>(),
                 wb.Get<ILocalization>(),
                 ct));
             Assert.False(fsRegistry.IsAmbiguous(s3));
-            Assert.True(wb.Get<ISettings>().Get(WorkbenchSettings.FileSystemProviders).ContainsKey(s3));
+            Assert.True(wb.Get<ISettings>().Get(KernelSettings.FileSystemProviders).ContainsKey(s3));
 
             if (canCaptureFrames)
             {

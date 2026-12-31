@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Xunit;
 
 namespace Noqaro.Tests;

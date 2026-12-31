@@ -1,7 +1,5 @@
 using Microsoft.CodeAnalysis;
 using Noqaro.E2E.Tests.Harness;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Runtime;
 using Xunit;
 
 namespace Noqaro.E2E.Tests.ExtensionDeveloper;

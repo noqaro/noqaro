@@ -3,9 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
 using Noqaro.Jewel;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell;
 using Noqaro.Workbench.Shell.Collections;
 
 namespace Noqaro.Workbench.Features.FileAssociations;
@@ -178,7 +175,7 @@ internal sealed partial class AssociationInspectorViewModel(
         if (row.Entry.ResolvedEditor?.EditorId == value.EditorId)
             return;
 
-        AssignEditorSerializedAsync(row.Pattern, value.EditorId).ObserveBackground();
+        AssignEditorSerializedAsync(row.Pattern, value.EditorId).ObserveUi();
     }
 
     partial void OnNewPatternTextChanged(string value)

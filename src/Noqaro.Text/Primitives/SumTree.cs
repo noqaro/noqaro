@@ -373,7 +373,7 @@ public sealed class SumTree<TItem, TSummary>
                     ItemInlineBuffer2x rightBuf = default;
                     int rightCount = 0;
 
-                    switch (parts.Value)
+                    switch (parts)
                     {
                         case ItemSplitLeft<TItem>(var l):
                             AppendCoalesced(ref leftBuf, ref leftCount, l);

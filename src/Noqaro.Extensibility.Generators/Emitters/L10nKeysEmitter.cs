@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Noqaro.Extensibility.Generators.Models;
-using Noqaro.Extensibility;
 
 namespace Noqaro.Extensibility.Generators.Emitters;
 

@@ -59,7 +59,7 @@ internal sealed class EditorTextInputController(EditorSurface surface)
         KeyMap keyMap = surface.OwnerView?.KeyMap ?? KeyMap.Default;
         KeyBindingResult binding = keyMap.Resolve(e.Key, mods);
 
-        switch (binding.Value)
+        switch (binding)
         {
             case KeyIgnored:
                 return false;

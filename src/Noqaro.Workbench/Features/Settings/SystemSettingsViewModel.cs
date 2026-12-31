@@ -1,19 +1,16 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Activation;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell.Threading;
+using Noqaro.Kernel.Activation;
+using R3;
 
 namespace Noqaro.Workbench.Features.Settings;
 
 internal sealed partial class SystemSettingsViewModel : ViewModelBase, ISettingsPage, IDisposable
 {
     private readonly SettingsService _settings;
-    private readonly IUriProtocolRegistrar _protocolRegistrar;
-    private readonly IShellContextMenuRegistrar _contextMenuRegistrar;
+    private readonly IProtocolRegistrar _protocolRegistrar;
+    private readonly IContextMenuRegistrar _contextMenuRegistrar;
     private readonly ILocalization _localization;
     private readonly IDisposable _subscription;
 
@@ -41,8 +38,8 @@ internal sealed partial class SystemSettingsViewModel : ViewModelBase, ISettings
 
     public SystemSettingsViewModel(
         SettingsService settings,
-        IUriProtocolRegistrar protocolRegistrar,
-        IShellContextMenuRegistrar contextMenuRegistrar,
+        IProtocolRegistrar protocolRegistrar,
+        IContextMenuRegistrar contextMenuRegistrar,
         ILocalization localization,
         IUiDispatcher ui)
         : base(localization, ui)
@@ -53,7 +50,7 @@ internal sealed partial class SystemSettingsViewModel : ViewModelBase, ISettings
         _localization = localization;
         RefreshSettings();
         RefreshIntegrationStatus();
-        _subscription = _settings.SubscribeDocument(_ => ui.Post(RefreshSettings));
+        _subscription = _settings.DocumentChanges.Subscribe(_ => ui.Post(RefreshSettings));
     }
 
     protected override void OnLocaleChanged() => RefreshIntegrationStatus();
@@ -62,7 +59,7 @@ internal sealed partial class SystemSettingsViewModel : ViewModelBase, ISettings
 
     [RelayCommand]
     private Task ToggleDeveloperModeAsync() =>
-        _settings.SetAsync(WorkbenchSettings.DeveloperMode, !IsDeveloperMode);
+        _settings.SetAsync(KernelSettings.DeveloperMode, !IsDeveloperMode);
 
     [RelayCommand]
     private void ToggleProtocol()
@@ -104,7 +101,7 @@ internal sealed partial class SystemSettingsViewModel : ViewModelBase, ISettings
         var protocolStatus = _protocolRegistrar.GetStatus();
         if (protocolStatus.IsSupported && protocolStatus.RegisteredCommand is not null && !protocolStatus.IsRegistered)
         {
-            if (_protocolRegistrar.Register() is ProtocolRegistrationFailed failed)
+            if (_protocolRegistrar.Register().Value is ProtocolRegistrationFailed failed)
                 ActionError = _localization.Format(L10n.DeveloperProtocolRegisterFailed, ("reason", failed.Reason));
         }
 
@@ -115,16 +112,16 @@ internal sealed partial class SystemSettingsViewModel : ViewModelBase, ISettings
         RefreshIntegrationStatus();
     }
 
-    private void ApplyContextMenuResult(ShellContextMenuResult result)
+    private void ApplyContextMenuResult(ContextMenuResult result)
     {
         switch (result)
         {
-            case ShellContextMenuUpdated:
+            case ContextMenuUpdated:
                 break;
-            case ShellContextMenuUnsupported unsupported:
+            case ContextMenuUnsupported unsupported:
                 ActionError = unsupported.Reason;
                 break;
-            case ShellContextMenuFailed failed:
+            case ContextMenuFailed failed:
                 ActionError = _localization.Format(L10n.SystemIntegrationContextMenuFailed, ("reason", failed.Reason));
                 break;
         }
@@ -132,7 +129,7 @@ internal sealed partial class SystemSettingsViewModel : ViewModelBase, ISettings
 
     private void RefreshSettings()
     {
-        IsDeveloperMode = _settings.Get(WorkbenchSettings.DeveloperMode);
+        IsDeveloperMode = _settings.Get(KernelSettings.DeveloperMode);
     }
 
     private void RefreshIntegrationStatus()

@@ -228,7 +228,7 @@ public sealed class InlineRenameFeature : IEditorFeature, IEditorInputHandler
         if (_editor is null || _renameBox is null)
             return;
 
-        switch (plan.Value)
+        switch (plan)
         {
             case RenameRejected(var errMsg):
                 OutlineAssist.SetOutline(_renameBox, OutlineKind.Error);

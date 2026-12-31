@@ -1,5 +1,4 @@
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Extensibility;
 
 namespace Noqaro.Workbench.Features.Extensions;
 
@@ -56,7 +55,7 @@ internal sealed partial class ExtensionItemViewModel : ViewModelBase
         Dependencies = dependencies ?? [];
         Recommendations = recommendations ?? [];
 
-        (ErrorSummary, ErrorDetails) = model.RuntimeState.Value switch
+        (ErrorSummary, ErrorDetails) = model.RuntimeState switch
         {
             RuntimeIncompatible err => (
                 localization[L10n.ExtensionsFailureIncompatibleMessage],
@@ -67,16 +66,16 @@ internal sealed partial class ExtensionItemViewModel : ViewModelBase
             RuntimeFaulted err => (
                 localization[L10n.ExtensionsFailureStartSummary],
                 string.IsNullOrWhiteSpace(err.Reason) ? null : err.Reason),
-            _ => (null, null)
+            RuntimeActive or RuntimeInactive => (null, null)
         };
 
         PendingNoticeText = BuildPendingNotice(model, unmetDependencies, localization);
-        RevertActionLabel = model.PackageChange.Value switch
+        RevertActionLabel = model.PackageChange switch
         {
             PackageStagedInstall => localization[L10n.ExtensionsActionCancelInstall],
             PackageStagedReplace => localization[L10n.ExtensionsActionUndoReplace],
             PackageStagedUninstall => localization[L10n.ExtensionsActionCancelUninstall],
-            _ => null
+            PackageUnchanged => null
         };
 
         (RowBadgeKind, RowBadgeText) = ResolveRowBadge(model, localization);
@@ -155,7 +154,7 @@ internal sealed partial class ExtensionItemViewModel : ViewModelBase
         IReadOnlyList<ExtensionId>? unmetDependencies,
         ILocalization loc)
     {
-        var baseNotice = model.PackageChange.Value switch
+        var baseNotice = model.PackageChange switch
         {
             PackageStagedUninstall => loc[L10n.ExtensionsPendingUninstall],
             PackageStagedInstall => loc[model.IsEnabled
@@ -165,7 +164,7 @@ internal sealed partial class ExtensionItemViewModel : ViewModelBase
             PackageUnchanged when model.IsEnabled != model.BootEnabled => loc[model.IsEnabled
                 ? L10n.ExtensionsPendingEnable
                 : L10n.ExtensionsPendingDisable],
-            _ => null
+            PackageUnchanged => null
         };
 
         if (model.IsEnabled &&

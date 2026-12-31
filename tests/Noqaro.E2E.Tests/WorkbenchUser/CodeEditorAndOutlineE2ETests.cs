@@ -2,15 +2,10 @@ using System.Text;
 using Avalonia.Headless.XUnit;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Editors;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Settings;
 using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Workbench.Shell.Windowing;
-using Noqaro.Workbench.Workspace;
 using Xunit;
 
 namespace Noqaro.E2E.Tests.WorkbenchUser;

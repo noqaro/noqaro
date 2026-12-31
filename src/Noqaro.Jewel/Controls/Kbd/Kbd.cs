@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Metadata;
 using Avalonia.Input;
-using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace Noqaro.Jewel.Controls;

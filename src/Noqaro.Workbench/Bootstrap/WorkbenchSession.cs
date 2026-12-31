@@ -2,13 +2,13 @@ namespace Noqaro.Workbench.Bootstrap;
 
 internal sealed class WorkbenchSession(
     WorkbenchRuntimeHost runtimeHost,
-    ActivationCoordinator activation,
+    ActivationService activation,
     IDisposable appearanceSubscription) : IAsyncDisposable
 {
     private int _disposed;
 
     public WorkbenchRuntimeHost RuntimeHost { get; } = runtimeHost;
-    public ActivationCoordinator Activation { get; } = activation;
+    public ActivationService Activation { get; } = activation;
 
     public async ValueTask DisposeAsync()
     {

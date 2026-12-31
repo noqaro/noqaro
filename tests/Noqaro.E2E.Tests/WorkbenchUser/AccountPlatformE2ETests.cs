@@ -2,13 +2,10 @@ using System.Collections.Immutable;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using Noqaro.Workbench.Accounts;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Features.Accounts;
 using Noqaro.Workbench.Features.Settings;
-using Noqaro.Workbench.Shell.Threading;
 using Xunit;
 
 namespace Noqaro.E2E.Tests.WorkbenchUser;
@@ -43,7 +40,7 @@ public sealed class AccountPlatformE2ETests : IDisposable
             AccountProviders =
             [
                 new AccountProviderContributionItem(
-                    new AccountProviderEntry(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
+                    new AccountProviderDescriptor(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
                     owner,
                     _ => provider)
             ]
@@ -70,7 +67,7 @@ public sealed class AccountPlatformE2ETests : IDisposable
 
         using var settingsVm = new AccountsSettingsViewModel(
             accounts,
-            wb.Get<ExtensionStateStore>(),
+            wb.Get<ExtensionRegistry>(),
             wb.Get<ILocalization>(),
             wb.Get<IUiDispatcher>());
 

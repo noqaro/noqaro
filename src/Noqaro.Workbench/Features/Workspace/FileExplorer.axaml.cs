@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Editors;
+using Noqaro.Workbench.Features.Documents;
 using R3;
 
 namespace Noqaro.Workbench.Features.Workspace;
@@ -44,7 +43,7 @@ public partial class FileExplorer : UserControl
         }
         else if (e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.Alt && vm.HasWorkspace)
         {
-            vm.LocateActiveFileAsync().ObserveBackground();
+            vm.LocateActiveFileAsync().ObserveUi();
             e.Handled = true;
         }
         else if (e.Key == Key.Escape && vm.IsSearchOpen)
@@ -92,13 +91,13 @@ public partial class FileExplorer : UserControl
         if (node.IsDirectory)
         {
             if (node.CanConnectMount)
-                vm.ConnectMountCommand.ExecuteAsync(node).ObserveBackground();
+                vm.ConnectMountCommand.ExecuteAsync(node).ObserveUi();
             else if (!node.IsDegraded)
                 node.IsExpanded = !node.IsExpanded;
         }
         else
         {
-            vm.OpenFileAsync(node).ObserveBackground();
+            vm.OpenFileAsync(node).ObserveUi();
         }
     }
 
@@ -110,12 +109,12 @@ public partial class FileExplorer : UserControl
         switch (e.Key)
         {
             case Key.Enter when node.CanConnectMount:
-                vm.ConnectMountCommand.ExecuteAsync(node).ObserveBackground();
+                vm.ConnectMountCommand.ExecuteAsync(node).ObserveUi();
                 e.Handled = true;
                 break;
 
             case Key.Enter when !node.IsDirectory:
-                vm.OpenFileAsync(node).ObserveBackground();
+                vm.OpenFileAsync(node).ObserveUi();
                 e.Handled = true;
                 break;
 

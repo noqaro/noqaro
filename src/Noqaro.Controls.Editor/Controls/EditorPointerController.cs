@@ -85,7 +85,7 @@ internal sealed class EditorPointerController
 
         _surface.Focus();
 
-        switch (hit.Value)
+        switch (hit)
         {
             case CodeLensHit(var lens):
                 _surface.OwnerView?.RaiseCodeLensInvoked(lens);

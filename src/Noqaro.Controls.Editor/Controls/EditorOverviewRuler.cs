@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
-using Noqaro.Controls.Editor.Display;
+
 using Noqaro.Controls.Editor.Themes;
 using Noqaro.Text;
 

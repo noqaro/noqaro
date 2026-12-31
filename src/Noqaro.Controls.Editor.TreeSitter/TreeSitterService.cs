@@ -182,7 +182,7 @@ public sealed class TreeSitterService : IDisposable, IAsyncDisposable
             {
                 while (reader.TryRead(out ActorMessage msg))
                 {
-                    switch (msg.Value)
+                    switch (msg)
                     {
                         case SwitchGrammarMessage(var nextGrammar):
                         {

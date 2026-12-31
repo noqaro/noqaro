@@ -1,5 +1,3 @@
-using Noqaro.Workbench.Shell.Threading;
-
 namespace Noqaro.Workbench.Shell.Windowing;
 
 internal sealed class WorkbenchRestartSignal

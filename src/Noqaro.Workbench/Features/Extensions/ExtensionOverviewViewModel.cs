@@ -4,20 +4,19 @@ using CommunityToolkit.Mvvm.Input;
 using Noqaro.Controls.Markdown;
 using Noqaro.Controls.Markdown.Markdig;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Extensibility;
 using Zio;
 
 namespace Noqaro.Workbench.Features.Extensions;
 
 internal sealed partial class ExtensionOverviewViewModel : ViewModelBase
 {
-    private readonly ExtensionManager _manager;
+    private readonly ExtensionService _manager;
     private readonly IDialogs _dialogs;
     private readonly ILocalization _localization;
     private readonly IClipboard? _clipboard;
 
     internal ExtensionOverviewViewModel(
-        ExtensionManager manager,
+        ExtensionService manager,
         IDialogs dialogs,
         ILocalization localization,
         IClipboard? clipboard = null)
@@ -232,23 +231,20 @@ internal sealed partial class ExtensionOverviewViewModel : ViewModelBase
             _localization[L10n.CommonCancel]);
     }
 
-    private async Task<ExtensionId?> HandleInstallResultAsync(ExtensionInstallResult result)
+    private async Task<ExtensionId?> HandleInstallResultAsync(ExtensionInstallResult result) => result switch
     {
-        switch (result.Value)
-        {
-            case ExtensionStaged staged:
-                return staged.Entry.Id;
+        ExtensionStaged staged => staged.Entry.Id,
+        ExtensionInstallRejected rejected => await ShowInstallRejectedAsync(rejected),
+        ExtensionAlreadyExists => null
+    };
 
-            case ExtensionInstallRejected rejected:
-                var title = rejected.ExtensionId.IsInitialized
-                    ? _localization.Format(L10n.ExtensionsErrorInstallIdTitle, ("id", rejected.ExtensionId.Value))
-                    : _localization[L10n.ExtensionsErrorInstallTitle];
-                await _dialogs.ShowMessageAsync(rejected.Reason, title, MessageKind.Warning);
-                return null;
-
-            default:
-                return null;
-        }
+    private async Task<ExtensionId?> ShowInstallRejectedAsync(ExtensionInstallRejected rejected)
+    {
+        var title = rejected.ExtensionId.IsInitialized
+            ? _localization.Format(L10n.ExtensionsErrorInstallIdTitle, ("id", rejected.ExtensionId.Value))
+            : _localization[L10n.ExtensionsErrorInstallTitle];
+        await _dialogs.ShowMessageAsync(rejected.Reason, title, MessageKind.Warning);
+        return null;
     }
 
     [RelayCommand]

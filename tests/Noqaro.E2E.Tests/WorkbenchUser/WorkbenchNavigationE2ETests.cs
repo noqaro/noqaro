@@ -5,16 +5,11 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using Noqaro.Jewel.Controls;
 using Microsoft.Extensions.DependencyInjection;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Chrome;
-using Noqaro.Workbench.Workspace;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Editors;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.CommandPalette;
 using Noqaro.Workbench.Features.Commands;
 using Noqaro.Workbench.Features.Diagnostics;
@@ -23,8 +18,6 @@ using Noqaro.Workbench.Features.Keymap;
 using Noqaro.Workbench.Features.Settings;
 using Noqaro.Workbench.Features.Workspace;
 using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Notifications;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.ToolWindows;
 using Noqaro.Workbench.Shell.Windowing;
 using Xunit;
@@ -72,7 +65,7 @@ public sealed class WorkbenchNavigationE2ETests
 
         Assert.Contains(
             wb.Get<ContributionRegistry>().Current.Documents,
-            d => d.Descriptor.ModelId.Value == "noqaro.workbench/text");
+            d => d.Model.ModelId.Value == "noqaro.workbench/text");
 
         await wb.CloseWindowAsync(ct);
     }
@@ -257,7 +250,7 @@ public sealed class WorkbenchNavigationE2ETests
     public void ToolWindowItem_CreatesViewOnceAndServiceProjectsActiveState()
     {
         var toolId = new ToolWindowId("test.pkg/tool");
-        var registration = new ToolWindowEntry(toolId, new ScopedLocalizationKey(toolId.Owner, "test-tool"), ToolWindowLocation.Left);
+        var registration = new ToolWindowDescriptor(toolId, new ScopedLocalizationKey(toolId.Owner, "test-tool"), ToolWindowLocation.Left);
         var item = new ToolWindowItemViewModel(registration, null, _ => { });
         var createCount = 0;
 
@@ -373,7 +366,7 @@ public sealed class WorkbenchNavigationE2ETests
 
         var docTabs = wb.Window.FindControl<DocumentTabs>("DocumentTabs")!;
         var tabStrip = docTabs.FindControl<AdvancedTabStrip>("DocumentTabStrip")!;
-        var tabHost = wb.Get<WorkbenchTabHost>();
+        var tabHost = wb.Get<TabHost>();
 
         void VerifySync(string step)
         {
@@ -487,7 +480,7 @@ public sealed class WorkbenchNavigationE2ETests
                 wb1.RunJobs();
                 await NoqaroTestWorkbench.WaitUntilAsync(
                     () => !host1.IsPersistingOrder &&
-                        wb1.Get<Noqaro.Workbench.Home.WorkbenchUiStateStore>().ToolWindowOrder.CurrentValue
+                        wb1.Get<UiStateStore>().ToolWindowOrder.CurrentValue
                             .TryGetValue(ToolWindowLocation.Bottom.ToString(), out var saved) &&
                         saved.Length > 0 && saved[0] == initialIds[^1].Value,
                     ct);
@@ -514,7 +507,7 @@ public sealed class WorkbenchNavigationE2ETests
                 wb1.RunJobs();
                 await NoqaroTestWorkbench.WaitUntilAsync(
                     () => !host1.IsPersistingOrder &&
-                        wb1.Get<Noqaro.Workbench.Home.WorkbenchUiStateStore>().ToolWindowOrder.CurrentValue
+                        wb1.Get<UiStateStore>().ToolWindowOrder.CurrentValue
                             .TryGetValue(ToolWindowLocation.Bottom.ToString(), out var saved) &&
                         saved.Length > 0 && saved[0] == initialIds[^1].Value,
                     ct);
@@ -733,8 +726,8 @@ public sealed class WorkbenchNavigationE2ETests
         var origin = ContributionOrigin.Extension(owner, new LocalizationKey("xml-extension"));
         var xmlDocKey = new ScopedLocalizationKey(owner, "doc-xml");
         var xmlEditorKey = new ScopedLocalizationKey(owner, "editor-xml");
-        var modelDescriptor = new DocumentModelDescriptor(modelId, xmlDocKey, origin);
-        var editorDescriptor = new EditorDescriptor(modelId, editorId, xmlDocKey, xmlEditorKey, origin);
+        var modelDescriptor = new RegisteredDocumentModel(modelId, xmlDocKey, origin);
+        var editorDescriptor = new RegisteredEditor(modelId, editorId, xmlDocKey, xmlEditorKey, origin);
 
         wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
         {
@@ -746,9 +739,9 @@ public sealed class WorkbenchNavigationE2ETests
                     typeof(StubXmlFormat),
                     typeof(string),
                     adapter,
-                    sp => new DocumentSessionFactory(adapter, extSp, sp.GetRequiredService<Workbench.Storage.VfsResourceStorage>(), xmlDocKey))
+                    sp => new OpenDocumentFactory(adapter, extSp, sp.GetRequiredService<ResourceStorage>(), xmlDocKey))
             ],
-            Associations = [new EditorAssociationDescriptor(editorId, "*.xml", origin)],
+            Associations = [new RegisteredEditorAssociation(editorId, "*.xml", origin)],
             Editors =
             [
                 new EditorContributionItem(
@@ -756,7 +749,7 @@ public sealed class WorkbenchNavigationE2ETests
                     typeof(StubXmlSession),
                     SessionFactory: (_, _, _) => new ViewActivation(new StubXmlSession(), static () => new Border()),
                     ServiceProviderSelector: static sp => sp,
-                    OpenInvoker: (docs, editors, resource, ct) => EditorOpenHelper.OpenAsync(editorDescriptor, docs, editors, resource, ct))
+                    OpenInvoker: (docs, editors, resource, ct) => EditorOpener.OpenAsync(editorDescriptor, docs, editors, resource, ct))
             ]
         });
     }
@@ -811,7 +804,7 @@ public sealed class WorkbenchNavigationE2ETests
             SettingsPages =
             [
                 new SettingsPageContributionItem(
-                    new SettingsPageEntry(fillPageId, new ScopedLocalizationKey(fillOwner, "fill-page"), new ScopedLocalizationKey(fillOwner, "fill-desc"), Order: 10, Layout: SettingsPageLayout.Fill),
+                    new SettingsPageDescriptor(fillPageId, new ScopedLocalizationKey(fillOwner, "fill-page"), new ScopedLocalizationKey(fillOwner, "fill-desc"), Order: 10, Layout: SettingsPageLayout.Fill),
                     typeof(StubFillSettingsPageViewModel),
                     (_, _) => new ViewActivation(new StubFillSettingsPageViewModel(), static () => new StubFillSettingsPageView()))
             ]
@@ -965,15 +958,15 @@ public sealed class WorkbenchNavigationE2ETests
         });
         var adapter = builder.RegisteredDocuments[0].Adapter;
         var extSp = builder.Services.BuildServiceProvider();
-        wb.Get<Noqaro.Workbench.Localization.LocalizationService>().MountResources(owner, new Dictionary<string, string>
+        wb.Get<LocalizationService>().MountResources(owner, new Dictionary<string, string>
         {
             ["en"] = $"source-name = {sourceDisplayName}\neditor-name = {editorDisplayName}\n"
         });
         var sourceKey = new ScopedLocalizationKey(owner, "source-name");
         var editorKey = new ScopedLocalizationKey(owner, "editor-name");
         var origin = ContributionOrigin.Extension(owner, sourceKey);
-        var modelDescriptor = new DocumentModelDescriptor(modelId, sourceKey, origin);
-        var editorDescriptor = new EditorDescriptor(modelId, editorId, sourceKey, editorKey, origin);
+        var modelDescriptor = new RegisteredDocumentModel(modelId, sourceKey, origin);
+        var editorDescriptor = new RegisteredEditor(modelId, editorId, sourceKey, editorKey, origin);
 
         wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
         {
@@ -985,9 +978,9 @@ public sealed class WorkbenchNavigationE2ETests
                     typeof(StubXmlFormat),
                     typeof(string),
                     adapter,
-                    sp => new DocumentSessionFactory(adapter, extSp, sp.GetRequiredService<Workbench.Storage.VfsResourceStorage>(), sourceKey))
+                    sp => new OpenDocumentFactory(adapter, extSp, sp.GetRequiredService<ResourceStorage>(), sourceKey))
             ],
-            Associations = [new EditorAssociationDescriptor(editorId, pattern, origin)],
+            Associations = [new RegisteredEditorAssociation(editorId, pattern, origin)],
             Editors =
             [
                 new EditorContributionItem(
@@ -995,7 +988,7 @@ public sealed class WorkbenchNavigationE2ETests
                     typeof(StubXmlSession),
                     SessionFactory: (_, _, _) => new ViewActivation(new StubXmlSession(), static () => new Border()),
                     ServiceProviderSelector: static sp => sp,
-                    OpenInvoker: (docs, editors, resource, ct) => EditorOpenHelper.OpenAsync(editorDescriptor, docs, editors, resource, ct))
+                    OpenInvoker: (docs, editors, resource, ct) => EditorOpener.OpenAsync(editorDescriptor, docs, editors, resource, ct))
             ]
         });
     }
@@ -1081,7 +1074,7 @@ public sealed class WorkbenchNavigationE2ETests
         var id = new ViewTabId(owner, "dashboard");
         wb.Get<ContributionRegistry>().Mount(owner, ExtensionContributionSet.Empty(owner) with
         {
-            ViewTabs = [new ViewTabContributionItem(new ViewTabEntry(id, new ScopedLocalizationKey(owner, "dashboard")), typeof(Border), ViewFactory: (_, _) => new ViewActivation(new object(), static () => new Border()))]
+            ViewTabs = [new ViewTabContributionItem(new ViewTabDescriptor(id, new ScopedLocalizationKey(owner, "dashboard")), typeof(Border), ViewFactory: (_, _) => new ViewActivation(new object(), static () => new Border()))]
         });
         return id;
     }
@@ -1111,14 +1104,14 @@ public sealed class WorkbenchNavigationE2ETests
 
         var owner = new ExtensionId("acme.chrome");
         var toolId = new ToolWindowId(owner, "panel");
-        var locService = wb.Get<Noqaro.Workbench.Localization.LocalizationService>();
+        var locService = wb.Get<LocalizationService>();
         locService.MountResources(owner, new Dictionary<string, string>
         {
             ["en"] = "tw-title = Panel\nact-filter = Filter Items\nact-run = Run Task\nact-add = Add Session\n",
             ["zh-Hans"] = "tw-title = 面板\nact-filter = 筛选条目\nact-run = 执行任务\nact-add = 新建会话\n"
         });
 
-        var settings = wb.Get<Noqaro.Workbench.Settings.SettingsService>();
+        var settings = wb.Get<SettingsService>();
         await settings.SetAsync(AppearanceSettings.Language, new LocalePreference("en"));
         wb.RunJobs();
 
@@ -1129,7 +1122,7 @@ public sealed class WorkbenchNavigationE2ETests
             ToolWindows =
             [
                 new ToolWindowContributionItem(
-                    new ToolWindowEntry(toolId, new ScopedLocalizationKey(owner, "tw-title"), ToolWindowLocation.Right),
+                    new ToolWindowDescriptor(toolId, new ScopedLocalizationKey(owner, "tw-title"), ToolWindowLocation.Right),
                     typeof(TestChromeToolViewModel),
                     ViewFactory: _ => new ViewActivation(vm, () => new Border { DataContext = vm }, ownsViewModel: false))
             ]
@@ -1241,7 +1234,7 @@ public sealed class WorkbenchNavigationE2ETests
                     ContextualToolWindows =
                     [
                         new ContextualToolWindowContributionItem(
-                            new ContextualToolWindowEntry(ctxId, new ScopedLocalizationKey(ctxOwner, "contextual-helper")),
+                            new ContextualToolWindowDescriptor(ctxId, new ScopedLocalizationKey(ctxOwner, "contextual-helper")),
                             ctxOwner,
                             typeof(TestContextualViewModel),
                             ViewModelFactory: _ => ctxVm,
@@ -1307,7 +1300,7 @@ public sealed class WorkbenchNavigationE2ETests
                 host1.TogglePane(ToolWindowLocation.Left); // Collapse Explorer (was open by default)
                 wb1.RunJobs();
 
-                var uiState1 = wb1.Get<Noqaro.Workbench.Home.WorkbenchUiStateStore>();
+                var uiState1 = wb1.Get<UiStateStore>();
                 await NoqaroTestWorkbench.WaitUntilAsync(
                     () => uiState1.ToolWindowSizes.CurrentValue.TryGetValue(problemsId.Value, out var s) && Math.Abs(s - 336) < 0.5 &&
                           uiState1.DockLayout.CurrentValue is { Left.IsVisible: false, Bottom: { IsVisible: true, ActiveToolId: "noqaro.workbench/problems" } },

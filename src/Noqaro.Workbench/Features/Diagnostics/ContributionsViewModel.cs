@@ -1,11 +1,8 @@
 using System.Collections.ObjectModel;
-
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Shell.Collections;
-using Noqaro.Workbench.Shell.Threading;
 
 namespace Noqaro.Workbench.Features.Diagnostics;
 
@@ -66,7 +63,7 @@ internal sealed partial class ContributionTreeNode : ObservableObject
 
 internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, IDisposable
 {
-    private readonly ContributionCatalog _catalog;
+    private readonly ContributionRegistry _contributions;
     private readonly IUiDispatcher _ui;
     private readonly ILocalization _localization;
     private readonly ProductIdentity _product;
@@ -114,13 +111,13 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
     public partial string? SelectedIdentifier { get; private set; }
 
     public ContributionsViewModel(
-        ContributionCatalog catalog,
+        ContributionRegistry contributions,
         IUiDispatcher ui,
         ILocalization localization,
         ProductIdentity product)
         : base(localization, ui)
     {
-        _catalog = catalog;
+        _contributions = contributions;
         _ui = ui;
         _localization = localization;
         _product = product;
@@ -136,7 +133,7 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
             _isInitializing = false;
         }
         Refresh();
-        _catalogSubscription = _catalog.Subscribe(() => _ui.Post(OnCatalogChanged));
+        _catalogSubscription = _contributions.Subscribe(_ => _ui.Post(OnCatalogChanged), emitCurrent: false);
     }
 
     [ObservableProperty]
@@ -166,14 +163,14 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
         ContributionKind.ViewTab => _localization[L10n.ContributionsKindViewTab],
         ContributionKind.ContextualToolWindow => _localization[L10n.ContributionsKindContextualTools],
         ContributionKind.BrokeredService => _localization[L10n.ContributionsKindBrokeredService],
-        _ => ContributionCatalog.GetKindLabel(kind)
+        _ => ContributionDiagnostics.GetKindLabel(kind)
     };
 
     private void RebuildSourceOptions(string? currentValue)
     {
         SourceOptions.Clear();
         SourceOptions.Add(new FilterOption<string?>(null, _localization[L10n.ContributionsFilterAllSources]));
-        foreach (var s in _catalog.Sources)
+        foreach (var s in _contributions.Current.DiagnosticSources)
             SourceOptions.Add(new FilterOption<string?>(s, FormatSource(s)));
 
         SelectedSource = SourceOptions.FirstOrDefault(o => string.Equals(o.Value, currentValue, StringComparison.Ordinal))
@@ -242,7 +239,7 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
         var kind = SelectedKind.Value;
         var source = SelectedSource.Value;
 
-        var filtered = _catalog.Entries
+        var filtered = _contributions.Current.Diagnostics
             .Where(entry =>
             {
                 if (kind.HasValue && entry.Kind != kind.Value)
@@ -379,7 +376,7 @@ internal sealed partial class ContributionsViewModel : ViewModelBase, IViewTab, 
             SelectedIdentifier = null;
             InspectorTitle = node.Name;
             var groupCount = int.TryParse(node.CountText, out var parsedCount) ? parsedCount : 0;
-            InspectorSubtitle = _localization.ContributionsGroupSubtitle(groupCount);
+            InspectorSubtitle = _localization.Format(L10n.ContributionsGroupSubtitle, ("count", groupCount));
             InspectorKind = node.DetailSummary;
             InspectorOrigin = node.SourceLabel;
             InspectorProperties.Add(new ContributionDetailProperty(_localization[L10n.ContributionsPropContributions], node.CountText));

@@ -4,7 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Noqaro.Jewel.Controls;
 
-namespace Noqaro.Workbench.Editors;
+namespace Noqaro.Workbench.Features.Documents;
 
 public partial class DocumentTabs : UserControl
 {

@@ -1,5 +1,4 @@
-using Noqaro.Workbench.Features.Knowledge;
-using Noqaro.Workbench.Activation;
+using Noqaro.Kernel.Activation;
 using Noqaro.Extensibility;
 using Xunit;
 
@@ -147,13 +146,13 @@ public sealed class KnowledgeKernelTests
     [Fact]
     public void AppUriParser_AllowsReadOnlyKnowledgeRouteAndRejectsCommandRoute()
     {
-        UriParseResult ok = AppUriParser.Parse("noqaro://kb/noqaro.workbench/editor.shortcuts#find", "noqaro");
+        UriParseResult ok = Noqaro.Kernel.Activation.UriParser.Parse("noqaro://kb/noqaro.workbench/editor.shortcuts#find", "noqaro");
         var parsed = Assert.IsType<UriParsed>(ok.Value);
         var kbIntent = Assert.IsType<OpenKnowledgeIntent>(parsed.Intent);
         Assert.Equal(new KnowledgeTopicId(WorkbenchOwner, "editor.shortcuts"), kbIntent.TopicId);
         Assert.Equal("find", kbIntent.Anchor);
 
-        UriParseResult rejected = AppUriParser.Parse("noqaro://command/noqaro.workbench/reset", "noqaro");
+        UriParseResult rejected = Noqaro.Kernel.Activation.UriParser.Parse("noqaro://command/noqaro.workbench/reset", "noqaro");
         Assert.IsType<UriParseRejected>(rejected.Value);
     }
 
@@ -171,7 +170,7 @@ public sealed class KnowledgeKernelTests
             File.WriteAllText(Path.Combine(tempRoot, "en", "editor", "shortcuts.md"), "---\ntitle: Shortcuts\nkeywords: [keymap]\norder: 1\n---\nPress Ctrl+P.");
             File.WriteAllText(Path.Combine(tempRoot, "zh-Hans", "editor", "index.md"), "---\ntitle: 编辑器\norder: 10\n---\n# 编辑器");
 
-            using var catalog = new KnowledgeCatalog();
+            using var catalog = new KnowledgeIndex();
             catalog.RegisterSource(new DirectoryKnowledgeContentSource(GitExtOwner, "Acme Git", "1.0.0", false, tempRoot));
 
             var toc = catalog.Current.BuildTocGroups("zh-Hans");
@@ -239,7 +238,7 @@ public sealed class KnowledgeKernelTests
     [Fact]
     public void KnowledgeCatalog_DefersScanUntilAccessed_AndScansEachSourceAtMostOnce()
     {
-        using var catalog = new KnowledgeCatalog();
+        using var catalog = new KnowledgeIndex();
         var hostSource = new CountingKnowledgeSource(HostContract.WorkbenchOwner, "Noqaro", isHost: true);
         var extSource = new CountingKnowledgeSource(GitExtOwner, "Git", isHost: false);
 

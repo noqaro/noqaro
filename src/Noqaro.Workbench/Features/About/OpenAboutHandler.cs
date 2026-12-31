@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
+using Noqaro.Workbench.Bootstrap;
 using Noqaro.Workbench.Shell.Windowing;
 
 namespace Noqaro.Workbench.Features.About;

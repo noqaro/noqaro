@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Runtime;
 
 namespace Noqaro.Workbench.Features.Terminal;
 

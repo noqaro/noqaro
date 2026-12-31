@@ -1,13 +1,9 @@
 using Avalonia.Headless.XUnit;
 using Microsoft.Extensions.Logging;
-using Noqaro.Workbench.Notifications;
-using Noqaro.Workbench.Settings;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Home;
 using Noqaro.Workbench.Features.Settings;
 using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
 using Xunit;
 using Zio;
 using Noqaro.Jewel.Controls;
@@ -125,8 +121,8 @@ public sealed class WorkbenchDiagnosticsAndNotificationsE2ETests
 
         using var systemVm = new SystemSettingsViewModel(
             wb.Get<SettingsService>(),
-            wb.Get<Noqaro.Workbench.Activation.IUriProtocolRegistrar>(),
-            wb.Get<Noqaro.Workbench.Activation.IShellContextMenuRegistrar>(),
+            wb.Get<Noqaro.Kernel.Activation.IProtocolRegistrar>(),
+            wb.Get<Noqaro.Kernel.Activation.IContextMenuRegistrar>(),
             wb.Get<ILocalization>(),
             wb.Get<IUiDispatcher>());
 

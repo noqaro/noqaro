@@ -1,7 +1,4 @@
-using Noqaro.Workbench.Platform;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Workspace;
-using Noqaro.Workbench.FileSystem;
 using Noqaro.Extensibility;
 using Xunit;
 using Zio;
@@ -11,7 +8,7 @@ namespace Noqaro.Tests;
 
 public sealed class HostFilePickerTests
 {
-    private sealed class StubFilePickerPort(Func<ResourceUri?> next) : IFilePickerPort
+    private sealed class StubFilePickerPort(Func<ResourceUri?> next) : IFilePickerPrompts
     {
         public Task<ResourceUri?> PickFileAsync(FilePickerOptions options, PathPickerAttribution? attribution = null) =>
             Task.FromResult(next());
@@ -36,7 +33,7 @@ public sealed class HostFilePickerTests
 
         ResourceUri? target = null;
         var testOwner = new ExtensionId("acme.test");
-        var picker = new HostFilePicker(
+        var picker = new ExtensionFilePicker(
             testOwner,
             new ScopedLocalizationKey(testOwner, "acme-test"),
             new StubFilePickerPort(() => target),

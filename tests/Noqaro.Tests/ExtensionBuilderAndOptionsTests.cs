@@ -5,10 +5,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
-using Noqaro.Workbench.Configuration;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Settings;
 using Xunit;
 
 namespace Noqaro.Tests;
@@ -60,10 +56,9 @@ public sealed class ExtensionBuilderAndOptionsTests : IDisposable
         Assert.Single(builder.RegisteredSettings, s => s.Id == new SettingId("acme.builder-demo/prefs"));
 
         using var registry = new ContributionRegistry();
-        var catalog = new SettingsCatalog(registry);
         await using var home = new AppHome(_tempRoot);
-        using var storage = new FileConfigurationStorage(home);
-        using var settingsService = new SettingsService(catalog, storage, NullLogger<SettingsService>.Instance);
+        using var storage = new SettingsFileStore(home);
+        using var settingsService = new SettingsService(storage, NullLogger<SettingsService>.Instance, builder.RegisteredSettings);
         await settingsService.InitializeAsync(ct);
 
         registry.Mount(extId, new ExtensionContributionSet(

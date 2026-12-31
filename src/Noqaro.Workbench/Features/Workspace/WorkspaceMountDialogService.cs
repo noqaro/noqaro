@@ -1,10 +1,7 @@
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Primitives;
 using Noqaro.Workbench.Shell.Dialogs;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Workspace;
 using Zio;
 
 namespace Noqaro.Workbench.Features.Workspace;
@@ -54,27 +51,26 @@ internal sealed class WorkspaceMountDialogService(
             return false;
 
         var mountRes = await workspace.MountToWorkspaceAsync(workspaceId, sourceLocation, mountPath, mode, ct);
-        switch (mountRes.Value)
+        return mountRes switch
         {
-            case MountSucceeded:
-                return true;
-            case MountAlreadyExists existing:
-                notifications.Post(
-                    localization[L10n.WorkspaceAlreadyMountedTitle],
-                    localization.Format(
-                        L10n.WorkspaceAlreadyMountedMessage,
-                        ("root", sourceLocation.ToString()),
-                        ("mountPath", existing.Existing.MountPath.FullName)),
-                    NotificationSeverity.Information);
-                return false;
-            case MountRejected rejected:
-                notifications.Post(
-                    localization[L10n.WorkspaceMountFailedTitle],
-                    rejected.Reason,
-                    NotificationSeverity.Error);
-                return false;
-            default:
-                return false;
+            MountSucceeded => true,
+            MountAlreadyExists existing => PostAndFail(
+                localization[L10n.WorkspaceAlreadyMountedTitle],
+                localization.Format(
+                    L10n.WorkspaceAlreadyMountedMessage,
+                    ("root", sourceLocation.ToString()),
+                    ("mountPath", existing.Existing.MountPath.FullName)),
+                NotificationSeverity.Information),
+            MountRejected rejected => PostAndFail(
+                localization[L10n.WorkspaceMountFailedTitle],
+                rejected.Reason,
+                NotificationSeverity.Error)
+        };
+
+        bool PostAndFail(string title, string message, NotificationSeverity severity)
+        {
+            notifications.Post(title, message, severity);
+            return false;
         }
     }
 
@@ -139,7 +135,7 @@ internal sealed class WorkspaceMountDialogService(
                 return false;
 
             var updateRes = await workspace.UpdateWorkspaceMountSourceAsync(workspaceId, effectivePath, nextSource, ct);
-            switch (updateRes.Value)
+            switch (updateRes)
             {
                 case SourceAlreadyMounted existing:
                     notifications.Post(

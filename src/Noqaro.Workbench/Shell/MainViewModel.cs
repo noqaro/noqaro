@@ -2,43 +2,31 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.Features.Accounts;
+using Noqaro.Workbench.Features.Documents;
+using Noqaro.Workbench.Features.Notifications;
 using Noqaro.Workbench.Features.Terminal;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
 using Noqaro.Workbench.Shell.Chrome;
-using Noqaro.Workbench.Shell.Notifications;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.ToolWindows;
-using Noqaro.Workbench.Storage;
-using Noqaro.Workbench.Chrome;
-using Noqaro.Workbench.Workspace;
 using R3;
 
 namespace Noqaro.Workbench.Shell;
 
 internal sealed partial class MainViewModel : ViewModelBase, IDisposable
 {
-    private readonly WorkbenchTabHost _editors;
+    private readonly TabHost _editors;
     private readonly WorkspaceService _workspace;
-    private readonly DocumentRegistry _documentRegistry;
+    private readonly DocumentService _documents;
     private readonly SettingsService _settings;
     private readonly ILocalization _localization;
-    private DisposableBag _subscriptions;
+    private readonly LifetimeDefinition _lifetime = new();
 
     public MainViewModel(
-        WorkbenchTabHost editors,
+        TabHost editors,
         ToolWindowHost toolWindows,
         WorkspaceService workspace,
-        DocumentRegistry documentRegistry,
+        DocumentService documents,
         SettingsService settings,
-        WorkbenchSettingsWriteGuard settingsWriteGuard,
-        VfsResourceStorage resourceStorage,
         FileSystemRegistry fileSystems,
         WorkbenchCommands commands,
         NotificationCenterViewModel notifications,
@@ -46,7 +34,7 @@ internal sealed partial class MainViewModel : ViewModelBase, IDisposable
         StatusBarViewModel statusBar,
         DocumentTabsViewModel documentTabs,
         EditorSwitcherViewModel editorSwitcher,
-        ExtensionManager extensions,
+        ExtensionRegistry extensions,
         ILocalization localization,
         IUiDispatcher ui)
         : base(localization, ui)
@@ -54,7 +42,7 @@ internal sealed partial class MainViewModel : ViewModelBase, IDisposable
         _editors = editors;
         ToolWindows = toolWindows;
         _workspace = workspace;
-        _documentRegistry = documentRegistry;
+        _documents = documents;
         _settings = settings;
         _localization = localization;
         FileSystems = fileSystems;
@@ -65,30 +53,30 @@ internal sealed partial class MainViewModel : ViewModelBase, IDisposable
         DocumentTabs = documentTabs;
         EditorSwitcher = editorSwitcher;
 
-        _subscriptions.Add(settingsWriteGuard.Register(() => _editors.DocumentTabs.Any(tab =>
-            tab.IsDirty && resourceStorage.IsSameResource(tab.Resource, _settings.Resource))));
-
         ShowStripeLabels = _settings.Get(AppearanceSettings.ToolStripeLabels) == ToolStripeLabelMode.IconAndText;
-        _subscriptions.Add(_settings.Observe(AppearanceSettings.ToolStripeLabels)
-            .Subscribe(ui.OnUi<ToolStripeLabelMode>(mode => ShowStripeLabels = mode == ToolStripeLabelMode.IconAndText)));
+        _settings.Observe(AppearanceSettings.ToolStripeLabels)
+            .Subscribe(ui.OnUi<ToolStripeLabelMode>(mode => ShowStripeLabels = mode == ToolStripeLabelMode.IconAndText))
+            .AttachTo(_lifetime.Lifetime);
 
         BackgroundSettings = _settings.Get(AppearanceSettings.Background);
-        _subscriptions.Add(_settings.Observe(AppearanceSettings.Background)
-            .Subscribe(ui.OnUi<WorkbenchBackgroundSettings>(bg => BackgroundSettings = bg)));
+        _settings.Observe(AppearanceSettings.Background)
+            .Subscribe(ui.OnUi<WorkbenchBackgroundSettings>(bg => BackgroundSettings = bg))
+            .AttachTo(_lifetime.Lifetime);
 
         InterceptTerminalShortcuts = _settings.Get(TerminalSettings.InterceptWorkbenchShortcuts);
-        _subscriptions.Add(_settings.Observe(TerminalSettings.InterceptWorkbenchShortcuts)
-            .Subscribe(ui.OnUi<bool>(val => InterceptTerminalShortcuts = val)));
+        _settings.Observe(TerminalSettings.InterceptWorkbenchShortcuts)
+            .Subscribe(ui.OnUi<bool>(val => InterceptTerminalShortcuts = val))
+            .AttachTo(_lifetime.Lifetime);
 
         RefreshWorkspaceSummary(workspace.Current);
-        _subscriptions.Add(workspace.HostState.Subscribe(ui.OnUi<HostWorkspaceState>(RefreshWorkspaceSummary)));
+        workspace.HostState.Subscribe(ui.OnUi<HostWorkspaceState>(RefreshWorkspaceSummary)).AttachTo(_lifetime.Lifetime);
 
         RefreshExtensionIndicators(extensions.Current);
-        _subscriptions.Add(extensions.State.Subscribe(ui.OnUi<ExtensionSystemState>(RefreshExtensionIndicators)));
+        extensions.State.Subscribe(ui.OnUi<ExtensionSystemState>(RefreshExtensionIndicators)).AttachTo(_lifetime.Lifetime);
 
         _editors.Tabs.CollectionChanged += OnTabsCollectionChanged;
-        _subscriptions.Add(Disposable.Create(() => _editors.Tabs.CollectionChanged -= OnTabsCollectionChanged));
-        _subscriptions.Add(_editors.ActiveTab.Subscribe(_ => OnPropertyChanged(nameof(SelectedDocument))));
+        _lifetime.Lifetime.OnTermination(() => _editors.Tabs.CollectionChanged -= OnTabsCollectionChanged);
+        _editors.ActiveTab.Subscribe(_ => OnPropertyChanged(nameof(SelectedDocument))).AttachTo(_lifetime.Lifetime);
     }
 
     protected override void OnLocaleChanged() => RefreshWorkspaceSummary(_workspace.Current);
@@ -132,8 +120,16 @@ internal sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public void OnWindowActivated(CancellationToken ct)
     {
-        _settings.ReloadAsync(ct).ObserveBackground();
-        _documentRegistry.CheckExternalChangesAsync(ct).ObserveBackground();
+        _lifetime.Lifetime.RunBackground(token =>
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, token);
+            return _settings.ReloadAsync(linked.Token);
+        });
+        _lifetime.Lifetime.RunBackground(token =>
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, token);
+            return _documents.CheckExternalChangesAsync(linked.Token);
+        });
     }
 
     private void OnTabsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
@@ -141,13 +137,12 @@ internal sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     private void RefreshWorkspaceSummary(HostWorkspaceState state)
     {
-        WorkspaceSummary = state.Value switch
+        WorkspaceSummary = state switch
         {
             NoHostWorkspace => _localization[L10n.ShellWorkspaceNone],
             OpenHostWorkspace open => open.Mounts.Length > 1
                 ? $"{open.Name} ({open.Mounts.Length})"
-                : open.Name,
-            _ => state.Name
+                : open.Name
         };
     }
 
@@ -167,5 +162,5 @@ internal sealed partial class MainViewModel : ViewModelBase, IDisposable
         HasFaultedExtensions = faulted;
     }
 
-    public void Dispose() => _subscriptions.Dispose();
+    public void Dispose() => _lifetime.Dispose();
 }

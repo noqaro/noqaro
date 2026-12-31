@@ -5,11 +5,7 @@ using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Shell;
 using Noqaro.Workbench.Shell.Collections;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 
 namespace Noqaro.Workbench.Features.FileAssociations;
@@ -649,7 +645,7 @@ internal sealed partial class FileAssociationsViewModel : ViewModelBase, IViewTa
     }
 
     private string BuildLeafOriginDetail(PatternAssociationEntry entry) =>
-        entry.State.Value switch
+        entry.State switch
         {
             CustomPatternAssociation => _localization[L10n.FileAssocDetailCustom],
             ModifiedPatternAssociation(_, _, _, var defaults) =>
@@ -665,7 +661,7 @@ internal sealed partial class FileAssociationsViewModel : ViewModelBase, IViewTa
         string editorSummary;
         string sourceSummary;
 
-        switch (entry.State.Value)
+        switch (entry.State)
         {
             case ConflictingPatternAssociation(var conflicting, _):
                 icon = IntellijIcons.Status.Warning;

@@ -4,12 +4,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Icons;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Workbench.Shell.Dialogs;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Workspace;
 using R3;
 using Zio;
 
@@ -1037,7 +1033,7 @@ internal sealed partial class WorkspacesViewModel : ViewModelBase, IViewTab
             var allResolvedFromGlobal = mount.Source.Variables.All(v =>
                 !record.LocalVariables.ContainsKey(v) && globalEntries.ContainsKey(v));
 
-            var (isResolved, resolvedText, firstMissing, undefinedLink) = expanded.Value switch
+            var (isResolved, resolvedText, firstMissing, undefinedLink) = expanded switch
             {
                 PathVariableResolved r => (true, r.Uri.ToString(), (string?)null, string.Empty),
                 PathVariableMissing m => (
@@ -1048,7 +1044,7 @@ internal sealed partial class WorkspacesViewModel : ViewModelBase, IViewTab
                         L10n.WorkspacesUndefinedVarLink,
                         ("token", string.Join(", ", m.VariableNames.Select(static v => $"${{{v}}}"))))),
                 PathVariableInvalidResult inv => (true, inv.Reason, (string?)null, string.Empty),
-                _ => (false, string.Empty, (string?)null, string.Empty)
+                null => (false, string.Empty, (string?)null, string.Empty)
             };
 
             var missingHint = firstMissing is not null && record.VariableHints.TryGetValue(firstMissing, out var rawHint)
@@ -1184,27 +1180,21 @@ internal sealed partial class WorkspacesViewModel : ViewModelBase, IViewTab
         }
     }
 
-    private bool HandleMutationResult(PathVariableMutationResult result)
+    private bool HandleMutationResult(PathVariableMutationResult result) => result switch
     {
-        switch (result.Value)
-        {
-            case PathVariableUpdated:
-                return true;
-            case PathVariableInUse inUse:
-                _notifications.Post(
-                    _localization[L10n.PathVarLockedTitle],
-                    _localization.Format(L10n.PathVarLockedMessage, ("name", inUse.Name)),
-                    NotificationSeverity.Warning);
-                return false;
-            case PathVariableInvalid invalid:
-                _notifications.Post(
-                    _localization[L10n.PathVarErrorTitle],
-                    invalid.Reason,
-                    NotificationSeverity.Warning);
-                return false;
-            default:
-                return false;
-        }
+        PathVariableUpdated => true,
+        PathVariableInUse inUse => PostMutationWarning(
+            _localization[L10n.PathVarLockedTitle],
+            _localization.Format(L10n.PathVarLockedMessage, ("name", inUse.Name))),
+        PathVariableInvalid invalid => PostMutationWarning(
+            _localization[L10n.PathVarErrorTitle],
+            invalid.Reason)
+    };
+
+    private bool PostMutationWarning(string title, string message)
+    {
+        _notifications.Post(title, message, NotificationSeverity.Warning);
+        return false;
     }
 
     public ValueTask DisposeAsync()

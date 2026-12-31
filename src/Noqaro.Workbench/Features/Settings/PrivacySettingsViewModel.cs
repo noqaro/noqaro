@@ -1,9 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Features.Privacy;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 
 namespace Noqaro.Workbench.Features.Settings;

@@ -4,8 +4,24 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Using Include="Noqaro.Workbench.Primitives" />
+    <Using Include="Noqaro.Kernel" />
+    <Using Include="Noqaro.Kernel.Accounts" />
+    <Using Include="Noqaro.Kernel.Commands" />
+    <Using Include="Noqaro.Kernel.Diagnostics" />
+    <Using Include="Noqaro.Kernel.Documents" />
+    <Using Include="Noqaro.Kernel.Extensibility" />
+    <Using Include="Noqaro.Kernel.FileSystem" />
+    <Using Include="Noqaro.Kernel.Knowledge" />
+    <Using Include="Noqaro.Kernel.Localization" />
+    <Using Include="Noqaro.Kernel.Logging" />
+    <Using Include="Noqaro.Kernel.Messaging" />
+    <Using Include="Noqaro.Kernel.Notifications" />
+    <Using Include="Noqaro.Kernel.Privacy" />
+    <Using Include="Noqaro.Kernel.Secrets" />
+    <Using Include="Noqaro.Kernel.Settings" />
+    <Using Include="Noqaro.Kernel.Workspaces" />
     <ProjectReference Include="../../src/Noqaro.Extensibility/Noqaro.Extensibility.csproj" />
+    <ProjectReference Include="../../src/Noqaro.Kernel/Noqaro.Kernel.csproj" />
     <ProjectReference Include="../../src/Noqaro.Workbench/Noqaro.Workbench.csproj" />
     <ProjectReference Include="../../src/Noqaro.Extensibility.Generators/Noqaro.Extensibility.Generators.csproj" />
     <ProjectReference Include="../../samples/01-HelloWorkbench/Noqaro.Samples.HelloWorkbench.csproj" />

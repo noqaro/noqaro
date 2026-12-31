@@ -1,11 +1,8 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using Noqaro.Workbench.Accounts;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Extensibility;
 using R3;
-using Noqaro.Workbench.Home;
 using Xunit;
 
 namespace Noqaro.Tests;
@@ -120,7 +117,7 @@ public sealed class AccountServiceTests : IDisposable
         Assert.True(reloaded.IsGranted(consumer, providerId));
 
         // Uninstalling the extension auto-revokes its grants
-        await env.Service.OnExtensionUninstalledAsync(consumer, purgeData: false, ct);
+        await env.Service.RevokeAllForExtensionAsync(consumer, ct);
         Assert.False(env.Service.Grants.IsGranted(consumer, providerId));
     }
 
@@ -153,7 +150,7 @@ public sealed class AccountServiceTests : IDisposable
 
         var registry = new ContributionRegistry();
         var item = new AccountProviderContributionItem(
-            new AccountProviderEntry(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
+            new AccountProviderDescriptor(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
             owner,
             _ =>
             {
@@ -192,12 +189,12 @@ public sealed class AccountServiceTests : IDisposable
         AccountProviderId providerId,
         ExtensionId owner,
         FakeAccountProvider provider,
-        IAccountConsentPort? consent = null,
+        IAccountPrompts? consent = null,
         AppHome? home = null)
     {
         var registry = new ContributionRegistry();
         var item = new AccountProviderContributionItem(
-            new AccountProviderEntry(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
+            new AccountProviderDescriptor(providerId, new ScopedLocalizationKey(owner, "acme-cloud")),
             owner,
             _ => provider);
         var set = ExtensionContributionSet.Empty(owner) with { AccountProviders = [item] };
@@ -235,7 +232,7 @@ public sealed class AccountServiceTests : IDisposable
         }
     }
 
-    private sealed class StubConsentPort : IAccountConsentPort
+    private sealed class StubConsentPort : IAccountPrompts
     {
         public bool Approve { get; set; }
         public int PromptCount { get; private set; }

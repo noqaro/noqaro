@@ -16,6 +16,7 @@
     <Project Path="src/Noqaro.Sdk/Noqaro.Sdk.csproj" />
   </Folder>
   <Folder Name="/Workbench/">
+    <Project Path="src/Noqaro.Kernel/Noqaro.Kernel.csproj" />
     <Project Path="src/Noqaro.Workbench/Noqaro.Workbench.csproj" />
     <Project Path="src/Noqaro.App/Noqaro.App.csproj" />
   </Folder>

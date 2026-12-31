@@ -3,11 +3,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Extensibility;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Shell.Collections;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.Windowing;
 using R3;
 
@@ -285,10 +282,10 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
     private readonly IClipboard? _clipboard;
     private readonly IDialogs? _dialogs;
     private readonly ICommandTargetProvider? _targetProvider;
-    private readonly WorkbenchTabHost? _tabHost;
+    private readonly TabHost? _tabHost;
     private readonly ProductIdentity? _product;
     private readonly IUiDispatcher _ui;
-    private readonly ExtensionStateStore? _extensions;
+    private readonly ExtensionRegistry? _extensions;
     private readonly IDisposable _bindingsSubscription;
     private readonly IDisposable _contributionSubscription;
     private readonly IDisposable? _targetSubscription;
@@ -404,9 +401,9 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
         IClipboard? clipboard = null,
         IDialogs? dialogs = null,
         ICommandTargetProvider? targetProvider = null,
-        WorkbenchTabHost? tabHost = null,
+        TabHost? tabHost = null,
         ProductIdentity? product = null,
-        ExtensionStateStore? extensions = null)
+        ExtensionRegistry? extensions = null)
         : base(localization, ui ?? ImmediateUiDispatcher.Instance)
     {
         _keyBindings = keyBindings;
@@ -1584,19 +1581,19 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
         ContributionSnapshot snapshot,
         CommandScope scope)
     {
-        switch (scope.Value)
+        switch (scope)
         {
             case EditorCommandScope(var editorId):
                 if (snapshot.TryGetEditor(editorId, out var editor))
                 {
-                    var isBuiltIn = editor.Descriptor.Origin.IsBuiltIn;
+                    var isBuiltIn = editor.Editor.Origin.IsBuiltIn;
                     var origin = isBuiltIn
                         ? (_product?.DisplayName ?? "Noqaro")
-                        : ResolveText(editor.Descriptor.Origin.ProviderName, editorId.Owner.Value);
+                        : ResolveText(editor.Editor.Origin.ProviderName, editorId.Owner.Value);
                     return (
-                        ResolveText(editor.Descriptor.EditorName, editorId.LocalName),
+                        ResolveText(editor.Editor.EditorName, editorId.LocalName),
                         origin,
-                        editor.Descriptor.Icon.Or(IntellijIcons.FileTypes.Text),
+                        editor.Editor.Icon.Or(IntellijIcons.FileTypes.Text),
                         isBuiltIn);
                 }
 
@@ -1607,9 +1604,9 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
                 {
                     var isBuiltIn = viewTabId.Owner == HostContract.WorkbenchOwner;
                     return (
-                        ResolveText(viewTab.Entry.Title, viewTabId.LocalName),
+                        ResolveText(viewTab.Descriptor.Title, viewTabId.LocalName),
                         ResolveOwnerSubtitle(viewTabId.Owner),
-                        viewTab.Entry.Icon.Or(IntellijIcons.General.Layout),
+                        viewTab.Descriptor.Icon.Or(IntellijIcons.General.Layout),
                         isBuiltIn);
                 }
 
@@ -1620,9 +1617,9 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
                 {
                     var isBuiltIn = twId.Owner == HostContract.WorkbenchOwner;
                     return (
-                        ResolveText(tw.Entry.Title, twId.LocalName),
+                        ResolveText(tw.Descriptor.Title, twId.LocalName),
                         ResolveOwnerSubtitle(twId.Owner),
-                        tw.Entry.Icon.Or(IntellijIcons.General.Layout),
+                        tw.Descriptor.Icon.Or(IntellijIcons.General.Layout),
                         isBuiltIn);
                 }
 
@@ -1633,9 +1630,9 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
                 {
                     var isBuiltIn = ctxId.Owner == HostContract.WorkbenchOwner;
                     return (
-                        ResolveText(ctx.Entry.Title, ctxId.LocalName),
+                        ResolveText(ctx.Descriptor.Title, ctxId.LocalName),
                         ResolveOwnerSubtitle(ctxId.Owner),
-                        ctx.Entry.Icon.Or(IntellijIcons.General.Layout),
+                        ctx.Descriptor.Icon.Or(IntellijIcons.General.Layout),
                         isBuiltIn);
                 }
 
@@ -1650,13 +1647,13 @@ internal sealed partial class KeymapViewModel : ViewModelBase, IViewTab, IDispos
         }
     }
 
-    internal static string FormatScopeKey(CommandScope scope) => scope.Value switch
+    internal static string FormatScopeKey(CommandScope scope) => scope switch
     {
         EditorCommandScope(var editorId) => $"editor:{editorId.Value}",
         ViewTabCommandScope(var viewTabId) => $"viewtab:{viewTabId.Value}",
         ToolWindowCommandScope(var twId) => $"toolwindow:{twId.Value}",
         ContextualToolWindowCommandScope(var ctxId) => $"contextual:{ctxId.Value}",
-        _ => WorkbenchScopeKey
+        WorkbenchCommandScope or null => WorkbenchScopeKey
     };
 
     private static CommandScope ParseScopeKey(string scopeKey)

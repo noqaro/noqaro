@@ -7,13 +7,7 @@ using Noqaro.Controls.Editor;
 using Noqaro.Extensibility;
 using Noqaro.Text;
 using Noqaro.Text.IO;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Storage;
-using Noqaro.Workbench.Workspace;
 using Xunit;
 using Zio;
 using Zio.FileSystems;
@@ -39,11 +33,11 @@ public sealed class DocumentExternalChangeAndRecoveryTests
         var (fileSystems, storage, watcher, contributions) = CreateTextHarness(memFs);
         using var _w = watcher;
         using var _s = storage;
-        await using var documents = new DocumentRegistry(
+        await using var documents = new DocumentService(
             fileSystems,
             storage,
             watcher,
-            NullLogger<DocumentRegistry>.Instance,
+            NullLogger<DocumentService>.Instance,
             contributions: contributions);
 
         // 1. Clean + External Modify -> silent in-place reload (TextDocument implements IReloadableDocument), Undo cleared, same instance kept
@@ -178,7 +172,7 @@ public sealed class DocumentExternalChangeAndRecoveryTests
             var (fs1, storage1, watcher1, contrib1) = CreateTextHarness(diskFs);
             using var _w1 = watcher1;
             using var _s1 = storage1;
-            await using var docs1 = new DocumentRegistry(fs1, storage1, watcher1, NullLogger<DocumentRegistry>.Instance, contributions: contrib1);
+            await using var docs1 = new DocumentService(fs1, storage1, watcher1, NullLogger<DocumentService>.Instance, contributions: contrib1);
 
             var dUnchanged = Assert.IsType<DocumentOpened<TextDocument>>(
                 (await docs1.OpenAsync<TextDocument>(ResourceUri.File("/ws/unchanged.txt"), ct)).Value).Document;
@@ -194,7 +188,7 @@ public sealed class DocumentExternalChangeAndRecoveryTests
             dDel.ReplaceAll("draft-del");
             dUntitled.ReplaceAll("draft-untitled");
 
-            foreach (var actor in docs1.GetActiveSessionsSnapshot())
+            foreach (var actor in docs1.GetOpenDocumentsSnapshot())
             {
                 using var ms = new MemoryStream();
                 await actor.EncodeCurrentSnapshotAsync(ms, ct);
@@ -222,7 +216,7 @@ public sealed class DocumentExternalChangeAndRecoveryTests
             var (fs2, storage2, watcher2, contrib2) = CreateTextHarness(diskFs);
             using var _w2 = watcher2;
             using var _s2 = storage2;
-            await using var docs2 = new DocumentRegistry(fs2, storage2, watcher2, NullLogger<DocumentRegistry>.Instance, contributions: contrib2);
+            await using var docs2 = new DocumentService(fs2, storage2, watcher2, NullLogger<DocumentService>.Instance, contributions: contrib2);
 
             var pending = await recoveryStore.LoadPendingDraftsAsync(ct);
             Assert.Equal(4, pending.Length);
@@ -333,10 +327,10 @@ public sealed class DocumentExternalChangeAndRecoveryTests
         var (fileSystems, storage, watcher, contributions) = CreateTextHarness(memFs, prefs);
         using var _w = watcher;
         using var _s = storage;
-        await using var documents = new DocumentRegistry(fileSystems, storage, watcher, NullLogger<DocumentRegistry>.Instance, contributions: contributions);
+        await using var documents = new DocumentService(fileSystems, storage, watcher, NullLogger<DocumentService>.Instance, contributions: contributions);
 
-        using var notifications = new Noqaro.Workbench.Notifications.NotificationService(
-            NullLogger<Noqaro.Workbench.Notifications.NotificationService>.Instance);
+        using var notifications = new NotificationService(
+            NullLogger<NotificationService>.Instance);
 
         // 1. Typing in EditorSession then undoing on TextDocument clears IsDirty back to false and restores caret in 0ms
         var editableOpen = Assert.IsType<DocumentOpened<TextDocument>>(
@@ -396,16 +390,16 @@ public sealed class DocumentExternalChangeAndRecoveryTests
 
     private static (
         FileSystemRegistry FileSystems,
-        VfsResourceStorage Storage,
-        VfsResourceWatcher Watcher,
+        ResourceStorage Storage,
+        ResourceWatcher Watcher,
         ContributionRegistry Contributions) CreateTextHarness(
         MemoryFileSystemAsync memFs,
         TextEncodingPreferenceStore? encodingPreferences = null)
     {
         var fileSystems = new FileSystemRegistry();
         fileSystems.Register(ResourceScheme.File, memFs);
-        var storage = new VfsResourceStorage(fileSystems, NullLogger<VfsResourceStorage>.Instance);
-        var watcher = new VfsResourceWatcher(fileSystems);
+        var storage = new ResourceStorage(fileSystems, NullLogger<ResourceStorage>.Instance);
+        var watcher = new ResourceWatcher(fileSystems);
 
         var owner = new ExtensionId("noqaro.workbench");
         var extBuilder = new ExtensionBuilder(owner);
@@ -429,12 +423,12 @@ public sealed class DocumentExternalChangeAndRecoveryTests
                 Documents =
                 [
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(TextDocument.Id, new ScopedLocalizationKey(owner, "doc-text"), ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
+                        new RegisteredDocumentModel(TextDocument.Id, new ScopedLocalizationKey(owner, "doc-text"), ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
                         typeof(TextDocument),
                         typeof(TextDocumentFormat),
                         typeof(TextDocumentContent),
                         adapter,
-                        hostSp => new DocumentSessionFactory(adapter, hostSp, storage, new ScopedLocalizationKey(owner, "doc-text")))
+                        hostSp => new OpenDocumentFactory(adapter, hostSp, storage, new ScopedLocalizationKey(owner, "doc-text")))
                 ]
             });
         return (fileSystems, storage, watcher, contributions);

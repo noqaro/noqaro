@@ -2,12 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.Windowing;
 using R3;
 
@@ -15,7 +10,7 @@ namespace Noqaro.Workbench.Features.Extensions;
 
 internal sealed partial class ExtensionsViewModel : ViewModelBase, IViewTab, IDisposable
 {
-    private readonly ExtensionManager _manager;
+    private readonly ExtensionService _manager;
     private readonly ILocalization _localization;
     private readonly IUiDispatcher _ui;
     private readonly IPathPickerService? _pathPicker;
@@ -70,7 +65,7 @@ internal sealed partial class ExtensionsViewModel : ViewModelBase, IViewTab, IDi
     public partial string RestartBannerText { get; private set; } = string.Empty;
 
     public ExtensionsViewModel(
-        ExtensionManager manager,
+        ExtensionService manager,
         IDialogs dialogs,
         ILocalization localization,
         IUiDispatcher? ui = null,
@@ -94,8 +89,8 @@ internal sealed partial class ExtensionsViewModel : ViewModelBase, IViewTab, IDi
 
         if (settings is not null)
         {
-            IsDeveloperMode = settings.Get(WorkbenchSettings.DeveloperMode);
-            _devModeSubscription = settings.Observe(WorkbenchSettings.DeveloperMode)
+            IsDeveloperMode = settings.Get(KernelSettings.DeveloperMode);
+            _devModeSubscription = settings.Observe(KernelSettings.DeveloperMode)
                 .Subscribe(enabled => _ui.Post(() => IsDeveloperMode = enabled));
         }
 
@@ -179,7 +174,7 @@ internal sealed partial class ExtensionsViewModel : ViewModelBase, IViewTab, IDi
             ConfirmText: _localization[L10n.ExtensionsInstallButton],
             AllowedExtensions: [HostContract.PackageFileExtension]));
 
-        if (picked is not { IsInitialized: true } uri || _fileSystems.TryGet(uri.Scheme) is not { } fs)
+        if (picked is not { IsInitialized: true } uri || _fileSystems.Find(uri.Scheme) is not { } fs)
             return;
 
         var installedId = await Overview.InstallPackageAsync(fs, uri.Path);
@@ -241,7 +236,7 @@ internal sealed partial class ExtensionsViewModel : ViewModelBase, IViewTab, IDi
     }
 
     private void OnItemToggleRequested(ExtensionItemViewModel item) =>
-        Overview.ToggleEnabledAsync(item).ObserveBackground();
+        Overview.ToggleEnabledAsync(item).ObserveUi();
 
     private void OnSnapshotChanged(ExtensionSystemState next) =>
         _ui.Post(() => Refresh(next));

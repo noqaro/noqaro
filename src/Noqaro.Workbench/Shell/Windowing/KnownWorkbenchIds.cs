@@ -1,5 +1,4 @@
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Primitives;
 
 namespace Noqaro.Workbench.Shell.Windowing;
 

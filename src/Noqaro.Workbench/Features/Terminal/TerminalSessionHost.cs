@@ -1,6 +1,4 @@
 using System.Threading.Channels;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell.Threading;
 using SvcSystems.UI.Terminal;
 
 namespace Noqaro.Workbench.Features.Terminal;
@@ -74,7 +72,7 @@ internal sealed class TerminalSessionHost : IAsyncDisposable
             {
                 if (_disposed)
                 {
-                    process.DisposeAsync().AsTask().ObserveBackground();
+                    process.DisposeAsync().AsTask().ObserveUi();
                     runCts.Dispose();
                     return;
                 }

@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using CsCheck;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Primitives;
 using Noqaro.Workbench.Shell;
 using Noqaro.Workbench.Shell.Chrome;
 using Xunit;

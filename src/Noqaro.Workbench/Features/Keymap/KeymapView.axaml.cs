@@ -2,8 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Noqaro.Workbench.Features.Keyboard;
-using Noqaro.Workbench.Runtime;
+using Noqaro.Workbench.Features.Commands;
 
 namespace Noqaro.Workbench.Features.Keymap;
 
@@ -75,7 +74,7 @@ public partial class KeymapView : UserControl, IDisposable
 
         if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
         {
-            vm.CommitSingleChordIfPendingAsync().ObserveBackground();
+            vm.CommitSingleChordIfPendingAsync().ObserveUi();
             e.Handled = true;
             return;
         }
@@ -83,7 +82,7 @@ public partial class KeymapView : UserControl, IDisposable
         if (!AvaloniaKeyMapper.TryToChord(e, out var chord))
             return;
 
-        vm.HandleRecordingChordAsync(chord).ObserveBackground();
+        vm.HandleRecordingChordAsync(chord).ObserveUi();
         e.Handled = true;
     }
 

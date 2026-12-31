@@ -1,13 +1,10 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using Noqaro.Workbench.Localization;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Features.Settings;
-using Noqaro.Workbench.Shell.Localization;
-using Noqaro.Workbench.Shell.Threading;
+using Noqaro.Workbench.Features.Localization;
 using Noqaro.Workbench.Shell.ToolWindows;
 using Xunit;
 
@@ -279,9 +276,9 @@ public sealed class WorkbenchLocalizationE2ETests
         var settings = wb.Get<SettingsService>();
         var l10n = wb.Get<LocalizationService>();
         var settingsLauncher = wb.Get<SettingsDialogLauncher>();
-        var commands = wb.Get<Noqaro.Workbench.Commands.CommandService>();
-        var tabHost = wb.Get<Noqaro.Workbench.Editors.WorkbenchTabHost>();
-        var contributions = wb.Get<Noqaro.Workbench.Extensibility.ContributionRegistry>();
+        var commands = wb.Get<CommandService>();
+        var tabHost = wb.Get<Noqaro.Workbench.Features.Documents.TabHost>();
+        var contributions = wb.Get<ContributionRegistry>();
 
         await settings.SetAsync(AppearanceSettings.Language, new LocalePreference("en"), ct);
         wb.RunJobs();
@@ -310,12 +307,12 @@ public sealed class WorkbenchLocalizationE2ETests
 
         Noqaro.Extensibility.IViewTabContext? capturedTabContext = null;
         var viewTabId = new ViewTabId(extId, "overview");
-        contributions.Mount(extId, Noqaro.Workbench.Extensibility.ExtensionContributionSet.Empty(extId) with
+        contributions.Mount(extId, ExtensionContributionSet.Empty(extId) with
         {
             SettingsPages =
             [
-                new Noqaro.Workbench.Extensibility.SettingsPageContributionItem(
-                    new SettingsPageEntry(
+                new SettingsPageContributionItem(
+                    new SettingsPageDescriptor(
                         new SettingsPageId(extId, "prefs"),
                         new ScopedLocalizationKey(extId, "page-prefs"),
                         new ScopedLocalizationKey(extId, "page-prefs-desc")),
@@ -324,8 +321,8 @@ public sealed class WorkbenchLocalizationE2ETests
             ],
             ViewTabs =
             [
-                new Noqaro.Workbench.Extensibility.ViewTabContributionItem(
-                    new ViewTabEntry(viewTabId, new ScopedLocalizationKey(extId, "tab-overview")),
+                new ViewTabContributionItem(
+                    new ViewTabDescriptor(viewTabId, new ScopedLocalizationKey(extId, "tab-overview")),
                     typeof(DummyViewTabVm),
                     (_, ctx) =>
                     {
@@ -351,7 +348,7 @@ public sealed class WorkbenchLocalizationE2ETests
 
         Assert.True(await tabHost.ShowViewTabAsync(viewTabId, cancellationToken: ct));
         wb.RunJobs();
-        var viewTab = Assert.Single(tabHost.Tabs.OfType<Noqaro.Workbench.Editors.ViewTabItem>());
+        var viewTab = Assert.Single(tabHost.Tabs.OfType<Noqaro.Workbench.Features.Documents.ViewTabItem>());
         Assert.Equal("Overview", viewTab.Title);
 
         capturedTabContext!.SetHeader(new ViewTabHeader(

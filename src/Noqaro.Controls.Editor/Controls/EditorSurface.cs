@@ -2,9 +2,7 @@ using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Input;
-using Avalonia.Input.TextInput;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -178,7 +176,7 @@ public sealed class EditorSurface : Control, ILogicalScrollable
 
         disposables.Add(_session.UiEffects.Subscribe(effect =>
         {
-            switch (effect.Value)
+            switch (effect)
             {
                 case RevealPrimaryCaretEffect:
                     RevealPrimaryCaret();

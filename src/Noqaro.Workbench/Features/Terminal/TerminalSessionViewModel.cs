@@ -2,8 +2,7 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
+
 using R3;
 using SvcSystems.UI.Terminal;
 

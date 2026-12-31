@@ -1,9 +1,7 @@
 using Avalonia.Headless.XUnit;
-using Noqaro.Workbench.Workspace;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Editors;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.Workspace;
 using Noqaro.Workbench.Shell;
 using Xunit;
@@ -221,7 +219,7 @@ public sealed class ExtensionSdkCapabilitiesE2ETests : IDisposable
         Assert.True(Directory.Exists(wsExtDataDir));
         Assert.True(Directory.Exists(wsExtCacheDir));
 
-        var probeRes = await wb.Get<Workbench.Commands.CommandService>().ExecuteAsync(
+        var probeRes = await wb.Get<CommandService>().ExecuteAsync(
             new CommandId("acme.fullsdk/probe-ws-storage"),
             ct);
         Assert.IsType<CommandSucceeded>(probeRes.Value);
@@ -233,7 +231,7 @@ public sealed class ExtensionSdkCapabilitiesE2ETests : IDisposable
 
         // 3. [ViewTab] opens cleanly via IViewTabs without file toolbar and without polluting Explorer's OpenDocuments,
         //    and its scoped command activates only while the ViewTab is active.
-        var commandSvc = wb.Get<Workbench.Commands.CommandService>();
+        var commandSvc = wb.Get<CommandService>();
         var dashRefreshCmd = new CommandId("acme.fullsdk/refresh-dashboard");
         Assert.False(commandSvc.CanExecute(dashRefreshCmd));
 
@@ -254,7 +252,7 @@ public sealed class ExtensionSdkCapabilitiesE2ETests : IDisposable
         Assert.False(mainVm.StatusBar.ShowFileStatus);
 
         // 4. ISecrets (Master Password vault + blinded per-extension isolation) + non-blocking Toast
-        var cmdRes = await wb.Get<Workbench.Commands.CommandService>().ExecuteAsync(
+        var cmdRes = await wb.Get<CommandService>().ExecuteAsync(
             new CommandId("acme.fullsdk/secret-roundtrip"),
             ct);
         Assert.IsType<CommandSucceeded>(cmdRes.Value);
@@ -284,7 +282,7 @@ public sealed class ExtensionSdkCapabilitiesE2ETests : IDisposable
         Assert.Equal("Acme Full SDK", toast.Source);
 
         // 5. Plugin-contributed Knowledge Base topic + IKnowledgeBase injection
-        var kbCmdRes = await wb.Get<Workbench.Commands.CommandService>().ExecuteAsync(
+        var kbCmdRes = await wb.Get<CommandService>().ExecuteAsync(
             new CommandId("acme.fullsdk/open-help"),
             ct);
         Assert.IsType<CommandSucceeded>(kbCmdRes.Value);

@@ -1,5 +1,3 @@
-using Noqaro.Extensibility;
-
 namespace Noqaro.Tests.Common;
 
 internal static class TestProduct

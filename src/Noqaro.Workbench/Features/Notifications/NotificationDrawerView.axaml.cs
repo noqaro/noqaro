@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace Noqaro.Workbench.Shell.Notifications;
+namespace Noqaro.Workbench.Features.Notifications;
 
 public partial class NotificationDrawerView : UserControl
 {

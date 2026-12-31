@@ -1,13 +1,42 @@
 using System.Text.Json;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Chrome;
 using Noqaro.Extensibility;
+using Noqaro.Workbench.Shell.Chrome;
 using Xunit;
 
 namespace Noqaro.Tests;
 
 public sealed class ApiContractTests
 {
+    [Fact]
+    public void ResourceUri_RoundTripsLocalFilePaths()
+    {
+        var sample = OperatingSystem.IsWindows()
+            ? @"C:\Users\demo\project\notes.txt"
+            : "/tmp/demo/project/notes.txt";
+
+        var uri = ResourceUri.FromLocalPath(sample);
+        Assert.Equal(ResourceScheme.File, uri.Scheme);
+        Assert.True(uri.TryToLocalPath(out var roundTripped));
+        Assert.Equal(Path.GetFullPath(sample), roundTripped);
+        Assert.False(ResourceUri.Untitled("/draft.txt").TryToLocalPath(out _));
+    }
+
+    [Fact]
+    public void WorkspaceFileWatchOptions_RequiresAtLeastOneNonEmptyPatternAndClampsBatchSize()
+    {
+        Assert.Throws<ArgumentException>(() => new WorkspaceFileWatchOptions { Patterns = [] });
+        Assert.Throws<ArgumentException>(() => new WorkspaceFileWatchOptions { Patterns = ["  "] });
+
+        var opts = new WorkspaceFileWatchOptions
+        {
+            Patterns = ["**/*.txt"],
+            MaxBatchSize = 99999,
+            Debounce = TimeSpan.FromMilliseconds(-5)
+        };
+        Assert.Equal(2048, opts.MaxBatchSize);
+        Assert.Equal(TimeSpan.Zero, opts.Debounce);
+    }
+
     [Fact]
     public void WorkbenchBackgroundSettings_NormalizesValues_PreservesSequenceEquality_AndRoundTripsJson()
     {

@@ -7,12 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Localization;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using R3;
 
 namespace Noqaro.Workbench.Shell.ToolWindows;
@@ -22,7 +17,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
     private readonly WorkbenchStore _store;
     private readonly ContributionRegistry _contributions;
     private readonly IUiDispatcher _ui;
-    private readonly WorkbenchUiStateStore? _uiState;
+    private readonly UiStateStore? _uiState;
     private readonly ILocalization? _localization;
     private readonly ILogger<ToolWindowHost>? _logger;
     private readonly ToolWindowContextRegistry _contexts;
@@ -31,6 +26,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
     private readonly Lock _openStateLock = new();
     private readonly Dictionary<ToolWindowId, ReactiveProperty<bool>> _openById = [];
     private readonly Dictionary<Type, ReactiveProperty<bool>> _openByVmType = [];
+    private readonly LifetimeDefinition _lifetime = new();
     private DisposableBag _subscriptions;
     private readonly Subject<Unit> _orderChanges = new();
     private int _persistOrderVersion;
@@ -43,7 +39,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
         WorkbenchStore store,
         ContributionRegistry contributions,
         IUiDispatcher ui,
-        WorkbenchUiStateStore? uiState = null,
+        UiStateStore? uiState = null,
         ILocalization? localization = null,
         ILogger<ToolWindowHost>? logger = null,
         ToolWindowContextRegistry? contexts = null)
@@ -152,7 +148,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
 
     public bool Show<TViewModel>() where TViewModel : class, IToolWindow =>
         _contributions.Current.TryGetToolWindowByViewModel(typeof(TViewModel), out var item) &&
-        Show(item.Entry.Id);
+        Show(item.Descriptor.Id);
 
     internal bool TryGetActiveToolWindowViewModel(ToolWindowId id, [NotNullWhen(true)] out object? viewModel)
     {
@@ -191,7 +187,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
     public void Hide<TViewModel>() where TViewModel : class, IToolWindow
     {
         if (_contributions.Current.TryGetToolWindowByViewModel(typeof(TViewModel), out var item))
-            Hide(item.Entry.Id);
+            Hide(item.Descriptor.Id);
     }
 
     public ReadOnlyReactiveProperty<bool> ObserveOpen(ToolWindowId id)
@@ -215,7 +211,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
             if (!_openByVmType.TryGetValue(vmType, out var prop))
             {
                 var initial = _contributions.Current.TryGetToolWindowByViewModel(vmType, out var item) &&
-                              IsRegularToolOpenInState(_store.Current, item.Entry.Id);
+                              IsRegularToolOpenInState(_store.Current, item.Descriptor.Id);
                 prop = new ReactiveProperty<bool>(initial);
                 _openByVmType[vmType] = prop;
             }
@@ -310,7 +306,8 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
             return;
 
         item.PreferredSize = rounded;
-        _uiState?.SetToolWindowSizeAsync(item.PersistenceKey, rounded).ObserveBackground();
+        if (_uiState is not null)
+            _lifetime.Lifetime.RunBackground(ct => _uiState.SetToolWindowSizeAsync(item.PersistenceKey, rounded, ct));
     }
 
     internal void TogglePane(ToolWindowLocation location)
@@ -405,11 +402,11 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
 
         foreach (var tw in snapshot.ToolWindows)
         {
-            if (_items.ContainsKey(tw.Entry.Id))
+            if (_items.ContainsKey(tw.Descriptor.Id))
                 continue;
 
-            var slotContext = _contexts.GetOrCreateToolWindow(tw.Entry.Id, tw.Entry.Location);
-            var item = new ToolWindowItemViewModel(tw.Entry, _localization, Toggle, _ui, _logger, slotContext);
+            var slotContext = _contexts.GetOrCreateToolWindow(tw.Descriptor.Id, tw.Descriptor.Location);
+            var item = new ToolWindowItemViewModel(tw.Descriptor, _localization, Toggle, _ui, _logger, slotContext);
             if (savedSizes is not null && savedSizes.TryGetValue(item.PersistenceKey, out var savedSize))
                 item.PreferredSize = savedSize;
 
@@ -435,19 +432,19 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
         {
             foreach (var ctw in snapshot.ContextualToolWindows)
             {
-                if (_contextualItems.ContainsKey(ctw.Entry.Id))
+                if (_contextualItems.ContainsKey(ctw.Descriptor.Id))
                     continue;
 
-                var slotContext = _contexts.GetOrCreateContextualToolWindow(ctw.Entry.Id);
+                var slotContext = _contexts.GetOrCreateContextualToolWindow(ctw.Descriptor.Id);
                 var instance = _contributions.Activate(ctw.ViewModelFactory);
-                var item = new ToolWindowItemViewModel(ctw.Entry, _localization, ToggleContextual, _ui, _logger, slotContext)
+                var item = new ToolWindowItemViewModel(ctw.Descriptor, _localization, ToggleContextual, _ui, _logger, slotContext)
                 {
                     IsAvailable = instance.IsAvailable.CurrentValue
                 };
                 if (savedSizes is not null && savedSizes.TryGetValue(item.PersistenceKey, out var savedSize))
                     item.PreferredSize = savedSize;
 
-                var id = ctw.Entry.Id;
+                var id = ctw.Descriptor.Id;
                 var visibilitySub = instance.IsAvailable
                     .Skip(1)
                     .Subscribe(_ui.OnUi<bool>(available => OnContextualVisibilityChanged(id, available)));
@@ -556,7 +553,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
         {
             _persistOrderVersion++;
             if (!_isPersistingOrder)
-                PersistOrderAsync().ObserveBackground();
+                _lifetime.Lifetime.RunBackground(_ => PersistOrderAsync());
         }
     }
 
@@ -709,7 +706,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
             new SavedDockPaneSlot(rightRegularId?.Value, rightRegularVisible),
             new SavedDockPaneSlot(state.BottomPane.ActiveTool?.Value, state.BottomPane.IsVisible));
 
-        _uiState.SetDockLayoutAsync(snapshot).ObserveBackground();
+        _lifetime.Lifetime.RunBackground(ct => _uiState.SetDockLayoutAsync(snapshot, ct));
     }
 
     private void SyncObservedOpenStates(WorkbenchState state)
@@ -723,7 +720,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
             foreach (var (vmType, prop) in _openByVmType)
             {
                 var isOpen = snapshot.TryGetToolWindowByViewModel(vmType, out var item) &&
-                             IsRegularToolOpenInState(state, item.Entry.Id);
+                             IsRegularToolOpenInState(state, item.Descriptor.Id);
                 prop.Value = isOpen;
             }
         }
@@ -759,6 +756,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
 
     public void Dispose()
     {
+        _lifetime.Dispose();
         _subscriptions.Dispose();
         _orderChanges.OnCompleted();
         _orderChanges.Dispose();
@@ -789,7 +787,7 @@ internal sealed partial class ToolWindowHost : ObservableObject, IToolWindows, I
         Func<ViewActivation> activateView,
         IDisposable visibilitySubscription) : IDisposable
     {
-        public ContextualToolWindowEntry Entry => contribution.Entry;
+        public ContextualToolWindowDescriptor Descriptor => contribution.Descriptor;
         public IContextualToolWindow Instance => instance;
         public ToolWindowItemViewModel Item { get; } = item;
 
@@ -814,12 +812,12 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
     private readonly ILogger? _logger;
     private readonly ToolWindowSlotContextBase? _slotContext;
     private readonly CancellationTokenSource? _fallbackCts;
-    private ViewLifecycleSlot? _lifecycleSlot;
+    private ViewSlot? _viewSlot;
     private ILocalization? _localization;
     private ILocalization? _scopedLocalization;
 
     internal ToolWindowItemViewModel(
-        ToolWindowEntry registration,
+        ToolWindowDescriptor registration,
         ILocalization? localization,
         Action<ToolWindowId> toggle,
         IUiDispatcher? ui = null,
@@ -846,7 +844,7 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
     }
 
     internal ToolWindowItemViewModel(
-        ContextualToolWindowEntry registration,
+        ContextualToolWindowDescriptor registration,
         ILocalization? localization,
         Action<ContextualToolWindowId> toggle,
         IUiDispatcher? ui = null,
@@ -894,11 +892,11 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
         LocalizationVersion++;
     }
 
-    internal string ResolveText(LocalizedText text) => text.Value switch
+    internal string ResolveText(LocalizedText text) => text switch
     {
         LocalizationKey key when key.IsInitialized => LocalizeKey(key),
         string literal => literal,
-        _ => string.Empty
+        LocalizationKey or null => string.Empty
     };
 
     private string LocalizeKey(LocalizationKey key)
@@ -939,7 +937,7 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
     [ObservableProperty]
     public partial Control? View { get; internal set; }
 
-    internal object? ViewModel => _lifecycleSlot?.ViewModel;
+    internal object? ViewModel => _viewSlot?.ViewModel;
 
     [ObservableProperty]
     public partial ToolWindowChrome? Chrome { get; private set; }
@@ -948,11 +946,11 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
 
     internal void EnsureView(Func<ViewActivation> create)
     {
-        if (_lifecycleSlot is not null)
+        if (_viewSlot is not null)
             return;
 
         var activation = create();
-        _lifecycleSlot = new ViewLifecycleSlot(
+        _viewSlot = new ViewSlot(
             activation,
             ownedCts: null,
             closedToken: LifetimeToken,
@@ -960,11 +958,11 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
             onViewChanged: nextView => View = nextView,
             slotId: PersistenceKey,
             logger: _logger);
-        View = _lifecycleSlot.CurrentView;
+        View = _viewSlot.CurrentView;
     }
 
     internal Task<bool> CanCloseAsync() =>
-        _lifecycleSlot is not null ? _lifecycleSlot.CanCloseAsync() : Task.FromResult(true);
+        _viewSlot is not null ? _viewSlot.CanCloseAsync() : Task.FromResult(true);
 
     public void Dispose()
     {
@@ -974,12 +972,10 @@ public sealed partial class ToolWindowItemViewModel : ObservableObject, IDisposa
             _fallbackCts.Cancel();
             _fallbackCts.Dispose();
         }
-        if (_lifecycleSlot is { } slot)
+        if (_viewSlot is { } slot)
         {
-            _lifecycleSlot = null;
-            var task = slot.DisposeAsync();
-            if (!task.IsCompleted)
-                task.AsTask().ObserveBackground();
+            _viewSlot = null;
+            _ = slot.DisposeAsync().AsTask();
         }
         View = null;
         Chrome = null;

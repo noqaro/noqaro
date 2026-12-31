@@ -1,7 +1,6 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Notifications;
 using Xunit;
 
 namespace Noqaro.Tests;

@@ -2,7 +2,7 @@ using Microsoft.Build.Framework;
 #if NOQARO_SHARED_INTERNAL
 using Noqaro.Extensibility.Loader;
 #else
-using Noqaro.Workbench.Runtime;
+using Noqaro.Kernel.Extensibility;
 #endif
 
 namespace Noqaro.Packaging.Tasks;

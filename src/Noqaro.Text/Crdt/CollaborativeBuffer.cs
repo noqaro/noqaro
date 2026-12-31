@@ -675,39 +675,35 @@ public sealed class CollaborativeBuffer
         return (step, totalDelta);
     }
 
-    private bool IsDuplicate(CrdtOperation op) => op.Value switch
+    private bool IsDuplicate(CrdtOperation op) => op switch
     {
         CrdtInsert ins => Version.GetObserved(ins.Id.Replica) >= ins.StartSeq + ins.Text.ByteLength.Value,
         CrdtDelete del => _appliedDeletes.Contains(del.Id),
-        CrdtUndoToggle tog => GetUndoCounter(tog.TargetUndoGroup) >= tog.Counter,
-        _ => throw new ArgumentOutOfRangeException(nameof(op))
+        CrdtUndoToggle tog => GetUndoCounter(tog.TargetUndoGroup) >= tog.Counter
     };
 
-    private bool IsCausallyReady(CrdtOperation op) => op.Value switch
+    private bool IsCausallyReady(CrdtOperation op) => op switch
     {
         CrdtInsert ins =>
             Version.GetObserved(ins.Id.Replica) == ins.StartSeq &&
             Version.Contains(ins.Parent),
         CrdtDelete del =>
             del.Targets.All(Version.ContainsRange),
-        CrdtUndoToggle => true,
-        _ => throw new ArgumentOutOfRangeException(nameof(op))
+        CrdtUndoToggle => true
     };
 
-    private static OperationId GetOpId(CrdtOperation op) => op.Value switch
+    private static OperationId GetOpId(CrdtOperation op) => op switch
     {
         CrdtInsert i => i.Id,
         CrdtDelete d => d.Id,
-        CrdtUndoToggle u => u.Id,
-        _ => throw new ArgumentOutOfRangeException(nameof(op))
+        CrdtUndoToggle u => u.Id
     };
 
-    private CollaborativeBuffer ApplyCausallyReady(CrdtOperation op, out ChangeSet visibleDelta) => op.Value switch
+    private CollaborativeBuffer ApplyCausallyReady(CrdtOperation op, out ChangeSet visibleDelta) => op switch
     {
         CrdtInsert ins => ApplyReadyInsert(ins, isLocalAuthor: false, out visibleDelta),
         CrdtDelete del => ApplyReadyDelete(del, out visibleDelta),
-        CrdtUndoToggle tog => ApplyUndoToggle(tog, out visibleDelta),
-        _ => throw new ArgumentOutOfRangeException(nameof(op))
+        CrdtUndoToggle tog => ApplyUndoToggle(tog, out visibleDelta)
     };
 
     private (LogicalId Parent, FugueSide Side) ChooseLocalFugueOrigin(ByteOffset visibleOffset)

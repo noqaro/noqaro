@@ -1,11 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
 using Noqaro.Tests.Common;
-using Noqaro.Workbench.Configuration;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Features.Privacy;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Settings;
 using Xunit;
 
 namespace Noqaro.Tests;
@@ -19,14 +14,8 @@ public sealed class DeviceIdentityTests : IDisposable
     {
         var ct = TestContext.Current.CancellationToken;
         await using var home = new AppHome(_tempRoot);
-        using var contributions = new ContributionRegistry();
-        contributions.Mount(HostContract.WorkbenchOwner, ExtensionContributionSet.Empty(HostContract.WorkbenchOwner) with
-        {
-            Settings = [new SettingContributionItem(PrivacySettings.GlobalPrivacyControl)]
-        });
-        var catalog = new SettingsCatalog(contributions);
-        using var storage = new FileConfigurationStorage(home, watch: false);
-        using var settings = new SettingsService(catalog, storage, NullLogger<SettingsService>.Instance);
+        using var storage = new SettingsFileStore(home, watch: false);
+        using var settings = new SettingsService(storage, NullLogger<SettingsService>.Instance, [PrivacySettings.GlobalPrivacyControl]);
         await settings.InitializeAsync(ct);
 
         string initialHostId;

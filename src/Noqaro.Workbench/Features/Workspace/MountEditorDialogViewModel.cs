@@ -5,10 +5,7 @@ using Noqaro.Extensibility;
 using Noqaro.Jewel;
 using Noqaro.Jewel.Controls;
 using Noqaro.Jewel.Icons;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Primitives;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Workspace;
 using Zio;
 
 namespace Noqaro.Workbench.Features.Workspace;
@@ -303,7 +300,7 @@ internal sealed partial class MountEditorDialogViewModel : ObservableObject, IDi
         }
 
         var expanded = _pathVariables.Expand(parsedSource, _record.LocalVariables);
-        switch (expanded.Value)
+        switch (expanded)
         {
             case PathVariableInvalidResult invalid:
                 return new DialogValidationIssue(invalid.Reason, SourceFieldTarget, OutlineKind.Error);
@@ -418,7 +415,7 @@ internal sealed partial class MountEditorDialogViewModel : ObservableObject, IDi
 
         SuggestedVariableExpression = string.Empty;
 
-        switch (_pathVariables.Expand(parsed, _record.LocalVariables).Value)
+        switch (_pathVariables.Expand(parsed, _record.LocalVariables))
         {
             case PathVariableResolved resolved:
                 var resolvedText = resolved.Uri.ToString();

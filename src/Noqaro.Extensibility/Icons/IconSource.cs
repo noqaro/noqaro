@@ -54,13 +54,13 @@ public static class IconSourceExtensions
 
         public IconSource Or(IconSource fallback) => source.IsSpecified ? source : fallback;
 
-        public string ToDisplayString() => source.Value switch
+        public string ToDisplayString() => source switch
         {
             IntellijIcon ij when ij != 0 => $"intellij:{ij}",
             SvgIcon svg => svg.DarkSvg is null
                 ? $"svg ({svg.Svg.Length} chars)"
                 : $"svg ({svg.Svg.Length} chars, dark: {svg.DarkSvg.Length} chars)",
-            _ => string.Empty
+            NoIcon or IntellijIcon or null => string.Empty
         };
     }
 }
@@ -118,7 +118,7 @@ internal sealed class IconSourceJsonConverter : JsonConverter<IconSource>
 
     public override void Write(Utf8JsonWriter writer, IconSource value, JsonSerializerOptions options)
     {
-        switch (value.Value)
+        switch (value)
         {
             case IntellijIcon ij when ij != 0:
                 writer.WriteStringValue(ij.ToString());
@@ -132,7 +132,7 @@ internal sealed class IconSourceJsonConverter : JsonConverter<IconSource>
                 writer.WriteEndObject();
                 break;
 
-            default:
+            case NoIcon or IntellijIcon or null:
                 writer.WriteNullValue();
                 break;
         }

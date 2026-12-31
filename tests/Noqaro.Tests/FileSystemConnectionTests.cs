@@ -3,17 +3,8 @@ using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
-using Noqaro.Text;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Storage;
-using Noqaro.Workbench.Workspace;
 using R3;
 using Xunit;
 using Zio;
@@ -40,13 +31,13 @@ public sealed class FileSystemConnectionTests
 
         Assert.Equal(0, cloudFs.SilentConnectCount);
 
-        using var watcher = new VfsResourceWatcher(fileSystems);
+        using var watcher = new ResourceWatcher(fileSystems);
         using var accessPolicy = new WorkspaceAccessPolicy();
-        using var storage = new VfsResourceStorage(fileSystems, NullLogger<VfsResourceStorage>.Instance);
-        await using var documents = new DocumentRegistry(fileSystems, storage, watcher, NullLogger<DocumentRegistry>.Instance, accessPolicy);
+        using var storage = new ResourceStorage(fileSystems, NullLogger<ResourceStorage>.Instance);
+        await using var documents = new DocumentService(fileSystems, storage, watcher, NullLogger<DocumentService>.Instance, accessPolicy);
         using var pathVars = new PathVariableService(NoopSettings.Instance, fileSystems, accessPolicy);
         await using var homeFs = new MemoryFileSystemAsync();
-        await using var appHome = await Noqaro.Workbench.Home.AppHome.CreateAsync(homeFs, UPath.Root, ct: TestContext.Current.CancellationToken);
+        await using var appHome = await AppHome.CreateAsync(homeFs, UPath.Root, ct: TestContext.Current.CancellationToken);
         using var workspace = new WorkspaceService(
             appHome,
             fileSystems,
@@ -109,7 +100,7 @@ public sealed class FileSystemConnectionTests
 
         await fileSystems.RegisterProviderAsync(
             acmeOwner,
-            new Noqaro.Workbench.Primitives.FileSystemEntry(s3, new ScopedLocalizationKey(acmeOwner, "acme-s3")),
+            new FileSystemDescriptor(s3, new ScopedLocalizationKey(acmeOwner, "acme-s3")),
             async token =>
             {
                 Interlocked.Increment(ref acmeFactoryCalls);
@@ -127,7 +118,7 @@ public sealed class FileSystemConnectionTests
         // Second provider arrives without a locked preference -> parked as ambiguous (no load-order bias!)
         await fileSystems.RegisterProviderAsync(
             vendorOwner,
-            new Noqaro.Workbench.Primitives.FileSystemEntry(s3, new ScopedLocalizationKey(vendorOwner, "vendor-s3")),
+            new FileSystemDescriptor(s3, new ScopedLocalizationKey(vendorOwner, "vendor-s3")),
             async token =>
             {
                 Interlocked.Increment(ref vendorFactoryCalls);
@@ -139,16 +130,16 @@ public sealed class FileSystemConnectionTests
             ct);
 
         Assert.True(fileSystems.IsAmbiguous(s3));
-        Assert.Null(fileSystems.TryGet(s3));
+        Assert.Null(fileSystems.Find(s3));
         Assert.Equal(0, vendorFactoryCalls);
 
-        using var watcher = new VfsResourceWatcher(fileSystems);
+        using var watcher = new ResourceWatcher(fileSystems);
         using var accessPolicy = new WorkspaceAccessPolicy();
-        using var storage = new VfsResourceStorage(fileSystems, NullLogger<VfsResourceStorage>.Instance);
-        await using var documents = new DocumentRegistry(fileSystems, storage, watcher, NullLogger<DocumentRegistry>.Instance, accessPolicy);
+        using var storage = new ResourceStorage(fileSystems, NullLogger<ResourceStorage>.Instance);
+        await using var documents = new DocumentService(fileSystems, storage, watcher, NullLogger<DocumentService>.Instance, accessPolicy);
         using var pathVars = new PathVariableService(NoopSettings.Instance, fileSystems, accessPolicy);
         await using var homeFs = new MemoryFileSystemAsync();
-        await using var appHome = await Noqaro.Workbench.Home.AppHome.CreateAsync(homeFs, UPath.Root, ct: ct);
+        await using var appHome = await AppHome.CreateAsync(homeFs, UPath.Root, ct: ct);
         using var workspace = new WorkspaceService(
             appHome,
             fileSystems,
@@ -187,14 +178,14 @@ public sealed class FileSystemConnectionTests
 
         await using var fileSystems = new FileSystemRegistry(registerBuiltIns: false);
         fileSystems.Register(cloudScheme, cloudFs);
-        using var storage = new VfsResourceStorage(fileSystems, NullLogger<VfsResourceStorage>.Instance);
-        using var watcher = new VfsResourceWatcher(fileSystems);
+        using var storage = new ResourceStorage(fileSystems, NullLogger<ResourceStorage>.Instance);
+        using var watcher = new ResourceWatcher(fileSystems);
         var contributions = CreateTextContributions(storage);
-        await using var documents = new DocumentRegistry(
+        await using var documents = new DocumentService(
             fileSystems,
             storage,
             watcher,
-            NullLogger<DocumentRegistry>.Instance,
+            NullLogger<DocumentService>.Instance,
             contributions: contributions);
 
         var cleanOpen = Assert.IsType<DocumentOpened<TextDocument>>(
@@ -296,7 +287,7 @@ public sealed class FileSystemConnectionTests
         }
     }
 
-    private static ContributionRegistry CreateTextContributions(VfsResourceStorage storage)
+    private static ContributionRegistry CreateTextContributions(ResourceStorage storage)
     {
         var owner = new ExtensionId("noqaro.workbench");
         var extBuilder = new ExtensionBuilder(owner);
@@ -318,12 +309,12 @@ public sealed class FileSystemConnectionTests
                 Documents =
                 [
                     new DocumentContributionItem(
-                        new DocumentModelDescriptor(TextDocument.Id, new ScopedLocalizationKey(owner, "doc-text"), ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
+                        new RegisteredDocumentModel(TextDocument.Id, new ScopedLocalizationKey(owner, "doc-text"), ContributionOrigin.BuiltIn(owner), CanCreateNew: true),
                         typeof(TextDocument),
                         typeof(TextDocumentFormat),
                         typeof(TextDocumentContent),
                         adapter,
-                        hostSp => new DocumentSessionFactory(adapter, hostSp, storage, new ScopedLocalizationKey(owner, "doc-text")))
+                        hostSp => new OpenDocumentFactory(adapter, hostSp, storage, new ScopedLocalizationKey(owner, "doc-text")))
                 ]
             });
         return contributions;

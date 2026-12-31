@@ -4,10 +4,8 @@ using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
-using Noqaro.Extensibility;
 using Noqaro.Jewel.Fonts;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Platform.Activation;
+using Noqaro.Kernel.Activation;
 
 namespace Noqaro.Workbench.Bootstrap;
 
@@ -28,9 +26,6 @@ public static class WorkbenchLauncher
     private const int MaxPrimaryAcquireAttempts = 6;
     private static readonly TimeSpan PrimaryContentionRetryDelay = TimeSpan.FromMilliseconds(50);
 
-    /// <summary>
-    /// Runs the desktop application, forwarding activation targets if another instance is already running.
-    /// </summary>
     public static int Run(string[] args, WorkbenchLaunchOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -38,10 +33,10 @@ public static class WorkbenchLauncher
         var launchArgs = LaunchArgs.Parse(args);
         var homePath = ResolveHomePath(options, launchArgs.HomePath);
 
-        SingleInstanceActivationBridge? primaryBridge = null;
+        SingleInstanceChannel? primaryChannel = null;
         for (var attempt = 0; attempt < MaxPrimaryAcquireAttempts; attempt++)
         {
-            var singleInstance = SingleInstanceActivationBridge
+            var singleInstance = SingleInstanceChannel
                 .TryAcquireOrForwardAsync(homePath, product, launchArgs.Targets)
                 .GetAwaiter()
                 .GetResult();
@@ -52,7 +47,7 @@ public static class WorkbenchLauncher
                     return 0;
 
                 case PrimaryAcquired(var acquired):
-                    primaryBridge = acquired;
+                    primaryChannel = acquired;
                     goto Acquired;
 
                 case PrimaryContended:
@@ -63,7 +58,7 @@ public static class WorkbenchLauncher
         }
 
     Acquired:
-        var startup = new WorkbenchStartup(options, homePath, launchArgs, primaryBridge);
+        var startup = new WorkbenchStartup(options, homePath, launchArgs, primaryChannel);
         int exitCode;
         try
         {
@@ -76,7 +71,7 @@ public static class WorkbenchLauncher
         }
         finally
         {
-            primaryBridge?.Dispose();
+            primaryChannel?.Dispose();
         }
 
         return startup.ResolveExit(exitCode) switch
@@ -127,7 +122,6 @@ public static class WorkbenchLauncher
         }
         catch
         {
-            // Never mask the original fatal exception.
         }
     }
 

@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using BenchmarkDotNet.Attributes;
-using Noqaro.Controls.Editor;
+
 using Noqaro.Controls.Editor.TreeSitter;
 using Noqaro.Text;
 

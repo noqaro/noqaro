@@ -12,6 +12,7 @@
       "src\\Noqaro.Jewel.Fonts\\Noqaro.Jewel.Fonts.csproj",
       "src\\Noqaro.Jewel.TreeDataGrid\\Noqaro.Jewel.TreeDataGrid.csproj",
       "src\\Noqaro.Jewel\\Noqaro.Jewel.csproj",
+      "src\\Noqaro.Kernel\\Noqaro.Kernel.csproj",
       "src\\Noqaro.Sdk\\Noqaro.Sdk.csproj",
       "src\\Noqaro.Text\\Noqaro.Text.csproj",
       "src\\Noqaro.Workbench\\Noqaro.Workbench.csproj",

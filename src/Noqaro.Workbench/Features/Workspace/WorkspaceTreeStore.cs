@@ -1,15 +1,7 @@
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using Microsoft.Extensions.Logging;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Workspace;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Storage;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 using Zio;
 
@@ -24,8 +16,8 @@ internal sealed class WorkspaceTreeStore : IDisposable
     private readonly IUiDispatcher _ui;
     private readonly ILogger _logger;
     private readonly Subject<Unit> _stateChanges = new();
-    private readonly SerialQueue _stateQueue = new();
-    private readonly CancellationTokenSource _disposeCts = new();
+    private readonly AsyncLock _stateLock = new();
+    private readonly LifetimeDefinition _lifetime = new();
     private readonly IDisposable _watcherSubscription;
     private readonly IDisposable _workspaceSubscription;
     private readonly IDisposable _associationsSubscription;
@@ -45,7 +37,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
         EditorResolver editorResolver,
         EditorAssociations associations,
         ContributionRegistry contributions,
-        VfsResourceWatcher watcher,
+        ResourceWatcher watcher,
         ILocalization localization,
         IUiDispatcher ui,
         ILogger logger)
@@ -60,11 +52,16 @@ internal sealed class WorkspaceTreeStore : IDisposable
         _watcherSubscription = watcher.DirectoriesChanged.Subscribe(OnDirectoriesChanged);
         _workspaceSubscription = _workspace.HostState.Subscribe(state =>
         {
-            _stateQueue.EnqueueAsync(
-                _ => _ui.CheckAccess()
-                    ? OnWorkspaceStateChangedAsync(state)
-                    : _ui.InvokeAsync(() => OnWorkspaceStateChangedAsync(state)),
-                _disposeCts.Token).ObserveBackground();
+            _lifetime.Lifetime.RunBackground(async ct =>
+            {
+                using (await _stateLock.AcquireAsync(ct).ConfigureAwait(false))
+                {
+                    if (_ui.CheckAccess())
+                        await OnWorkspaceStateChangedAsync(state);
+                    else
+                        await _ui.InvokeAsync(() => OnWorkspaceStateChangedAsync(state));
+                }
+            });
         });
         _associationsSubscription = associations.Subscribe(RefreshNodeIcons);
         _contributionsSubscription = contributions.Subscribe(_ => RefreshNodeIcons(), emitCurrent: false);
@@ -90,8 +87,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
     public bool HasWorkspace { get; private set; }
     public bool HasDegradedMounts { get; private set; }
     public string DegradedMountsMessage { get; private set; } = string.Empty;
-    internal CancellationToken DisposalToken =>
-        Volatile.Read(ref _disposed) != 0 ? new CancellationToken(canceled: true) : _disposeCts.Token;
+    internal CancellationToken DisposalToken => _lifetime.Lifetime.Token;
 
     public Observable<Unit> StateChanges => _stateChanges;
 
@@ -128,7 +124,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
                 continue;
 
             if (root.IsExpanded || root.HasLoadedChildren)
-                await LoadChildrenCoreAsync(root, recursiveRestore: true, _disposeCts.Token);
+                await LoadChildrenCoreAsync(root, recursiveRestore: true, DisposalToken);
         }
     }
 
@@ -175,7 +171,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
 
             MarkExpanded(dirNode);
             if (!dirNode.HasLoadedChildren && !dirNode.IsLoading)
-                await LoadChildrenCoreAsync(dirNode, recursiveRestore: false, _disposeCts.Token);
+                await LoadChildrenCoreAsync(dirNode, recursiveRestore: false, DisposalToken);
         }
 
         if (!_nodesByWorkspacePath.TryGetValue(targetPath, out var located))
@@ -185,7 +181,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
         {
             MarkExpanded(located);
             if (!located.HasLoadedChildren && !located.IsLoading)
-                await LoadChildrenCoreAsync(located, recursiveRestore: false, _disposeCts.Token);
+                await LoadChildrenCoreAsync(located, recursiveRestore: false, DisposalToken);
         }
 
         return located;
@@ -202,7 +198,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
     }
 
     internal Task ReloadFolderAsync(ExplorerNodeViewModel folder, bool recursiveRestore = false) =>
-        LoadChildrenCoreAsync(folder, recursiveRestore, _disposeCts.Token);
+        LoadChildrenCoreAsync(folder, recursiveRestore, DisposalToken);
 
     public async Task OnNodeExpandedAsync(ExplorerNodeViewModel node)
     {
@@ -213,7 +209,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
         }
 
         if (!node.HasLoadedChildren && !node.IsLoading)
-            await LoadChildrenCoreAsync(node, recursiveRestore: true, _disposeCts.Token);
+            await LoadChildrenCoreAsync(node, recursiveRestore: true, DisposalToken);
     }
 
     public void OnNodeCollapsed(ExplorerNodeViewModel node)
@@ -274,7 +270,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
     {
         _rebuildCts?.Cancel();
         _rebuildCts?.Dispose();
-        _rebuildCts = CancellationTokenSource.CreateLinkedTokenSource(_disposeCts.Token);
+        _rebuildCts = CancellationTokenSource.CreateLinkedTokenSource(DisposalToken);
         var ct = _rebuildCts.Token;
 
         Roots.Clear();
@@ -327,7 +323,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
 
             if (result.Value is not DirectoryListed listed)
             {
-                var (label, detail, icon) = result.Value switch
+                var (label, detail, icon) = result switch
                 {
                     DirectoryAccessDenied denied => (
                         _localization[L10n.ExplorerErrorAccessDenied],
@@ -341,7 +337,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
                         _localization[L10n.ExplorerErrorReadFailed],
                         failed.Reason,
                         (IconSource)IntellijIcons.General.WarningDialog),
-                    _ => (_localization[L10n.ExplorerErrorReadFailed], string.Empty, (IconSource)IntellijIcons.General.WarningDialog)
+                    DirectoryListed => (_localization[L10n.ExplorerErrorReadFailed], string.Empty, (IconSource)IntellijIcons.General.WarningDialog)
                 };
 
                 await _ui.InvokeAsync(() =>
@@ -432,7 +428,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
         if (directories.Length == 0 || Volatile.Read(ref _disposed) != 0)
             return;
 
-        _ui.InvokeAsync(() =>
+        _lifetime.Lifetime.RunBackground(_ => _ui.InvokeAsync(() =>
         {
             if (Volatile.Read(ref _disposed) != 0 || Roots.Count == 0)
                 return;
@@ -447,16 +443,16 @@ internal sealed class WorkspaceTreeStore : IDisposable
                     node.HasLoadedChildren &&
                     !node.IsDegraded)
                 {
-                    LoadChildrenCoreAsync(node, recursiveRestore: true, _disposeCts.Token).ObserveBackground();
+                    _lifetime.Lifetime.RunBackground(ct => LoadChildrenCoreAsync(node, recursiveRestore: true, ct));
                 }
             }
-        }).ObserveBackground();
+        }));
     }
 
     private void PersistExpandedPaths()
     {
         if (_loadedWorkspaceId is not null)
-            _workspace.SaveExpandedPathsAsync([.. _expandedPaths]).ObserveBackground();
+            _lifetime.Lifetime.RunBackground(ct => _workspace.SaveExpandedPathsAsync([.. _expandedPaths], ct));
     }
 
     public void Dispose()
@@ -473,8 +469,7 @@ internal sealed class WorkspaceTreeStore : IDisposable
         _stateChanges.Dispose();
         _rebuildCts?.Cancel();
         _rebuildCts?.Dispose();
-        _disposeCts.Cancel();
-        _stateQueue.Dispose();
-        _disposeCts.Dispose();
+        _lifetime.Dispose();
+        _stateLock.Dispose();
     }
 }

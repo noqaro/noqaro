@@ -1,14 +1,10 @@
-using System.Collections.Immutable;
 using System.Text.Json;
 using CsCheck;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Storage;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Features.CommandPalette;
+using Noqaro.Workbench.Shell.Chrome;
 using R3;
 using Xunit;
 using Zio;
@@ -66,11 +62,11 @@ public sealed class DomainAndConcurrencyInvariantTests
             memFs.WriteAllBytesAsync("/doc.bin", [0]).GetAwaiter().GetResult();
             var fsRegistry = new FileSystemRegistry();
             fsRegistry.Register(ResourceScheme.File, memFs);
-            using var storage = new VfsResourceStorage(fsRegistry, NullLogger<VfsResourceStorage>.Instance);
+            using var storage = new ResourceStorage(fsRegistry, NullLogger<ResourceStorage>.Instance);
             var uri = ResourceUri.File("/doc.bin");
 
             var demoOwner = new ExtensionId("demo.ext");
-            var actor = DocumentSession.CreateInitial(
+            var actor = OpenDocument.CreateInitial(
                 adapter,
                 sp,
                 storage,
@@ -166,7 +162,7 @@ public sealed class DomainAndConcurrencyInvariantTests
             }
             finally
             {
-                actor.DisposeSessionAsync().GetAwaiter().GetResult();
+                actor.DisposeDocumentAsync().GetAwaiter().GetResult();
                 fsRegistry.DisposeAsync().AsTask().GetAwaiter().GetResult();
             }
         }, iter: 150);
@@ -327,7 +323,7 @@ public sealed class DomainAndConcurrencyInvariantTests
 
         await using var fsRegistry = new FileSystemRegistry();
         fsRegistry.Register(testScheme, memFs);
-        using var storage = new VfsResourceStorage(fsRegistry, NullLogger<VfsResourceStorage>.Instance);
+        using var storage = new ResourceStorage(fsRegistry, NullLogger<ResourceStorage>.Instance);
 
         var builder = new ExtensionBuilder(new ExtensionId("demo.ext"));
         builder.AddDocument<CounterDocument, CounterFormat, int>("counter", new DocumentOptions
@@ -338,7 +334,7 @@ public sealed class DomainAndConcurrencyInvariantTests
         var sp = builder.Services.BuildServiceProvider();
         await using var serializedUi = new QueuedTestUiDispatcher();
 
-        var actor = await serializedUi.InvokeAsync(() => DocumentSession.CreateInitial(
+        var actor = await serializedUi.InvokeAsync(() => OpenDocument.CreateInitial(
             adapter,
             sp,
             storage,
@@ -380,23 +376,39 @@ public sealed class DomainAndConcurrencyInvariantTests
         }
         finally
         {
-            await actor.DisposeSessionAsync();
+            await actor.DisposeDocumentAsync();
         }
     }
 
     private sealed class QueuedTestUiDispatcher : IUiDispatcher, IAsyncDisposable
     {
-        private readonly Noqaro.Workbench.Runtime.SerialQueue _queue = new();
+        private readonly AsyncLock _lock = new();
         public bool CheckAccess() => true;
         public void VerifyAccess() { }
-        public void Post(Action action) => _ = _queue.EnqueueAsync(_ => { action(); return Task.CompletedTask; });
-        public Task InvokeAsync(Action action) => _queue.EnqueueAsync(_ => { action(); return Task.CompletedTask; });
-        public Task<T> InvokeAsync<T>(Func<T> func) => _queue.EnqueueAsync(_ => Task.FromResult(func()));
-        public Task InvokeAsync(Func<Task> func) => _queue.EnqueueAsync(_ => func());
-        public Task<T> InvokeAsync<T>(Func<Task<T>> func) => _queue.EnqueueAsync(_ => func());
+        public void Post(Action action) => _ = InvokeAsync(action);
+        public async Task InvokeAsync(Action action)
+        {
+            using (await _lock.AcquireAsync())
+                action();
+        }
+        public async Task<T> InvokeAsync<T>(Func<T> func)
+        {
+            using (await _lock.AcquireAsync())
+                return func();
+        }
+        public async Task InvokeAsync(Func<Task> func)
+        {
+            using (await _lock.AcquireAsync())
+                await func();
+        }
+        public async Task<T> InvokeAsync<T>(Func<Task<T>> func)
+        {
+            using (await _lock.AcquireAsync())
+                return await func();
+        }
         public ValueTask DisposeAsync()
         {
-            _queue.Dispose();
+            _lock.Dispose();
             return ValueTask.CompletedTask;
         }
     }
@@ -479,9 +491,9 @@ public sealed class DomainAndConcurrencyInvariantTests
         }
     }
 
-    private sealed class NoopSessionHost : IDocumentSessionHost
+    private sealed class NoopSessionHost : IDocumentHost
     {
-        public bool TryReserveSaveDestination(DocumentSession actor, ResourceUri destination, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IDisposable? reservation, [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? conflictReason)
+        public bool TryReserveSaveDestination(OpenDocument actor, ResourceUri destination, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IDisposable? reservation, [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? conflictReason)
         {
             reservation = Disposable.Empty;
             conflictReason = null;
@@ -489,9 +501,9 @@ public sealed class DomainAndConcurrencyInvariantTests
         }
 
         public void OnDestinationSaved(ResourceUri destination) { }
-        public void OnSessionInfoChanged(DocumentSession actor) { }
-        public void OnSessionClosed(DocumentSession actor) { }
-        public void OnCleanSessionDeletedExternally(DocumentId documentId) { }
+        public void OnDocumentInfoChanged(OpenDocument actor) { }
+        public void OnDocumentClosed(OpenDocument actor) { }
+        public void OnCleanDocumentDeletedExternally(DocumentId documentId) { }
     }
 
     private sealed record SampleContributionItem(string Key, int Order);
@@ -499,7 +511,7 @@ public sealed class DomainAndConcurrencyInvariantTests
     [Fact]
     public void ContributionIndex_Build_OrdersItemsAndRejectsDuplicates()
     {
-        var index = Noqaro.Workbench.Extensibility.ContributionIndex<string, SampleContributionItem>.Build(
+        var index = ContributionIndex<string, SampleContributionItem>.Build(
             [new SampleContributionItem("b", 2), new SampleContributionItem("a", 1)],
             static x => x.Key,
             static (existing, _) => $"Duplicate {existing.Key}",
@@ -511,7 +523,7 @@ public sealed class DomainAndConcurrencyInvariantTests
         Assert.False(index.TryGet("missing", out _));
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            Noqaro.Workbench.Extensibility.ContributionIndex<string, SampleContributionItem>.Build(
+            ContributionIndex<string, SampleContributionItem>.Build(
                 [new SampleContributionItem("dup", 1), new SampleContributionItem("dup", 2)],
                 static x => x.Key,
                 static (existing, _) => $"Duplicate '{existing.Key}'."));

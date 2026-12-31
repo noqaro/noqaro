@@ -1,7 +1,7 @@
 using Generator.Equals;
 using Noqaro.Extensibility;
 
-namespace Noqaro.Workbench.Chrome;
+namespace Noqaro.Workbench.Shell.Chrome;
 
 public readonly record struct EditorContextFlags(
     bool HasActiveDocument,

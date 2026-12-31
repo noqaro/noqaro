@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.VisualTree;
+
 using Noqaro.Jewel.Controls;
 using Noqaro.Jewel.Icons;
 

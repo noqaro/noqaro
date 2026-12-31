@@ -1,16 +1,10 @@
 using System.Collections.Immutable;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Workspace;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Features.Settings;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
+
 using R3;
 
 namespace Noqaro.Workbench.Features.CommandPalette;
@@ -43,7 +37,7 @@ internal sealed class FilePaletteProvider : IPaletteProvider
     private const int MaxPaletteResults = 100;
 
     private readonly WorkspaceService _workspace;
-    private readonly WorkspaceFileSearchService _searchService;
+    private readonly WorkspaceSearchService _searchService;
     private readonly IDocuments _documents;
     private readonly IEditors _editors;
     private readonly EditorResolver _editorResolver;
@@ -66,7 +60,7 @@ internal sealed class FilePaletteProvider : IPaletteProvider
 
     public FilePaletteProvider(
         WorkspaceService workspace,
-        WorkspaceFileSearchService searchService,
+        WorkspaceSearchService searchService,
         SettingsService settings,
         IDocuments documents,
         IEditors editors,
@@ -97,7 +91,7 @@ internal sealed class FilePaletteProvider : IPaletteProvider
         _documentsSubscription = documents.OpenDocuments.Skip(1).Subscribe(
             ui.OnUi<ImmutableArray<DocumentInfo>>(_ => _entriesChanged.OnNext(Unit.Default)));
         _excludesSubscription = searchService.EffectiveExcludesChanged.Subscribe(ui.OnUi<ImmutableArray<string>>(_ => RefreshSearchState()));
-        _limitSubscription = settings.Observe(WorkbenchSettings.WorkspaceSearchMaxEntries).Skip(1).Subscribe(ui.OnUi<int>(_ => RefreshSearchState()));
+        _limitSubscription = settings.Observe(KernelSettings.WorkspaceSearchMaxEntries).Skip(1).Subscribe(ui.OnUi<int>(_ => RefreshSearchState()));
         _localeSubscription = _localization.Culture.Skip(1).Subscribe(
             _ => ui.Post(() => _entriesChanged.OnNext(Unit.Default)));
     }
@@ -269,7 +263,7 @@ internal sealed class FilePaletteProvider : IPaletteProvider
             if (ct.IsCancellationRequested)
                 return;
 
-            var nextState = result.Value switch
+            var nextState = result switch
             {
                 WorkspaceSearchCompleted completed => (FileSearchViewState)new FileSearchViewState.Ready(query, completed),
                 _ => FileSearchViewState.NotSearchable.Instance

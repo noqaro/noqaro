@@ -6,7 +6,6 @@ using Noqaro.Extensibility;
 using Noqaro.Text;
 using Noqaro.Text.IO;
 using R3;
-using Zio;
 
 namespace Noqaro.Workbench.Features.TextEditor;
 
@@ -55,23 +54,21 @@ public sealed record MixedLineEnding(LineEnding Dominant);
 
 public union TextLineEndingMode(LfLineEnding, CrLfLineEnding, MixedLineEnding) : IEquatable<TextLineEndingMode>
 {
-    public LineEnding EffectiveLineEnding => Value switch
+    public LineEnding EffectiveLineEnding => this switch
     {
         LfLineEnding => LineEnding.Lf,
         CrLfLineEnding => LineEnding.CrLf,
-        MixedLineEnding(var dominant) => dominant,
-        _ => LineEnding.Lf
+        MixedLineEnding(var dominant) => dominant
     };
 
     public bool IsMixed => Value is MixedLineEnding;
 
-    public string DisplayLabel => Value switch
+    public string DisplayLabel => this switch
     {
         LfLineEnding => "LF",
         CrLfLineEnding => "CRLF",
         MixedLineEnding(LineEnding.CrLf) => "Mixed (CRLF)",
-        MixedLineEnding => "Mixed (LF)",
-        _ => "LF"
+        MixedLineEnding => "Mixed (LF)"
     };
 
     internal static TextLineEndingMode FromDecoded(LineEnding dominant, bool isMixed) =>
@@ -133,7 +130,7 @@ public sealed class TextDocumentFormat(TextEncodingPreferenceStore? encodingPref
         CancellationToken cancellationToken = default)
     {
         var decoded = await TextFileCodec.DecodeAsync(content, forcedEncodingName, forcedHasBom, cancellationToken).ConfigureAwait(false);
-        return decoded.Value switch
+        return decoded switch
         {
             DecodedTextDocument text => new DocumentRead<TextDocumentContent>(
                 new TextDocumentContent(
@@ -141,7 +138,7 @@ public sealed class TextDocumentFormat(TextEncodingPreferenceStore? encodingPref
                     text.EncodingName,
                     text.HasBom,
                     TextLineEndingMode.FromDecoded(text.DominantLineEnding, text.IsMixedLineEnding))),
-            _ => new DocumentReadRejected(
+            BinaryTextRejected => new DocumentReadRejected(
                 new DocumentContentRejection(
                     DocumentContentRejectionKind.UnsupportedContent,
                     "Binary content is not supported by the text editor."))
@@ -414,7 +411,7 @@ public sealed class TextDocument :
         _undoStack.RemoveLast();
         BreakUndoCoalescing();
 
-        switch (step.Value)
+        switch (step)
         {
             case BufferHistoryStep bt:
                 MutationOrigin undoOrigin = bt.OriginSessionId is { } usid ? new EditorSessionOrigin(usid) : MutationOrigin.External;
@@ -442,7 +439,7 @@ public sealed class TextDocument :
 
         BreakUndoCoalescing();
 
-        switch (step.Value)
+        switch (step)
         {
             case BufferHistoryStep bt:
                 MutationOrigin redoOrigin = bt.OriginSessionId is { } rsid ? new EditorSessionOrigin(rsid) : MutationOrigin.External;

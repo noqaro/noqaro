@@ -1,10 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Workbench.Shell.ToolWindows;
 
-namespace Noqaro.Workbench.Editors;
+namespace Noqaro.Workbench.Features.Documents;
 
 public partial class EditorSwitcher : UserControl
 {
@@ -26,7 +25,7 @@ public partial class EditorSwitcher : UserControl
         if (DataContext is EditorSwitcherViewModel model && e.Source is Control control &&
             control.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is ToolWindowItemViewModel tool)
         {
-            model.ActivateToolWindowAsync(tool).ObserveBackground();
+            model.ActivateToolWindow(tool);
             e.Handled = true;
         }
     }

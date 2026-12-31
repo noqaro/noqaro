@@ -7,7 +7,6 @@ using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Shell.Docking;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 
 namespace Noqaro.Workbench.Shell.ToolWindows;
@@ -442,7 +441,7 @@ internal static class ToolWindowDockAdapter
     }
 
     private static DockPaneHeader MapHeader(ToolWindowHeader header, ToolWindowItemViewModel item) =>
-        header.Value switch
+        header switch
         {
             ToolWindowTitleHeader title => new DockPaneTitleHeader(
                 title.Subtitle is { } sub ? item.ResolveText(sub) : null),
@@ -460,7 +459,7 @@ internal static class ToolWindowDockAdapter
                 tabs.OnSelect,
                 tabs.OnClose,
                 tabs.AddTabAction is { } add ? MapCommand(add, item) : null),
-            _ => DockPaneHeader.Empty
+            null => DockPaneHeader.Empty
         };
 
     private static ImmutableArray<DockPaneToolbarItem> MapToolbarActions(
@@ -473,7 +472,7 @@ internal static class ToolWindowDockAdapter
         var builder = ImmutableArray.CreateBuilder<DockPaneToolbarItem>(items.Length);
         foreach (var entry in items)
         {
-            switch (entry.Value)
+            switch (entry)
             {
                 case ToolWindowCommandItem cmd:
                     builder.Add(MapCommand(cmd, owner));
@@ -496,7 +495,7 @@ internal static class ToolWindowDockAdapter
         var builder = ImmutableArray.CreateBuilder<DockPaneMenuItem>(items.Length);
         foreach (var entry in items)
         {
-            switch (entry.Value)
+            switch (entry)
             {
                 case ToolWindowCommandItem cmd:
                     builder.Add(MapCommand(cmd, owner));

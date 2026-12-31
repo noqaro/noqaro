@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using Generator.Equals;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Primitives;
 using Zio;
 
 namespace Noqaro.Workbench.Shell.Chrome;

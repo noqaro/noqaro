@@ -33,11 +33,11 @@ internal static class WorkbenchIcons
     internal static IconKey? ResolveIconKey(IconSource source, IconSource fallback = default)
     {
         var effective = source.Or(fallback);
-        return effective.Value switch
+        return effective switch
         {
             IntellijIcon ij when ij != 0 => AllIconsKeys.FromIndex((int)ij),
             SvgIcon svg => IconKey.FromSvg(svg.Svg, svg.DarkSvg),
-            _ => null
+            NoIcon or IntellijIcon or null => null
         };
     }
 }

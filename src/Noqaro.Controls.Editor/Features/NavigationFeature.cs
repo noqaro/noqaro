@@ -115,7 +115,7 @@ public sealed class NavigationFeature : IEditorFeature, IEditorInputHandler
         if (_editor is null)
             return;
 
-        switch (dest.Value)
+        switch (dest)
         {
             case SameDocumentDestination(var targetOffset, var selSpan):
             {

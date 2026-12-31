@@ -7,30 +7,20 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Features.Terminal;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Chrome;
-using Noqaro.Workbench.Workspace;
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Storage;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.Editors;
 using Noqaro.Workbench.Features.CommandPalette;
-using Noqaro.Workbench.Features.Keyboard;
+using Noqaro.Workbench.Features.Documents;
+using Noqaro.Workbench.Features.Commands;
+using Noqaro.Workbench.Features.Notifications;
+using Noqaro.Workbench.Features.Terminal;
 using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Workbench.Shell.Docking;
-using Noqaro.Workbench.Shell.Notifications;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.Windowing;
 using R3;
 
@@ -41,8 +31,8 @@ public partial class MainWindow : DecoratedWindow
     private readonly MainViewModel _model = null!;
     private readonly CommandPaletteViewModel _commandPalette = null!;
     private readonly WorkbenchStore _store = null!;
-    private readonly DocumentCloseCoordinator _editorWorkbench = null!;
-    private readonly KeyboardShortcutRouter _shortcutRouter = null!;
+    private readonly TabCloser _editorWorkbench = null!;
+    private readonly ShortcutRouter _shortcutRouter = null!;
     private readonly KeyBindingService _keyBindings = null!;
     private readonly ICommandTargetProvider _commandTargets = null!;
     private readonly WindowFocusService _focusService = null!;
@@ -65,7 +55,7 @@ public partial class MainWindow : DecoratedWindow
     private Action? _detachWaylandNotificationsPopup;
     private CommandPalette? _activeCommandPalette;
     private EditorSwitcher? _activeEditorSwitcher;
-    private readonly CancellationTokenSource _windowCts = new();
+    private readonly LifetimeDefinition _windowLifetime = new();
     private DisposableBag _subscriptions;
 
     internal CommandPalette? ActiveCommandPalette => _activeCommandPalette;
@@ -86,7 +76,7 @@ public partial class MainWindow : DecoratedWindow
         _model = viewModel;
         _commandPalette = commandPalette;
         _store = services.Store;
-        _editorWorkbench = services.CloseCoordinator;
+        _editorWorkbench = services.TabCloser;
         _shortcutRouter = services.ShortcutRouter;
         _keyBindings = services.KeyBindings;
         _commandTargets = services.CommandTargets;
@@ -131,8 +121,8 @@ public partial class MainWindow : DecoratedWindow
 
         Activated += (_, _) =>
         {
-            if (!_windowCts.IsCancellationRequested)
-                _model.OnWindowActivated(_windowCts.Token);
+            if (!_windowLifetime.Lifetime.IsTerminated)
+                _model.OnWindowActivated(_windowLifetime.Lifetime.Token);
         };
 
         _model.InitializeShell();
@@ -149,12 +139,11 @@ public partial class MainWindow : DecoratedWindow
 
     protected override void OnClosed(EventArgs e)
     {
-        _windowCts.Cancel();
+        _windowLifetime.Dispose();
         CloseOverlayWindow();
         CloseNotificationsWindow();
         DataContext = null;
         _subscriptions.Dispose();
-        _windowCts.Dispose();
         base.OnClosed(e);
     }
 
@@ -426,7 +415,8 @@ public partial class MainWindow : DecoratedWindow
         if (handled)
             e.Handled = true;
 
-        execution?.ObserveBackground(error => _logger.LogError(error, "Shortcut command failed."));
+        if (execution is not null)
+            _windowLifetime.Lifetime.RunBackground(_ => execution, error => _logger.LogError(error, "Shortcut command failed."));
     }
 
     private CommandScope ResolveFocusedScope(object? source)
@@ -476,7 +466,8 @@ public partial class MainWindow : DecoratedWindow
                     chordFollowUp,
                     ResolveFocusedScope(e.Source));
                 e.Handled = true;
-                execution?.ObserveBackground(error => _logger.LogError(error, "Shortcut chord command failed."));
+                if (execution is not null)
+                    _windowLifetime.Lifetime.RunBackground(_ => execution, error => _logger.LogError(error, "Shortcut chord command failed."));
                 return;
             }
         }
@@ -496,7 +487,8 @@ public partial class MainWindow : DecoratedWindow
             if (handled)
                 e.Handled = true;
 
-            execution?.ObserveBackground(error => _logger.LogError(error, "Terminal reserved shortcut command failed."));
+            if (execution is not null)
+                _windowLifetime.Lifetime.RunBackground(_ => execution, error => _logger.LogError(error, "Terminal reserved shortcut command failed."));
             return;
         }
 
@@ -590,7 +582,8 @@ public partial class MainWindow : DecoratedWindow
             return;
 
         e.Handled = true;
-        HandleBreadcrumbSegmentClickAsync(anchor, segment).ObserveBackground(
+        _windowLifetime.Lifetime.RunBackground(
+            _ => HandleBreadcrumbSegmentClickAsync(anchor, segment),
             error => _logger.LogError(error, "Status bar breadcrumb navigation failed."));
     }
 
@@ -652,7 +645,8 @@ public partial class MainWindow : DecoratedWindow
             return;
 
         e.Handled = true;
-        _dropHandler.HandleDroppedItemsAsync(items).ObserveBackground(ex =>
-            _logger.LogWarning(ex, "Failed to handle dropped files."));
+        _windowLifetime.Lifetime.RunBackground(
+            _ => _dropHandler.HandleDroppedItemsAsync(items),
+            ex => _logger.LogWarning(ex, "Failed to handle dropped files."));
     }
 }

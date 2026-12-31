@@ -1,10 +1,6 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging.Abstractions;
-using Noqaro.Workbench.Workspace;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Storage;
 using R3;
 using Xunit;
 using Zio;
@@ -27,14 +23,14 @@ public sealed class WorkspaceFileSearchTests : IDisposable
         await memFs.WriteAllTextAsync("/repo/hello.txt", "world", ct);
         fsRegistry.Register(memScheme, memFs);
 
-        using var watcher = new VfsResourceWatcher(fsRegistry);
+        using var watcher = new ResourceWatcher(fsRegistry);
         using var accessPolicy = new WorkspaceAccessPolicy();
         using var pathVars = new PathVariableService(EmptySettings.Instance, fsRegistry, accessPolicy);
         using var workspace = await CreateTestWorkspaceAsync(fsRegistry, watcher, pathVars, accessPolicy);
 
         await MountInNewWorkspaceAsync(workspace, new ResourceUri(memScheme, "/repo"), ct);
 
-        var search = new WorkspaceFileSearchService(workspace, fsRegistry);
+        var search = new WorkspaceSearchService(workspace, fsRegistry);
         Assert.False(search.HasSearchableMounts());
 
         var result = await search.SearchAsync("hello", ct: ct);
@@ -57,14 +53,14 @@ public sealed class WorkspaceFileSearchTests : IDisposable
         var physical = Assert.IsType<SearchablePhysicalFileSystem>(fsRegistry.GetRequired(ResourceScheme.File));
         var rootUPath = await physical.ConvertPathFromInternalAsync(repoDir, ct);
 
-        using var watcher = new VfsResourceWatcher(fsRegistry);
+        using var watcher = new ResourceWatcher(fsRegistry);
         using var accessPolicy = new WorkspaceAccessPolicy();
         using var pathVars = new PathVariableService(EmptySettings.Instance, fsRegistry, accessPolicy);
         using var workspace = await CreateTestWorkspaceAsync(fsRegistry, watcher, pathVars, accessPolicy);
 
         await MountInNewWorkspaceAsync(workspace, new ResourceUri(ResourceScheme.File, rootUPath), ct);
 
-        var search = new WorkspaceFileSearchService(workspace, fsRegistry);
+        var search = new WorkspaceSearchService(workspace, fsRegistry);
         Assert.True(search.HasSearchableMounts());
 
         // First search without excluding 'dist' -> sees both src/AccountService.cs and dist/AccountService.min.js
@@ -90,14 +86,14 @@ public sealed class WorkspaceFileSearchTests : IDisposable
         await cloudFs.CreateDirectoryAsync("/drive", ct);
         fsRegistry.Register(scheme, cloudFs);
 
-        using var watcher = new VfsResourceWatcher(fsRegistry);
+        using var watcher = new ResourceWatcher(fsRegistry);
         using var accessPolicy = new WorkspaceAccessPolicy();
         using var pathVars = new PathVariableService(EmptySettings.Instance, fsRegistry, accessPolicy);
         using var workspace = await CreateTestWorkspaceAsync(fsRegistry, watcher, pathVars, accessPolicy);
 
         await MountInNewWorkspaceAsync(workspace, new ResourceUri(scheme, "/drive"), ct);
 
-        var search = new WorkspaceFileSearchService(workspace, fsRegistry);
+        var search = new WorkspaceSearchService(workspace, fsRegistry);
         Assert.True(search.HasSearchableMounts());
 
         var result = await search.SearchAsync("report", ct: ct);
@@ -125,14 +121,14 @@ public sealed class WorkspaceFileSearchTests : IDisposable
         var physical = Assert.IsType<SearchablePhysicalFileSystem>(fsRegistry.GetRequired(ResourceScheme.File));
         var rootUPath = await physical.ConvertPathFromInternalAsync(repoDir, ct);
 
-        using var watcher = new VfsResourceWatcher(fsRegistry);
+        using var watcher = new ResourceWatcher(fsRegistry);
         using var accessPolicy = new WorkspaceAccessPolicy();
         using var pathVars = new PathVariableService(EmptySettings.Instance, fsRegistry, accessPolicy);
         using var workspace = await CreateTestWorkspaceAsync(fsRegistry, watcher, pathVars, accessPolicy);
 
         await MountInNewWorkspaceAsync(workspace, new ResourceUri(ResourceScheme.File, rootUPath), ct);
 
-        using var search = new WorkspaceFileSearchService(workspace, fsRegistry);
+        using var search = new WorkspaceSearchService(workspace, fsRegistry);
         var rejectedCompleted = Assert.IsType<WorkspaceSearchCompleted>((await search.SearchAsync("App", ct: ct)).Value);
         Assert.Empty(rejectedCompleted.Hits);
         var skipped = Assert.Single(rejectedCompleted.SkippedMounts);
@@ -167,7 +163,7 @@ public sealed class WorkspaceFileSearchTests : IDisposable
         await fs.WriteAllTextAsync("/root/ok.txt", "hi", ct);
         fsRegistry.Register(scheme, fs);
 
-        using var watcher = new VfsResourceWatcher(fsRegistry);
+        using var watcher = new ResourceWatcher(fsRegistry);
         using var accessPolicy = new WorkspaceAccessPolicy();
         using var pathVars = new PathVariableService(EmptySettings.Instance, fsRegistry, accessPolicy);
         using var workspace = await CreateTestWorkspaceAsync(fsRegistry, watcher, pathVars, accessPolicy);
@@ -224,11 +220,11 @@ public sealed class WorkspaceFileSearchTests : IDisposable
 
     private static async Task<WorkspaceService> CreateTestWorkspaceAsync(
         FileSystemRegistry fsRegistry,
-        VfsResourceWatcher watcher,
+        ResourceWatcher watcher,
         PathVariableService pathVars,
         WorkspaceAccessPolicy accessPolicy) =>
         new(
-            await Noqaro.Workbench.Home.AppHome.CreateAsync(new Zio.FileSystems.MemoryFileSystemAsync(), Zio.UPath.Root),
+            await AppHome.CreateAsync(new Zio.FileSystems.MemoryFileSystemAsync(), Zio.UPath.Root),
             fsRegistry,
             NullDocuments.Instance,
             AllowAllCloseGuard.Instance,

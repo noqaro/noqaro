@@ -5,7 +5,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Noqaro.Workbench.Runtime;
 
 namespace Noqaro.Workbench.Features.Terminal;
 
@@ -106,12 +105,12 @@ internal sealed partial class TerminalSurfaceView : UserControl
             switch (e.Key)
             {
                 case Key.C:
-                    CopyAsync(clearSelection: false).ObserveBackground();
+                    CopyAsync(clearSelection: false).ObserveUi();
                     e.Handled = true;
                     return;
 
                 case Key.V:
-                    PasteAsync().ObserveBackground();
+                    PasteAsync().ObserveUi();
                     e.Handled = true;
                     return;
 
@@ -129,7 +128,7 @@ internal sealed partial class TerminalSurfaceView : UserControl
 
         if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.C && vm.SmartCopy && TerminalHost.HasSelection)
         {
-            CopyAsync(clearSelection: true).ObserveBackground();
+            CopyAsync(clearSelection: true).ObserveUi();
             e.Handled = true;
         }
     }
@@ -156,10 +155,10 @@ internal sealed partial class TerminalSurfaceView : UserControl
     }
 
     private void OnCopyClick(object? sender, RoutedEventArgs e) =>
-        CopyAsync(clearSelection: false).ObserveBackground();
+        CopyAsync(clearSelection: false).ObserveUi();
 
     private void OnPasteClick(object? sender, RoutedEventArgs e) =>
-        PasteAsync().ObserveBackground();
+        PasteAsync().ObserveUi();
 
     private async Task CopyAsync(bool clearSelection)
     {

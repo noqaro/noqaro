@@ -1,7 +1,6 @@
 using System.Reflection;
-using Noqaro.Extensibility;
 
-namespace Noqaro.Workbench.Shell.Windowing;
+namespace Noqaro.Workbench.Bootstrap;
 
 internal sealed class WorkbenchProductInfoProvider
 {

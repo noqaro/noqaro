@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Collections.Frozen;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using R3;
+
 using Zio;
 using Zio.FileSystems;
 

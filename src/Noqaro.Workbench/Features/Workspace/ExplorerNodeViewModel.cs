@@ -1,7 +1,5 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Shell.Collections;
 using Zio;
@@ -105,8 +103,9 @@ internal sealed partial class ExplorerNodeViewModel : ViewModelBase
         OnPropertyChanged(nameof(ToolTipText));
     }
 
-    public string DegradedLabel => Mount.Resolution.Value switch
+    public string DegradedLabel => Mount.Resolution switch
     {
+        HostMountReady => string.Empty,
         HostMountConnectionRequired { State.Value: FileSystemDisconnected { RequiresInteraction: true } } =>
             _callbacks.FormatText(L10n.FsInteractionRequiredBadge),
         HostMountConnectionRequired =>
@@ -117,8 +116,7 @@ internal sealed partial class ExplorerNodeViewModel : ViewModelBase
             : _callbacks.FormatText(L10n.ExplorerDegradedMissingScheme, ("scheme", missing.Scheme.Value)),
         HostMountAmbiguousFileSystem => _callbacks.FormatText(L10n.FsAmbiguousBadge),
         HostMountTargetUnavailable => _callbacks.FormatText(L10n.ExplorerDegradedUnavailable),
-        HostMountConflict => _callbacks.FormatText(L10n.ExplorerDegradedConflict),
-        _ => string.Empty
+        HostMountConflict => _callbacks.FormatText(L10n.ExplorerDegradedConflict)
     };
 
     public string ToolTipText => IsPlaceholder
@@ -130,15 +128,15 @@ internal sealed partial class ExplorerNodeViewModel : ViewModelBase
         bool isMountRoot,
         UPath workspacePath,
         WorkspaceTreeStore callbacks) =>
-        mount.Resolution.Value switch
+        mount.Resolution switch
         {
             HostMountReady ready => isMountRoot ? $"{mount.Source} → {ready.ResolvedSource} ({mount.Mode})" : workspacePath.FullName,
-            HostMountConnectionRequired conn => conn.State.Value switch
+            HostMountConnectionRequired conn => conn.State switch
             {
                 FileSystemConnecting => callbacks.FormatText(L10n.FsConnecting),
                 FileSystemDisconnected { Reason: { Length: > 0 } reason } => reason,
                 FileSystemDisconnected { RequiresInteraction: true } => callbacks.FormatText(L10n.FsInteractionRequiredDescription, ("scheme", conn.Target.Scheme.Value)),
-                _ => callbacks.FormatText(L10n.FsDisconnectedDescription, ("scheme", conn.Target.Scheme.Value))
+                FileSystemDisconnected or FileSystemConnected => callbacks.FormatText(L10n.FsDisconnectedDescription, ("scheme", conn.Target.Scheme.Value))
             },
             HostMountUnresolvedVariables missingVars => callbacks.FormatText(
                 L10n.ExplorerTooltipUnresolvedVariable,
@@ -148,8 +146,7 @@ internal sealed partial class ExplorerNodeViewModel : ViewModelBase
                 : callbacks.FormatText(L10n.ExplorerTooltipInstallExtension, ("scheme", missing.Scheme.Value), ("source", mount.Source.ToString())),
             HostMountAmbiguousFileSystem amb => callbacks.FormatText(L10n.FsAmbiguousDescription, ("scheme", amb.Target.Scheme.Value)),
             HostMountTargetUnavailable unavailable => unavailable.Reason,
-            HostMountConflict conflict => conflict.Reason,
-            _ => workspacePath.GetName()
+            HostMountConflict conflict => conflict.Reason
         };
 
     [ObservableProperty]
@@ -194,7 +191,7 @@ internal sealed partial class ExplorerNodeViewModel : ViewModelBase
             return;
 
         if (value)
-            _callbacks.OnNodeExpandedAsync(this).ObserveBackground();
+            _callbacks.OnNodeExpandedAsync(this).ObserveUi();
         else
             _callbacks.OnNodeCollapsed(this);
     }

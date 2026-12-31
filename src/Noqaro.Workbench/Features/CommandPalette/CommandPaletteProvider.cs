@@ -1,9 +1,6 @@
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using R3;
 
 namespace Noqaro.Workbench.Features.CommandPalette;
@@ -87,16 +84,16 @@ internal sealed class CommandPaletteProvider : IPaletteProvider
     }
 
     private string ResolveScopeBadgeLabel(ContributionSnapshot snapshot, CommandScope scope, string fallback) =>
-        scope.Value switch
+        scope switch
         {
             EditorCommandScope(var editorId) when snapshot.TryGetEditor(editorId, out var editor) =>
-                _localization[editor.Descriptor.EditorName],
+                _localization[editor.Editor.EditorName],
             ViewTabCommandScope(var viewTabId) when snapshot.TryGetViewTab(viewTabId, out var viewTab) =>
-                _localization[viewTab.Entry.Title],
+                _localization[viewTab.Descriptor.Title],
             ToolWindowCommandScope(var twId) when snapshot.TryGetToolWindow(twId, out var tw) =>
-                _localization[tw.Entry.Title],
+                _localization[tw.Descriptor.Title],
             ContextualToolWindowCommandScope(var ctxId) when snapshot.TryGetContextualToolWindow(ctxId, out var ctx) =>
-                _localization[ctx.Entry.Title],
+                _localization[ctx.Descriptor.Title],
             _ => fallback
         };
 

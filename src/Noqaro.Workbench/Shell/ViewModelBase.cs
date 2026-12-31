@@ -1,9 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 
-namespace Noqaro.Workbench;
+namespace Noqaro.Workbench.Shell;
 
 public abstract class ViewModelBase : ObservableObject
 {

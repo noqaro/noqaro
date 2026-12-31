@@ -1,6 +1,3 @@
-using CsCheck;
-
-using Noqaro.Controls.Markdown.Layout;
 using Noqaro.Controls.Markdown.Markdig;
 using Xunit;
 

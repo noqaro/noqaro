@@ -3,9 +3,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 using Zio;
 
@@ -131,7 +128,7 @@ public sealed partial class ProblemsViewModel : ViewModelBase, IToolWindow, IDis
         if (_disposed || item is null || !item.Entry.Resource.IsInitialized)
             return;
 
-        _editors.OpenAsync(item.Entry.Resource).ObserveBackground();
+        _editors.OpenAsync(item.Entry.Resource).ObserveUi();
     }
 
     public async Task ApplyFixAsync(ProblemItemViewModel? item)

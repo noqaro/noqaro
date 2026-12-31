@@ -1,8 +1,6 @@
 using System.Collections.Immutable;
 using System.Security;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Workspace;
 using Zio;
 using Zio.FileSystems;
 
@@ -26,7 +24,7 @@ internal static class PathPickerDirectoryLoader
         CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        if (fileSystems.TryGet(scheme) is not { } fs)
+        if (fileSystems.Find(scheme) is not { } fs)
         {
             return new PathPickerListingFailed(
                 PathPickerErrorKind.UnknownScheme,

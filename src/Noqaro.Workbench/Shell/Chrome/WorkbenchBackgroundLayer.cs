@@ -3,10 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using Noqaro.Workbench.Chrome;
+
 using Noqaro.Extensibility;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Runtime;
 
 namespace Noqaro.Workbench.Shell.Chrome;
 
@@ -229,7 +227,7 @@ public sealed class WorkbenchBackgroundLayer : Control
 
         _requestedUri = validUri;
         var generation = Interlocked.Increment(ref _loadGeneration);
-        LoadBitmapAsync(fileSystems, validUri, generation).ObserveBackground();
+        LoadBitmapAsync(fileSystems, validUri, generation).ObserveUi();
     }
 
     private async Task LoadBitmapAsync(FileSystemRegistry fileSystems, ResourceUri uri, int generation)
@@ -276,7 +274,7 @@ public sealed class WorkbenchBackgroundLayer : Control
     {
         try
         {
-            if (fileSystems.TryGet(uri.Scheme) is not { } fs || !await fs.FileExistsAsync(uri.Path).ConfigureAwait(false))
+            if (fileSystems.Find(uri.Scheme) is not { } fs || !await fs.FileExistsAsync(uri.Path).ConfigureAwait(false))
                 return null;
 
             var length = await fs.GetFileLengthAsync(uri.Path).ConfigureAwait(false);

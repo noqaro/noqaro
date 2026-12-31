@@ -4,11 +4,8 @@ using Avalonia.Headless.XUnit;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Extensibility;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.Terminal;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
 using Xunit;
 
 namespace Noqaro.E2E.Tests.WorkbenchUser;
@@ -37,7 +34,7 @@ public sealed class TerminalSystemE2ETests
         var owner = new ExtensionId("test.viewtab.guard");
         var id = new ViewTabId(owner, "guarded");
         GuardedViewTab? createdVm = null;
-        wb.Get<Noqaro.Workbench.Localization.LocalizationService>().MountResources(
+        wb.Get<LocalizationService>().MountResources(
             owner,
             new Dictionary<string, string> { ["en"] = "default-guarded = Default Guarded" });
 
@@ -46,7 +43,7 @@ public sealed class TerminalSystemE2ETests
             ViewTabs =
             [
                 new ViewTabContributionItem(
-                    new ViewTabEntry(id, new ScopedLocalizationKey(owner, "default-guarded")),
+                    new ViewTabDescriptor(id, new ScopedLocalizationKey(owner, "default-guarded")),
                     typeof(GuardedViewTab),
                     ViewFactory: (_, ctx) =>
                     {
@@ -58,10 +55,10 @@ public sealed class TerminalSystemE2ETests
         });
 
         var viewTabs = wb.Get<IViewTabs>();
-        var viewTabsSvc = wb.Get<WorkbenchViewTabsService>();
+        var viewTabsSvc = wb.Get<ViewTabService>();
         using var ownerScoped = (IDisposable)viewTabsSvc.CreateScoped(owner);
         var scopedViewTabs = (IViewTabs)ownerScoped;
-        var tabHost = wb.Get<WorkbenchTabHost>();
+        var tabHost = wb.Get<TabHost>();
         var isOpen = viewTabs.ObserveOpen(id, "alpha");
         Assert.False(isOpen.CurrentValue);
         Assert.IsType<NoActiveViewTab>(scopedViewTabs.Active.CurrentValue.Value);

@@ -2,8 +2,6 @@ using System.Collections.Immutable;
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Chrome;
 using Noqaro.Workbench.Features.About;
 using Noqaro.Workbench.Features.Commands;
 using Noqaro.Workbench.Features.Diagnostics;
@@ -13,14 +11,14 @@ using Noqaro.Workbench.Features.FileAssociations;
 using Noqaro.Workbench.Features.Keymap;
 using Noqaro.Workbench.Features.Knowledge;
 using Noqaro.Workbench.Features.Logging;
-using Noqaro.Workbench.Features.Privacy;
 using Noqaro.Workbench.Features.Settings;
 using Noqaro.Workbench.Features.Terminal;
 using Noqaro.Workbench.Features.TextEditor;
 using Noqaro.Workbench.Features.Workspace;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Workbench.Shell.Windowing;
 
-namespace Noqaro.Workbench.Hosting;
+namespace Noqaro.Workbench.Bootstrap;
 
 [Extension(
     HostContract.WorkbenchOwnerId,
@@ -39,19 +37,19 @@ public sealed class WorkbenchExtension : NoqaroExtension
     public override void Configure(IExtensionApplicationBuilder builder)
     {
         builder
-            .AddSetting(WorkbenchSettings.KeyboardBindings)
-            .AddSetting(WorkbenchSettings.DocumentAssociations)
-            .AddSetting(WorkbenchSettings.FileSystemProviders)
-            .AddSetting(WorkbenchSettings.VaultAutoLockTimeout)
-            .AddSetting(WorkbenchSettings.DeveloperMode)
-            .AddSetting(WorkbenchSettings.ShowHiddenFiles)
-            .AddSetting(WorkbenchSettings.LargeFileWarningThresholdMb)
-            .AddSetting(WorkbenchSettings.WorkspaceExcludes)
-            .AddSetting(WorkbenchSettings.PathVariables)
-            .AddSetting(WorkbenchSettings.WorkspaceSearchMaxEntries)
+            .AddSetting(KernelSettings.KeyboardBindings)
+            .AddSetting(KernelSettings.DocumentAssociations)
+            .AddSetting(KernelSettings.FileSystemProviders)
+            .AddSetting(KernelSettings.VaultAutoLockTimeout)
+            .AddSetting(KernelSettings.DeveloperMode)
+            .AddSetting(KernelSettings.ShowHiddenFiles)
+            .AddSetting(KernelSettings.LargeFileWarningThresholdMb)
+            .AddSetting(KernelSettings.WorkspaceExcludes)
+            .AddSetting(KernelSettings.PathVariables)
+            .AddSetting(KernelSettings.WorkspaceSearchMaxEntries)
             .AddSetting(AppearanceSettings.Theme)
             .AddSetting(AppearanceSettings.ToolStripeLabels)
-            .AddSetting(AppearanceSettings.Language)
+            .AddSetting(KernelSettings.Language)
             .AddSetting(AppearanceSettings.Background)
             .AddSetting(LoggingSettings.MinimumLevel)
             .AddSetting(LoggingSettings.MaxFileSizeMb)
@@ -63,7 +61,7 @@ public sealed class WorkbenchExtension : NoqaroExtension
             .AddSetting(TerminalSettings.Scrollback)
             .AddSetting(TerminalSettings.SmartCopy)
             .AddSetting(TerminalSettings.InterceptWorkbenchShortcuts)
-            .AddSetting(KnowledgeSettings.PreferredLanguage)
+            .AddSetting(KernelSettings.KnowledgePreferredLanguage)
             .AddSetting(PrivacySettings.GlobalPrivacyControl)
             .AddSetting(TextEditorSettings.FontSize)
             .AddSetting(TextEditorSettings.LineHeight)

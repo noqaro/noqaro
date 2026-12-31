@@ -1,6 +1,4 @@
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell.Threading;
 
 namespace Noqaro.Workbench.Features.Terminal;
 
@@ -28,7 +26,7 @@ internal sealed class TerminalTabViewModel : IViewTab
             ui,
             localization,
             onTitleChanged: UpdateHeader,
-            onCloseRequested: () => _tab.CloseAsync().ObserveBackground());
+            onCloseRequested: () => _tab.CloseAsync().ObserveUi());
 
         UpdateHeader(Session.DisplayTitle);
         Session.Start();

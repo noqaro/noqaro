@@ -1,6 +1,5 @@
 using System.Collections.Frozen;
 using System.Text;
-using Noqaro.Text;
 
 namespace Noqaro.Controls.Editor.TreeSitter;
 

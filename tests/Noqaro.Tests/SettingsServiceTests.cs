@@ -1,14 +1,8 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Configuration;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.Features.Settings;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Localization;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Xunit;
 using Zio;
 
@@ -39,14 +33,12 @@ public sealed class SettingsServiceTests : IDisposable
         var owner = new ExtensionId("acme.persist");
         var fontSize = new Setting<int>(owner, "font-size", 14);
 
-        using var registry = new ContributionRegistry();
-        var catalog = new SettingsCatalog(registry);
         await using var home = new AppHome(_tempRoot);
-        using var storage = new FileConfigurationStorage(home);
-        using var settings = new SettingsService(catalog, storage, NullLogger<SettingsService>.Instance);
+        using var storage = new SettingsFileStore(home);
+        using var settings = new SettingsService(storage, NullLogger<SettingsService>.Instance);
         await settings.InitializeAsync(ct);
 
-        registry.Mount(owner, WithSetting(owner, fontSize));
+        settings.RegisterDefinitions([fontSize]);
 
         var observed = settings.Observe(fontSize);
         Assert.Equal(14, observed.CurrentValue);
@@ -56,8 +48,8 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.Equal(18, observed.CurrentValue);
 
         // Reload in a fresh SettingsService against the same AppHome
-        using var storage2 = new FileConfigurationStorage(home);
-        using var settings2 = new SettingsService(catalog, storage2, NullLogger<SettingsService>.Instance);
+        using var storage2 = new SettingsFileStore(home);
+        using var settings2 = new SettingsService(storage2, NullLogger<SettingsService>.Instance, [fontSize]);
         await settings2.InitializeAsync(ct);
         Assert.Equal(18, settings2.Get(fontSize));
     }
@@ -73,15 +65,10 @@ public sealed class SettingsServiceTests : IDisposable
         var settingA = new Setting<string>(ownerA, "key", "v1");
         var settingB = new Setting<string>(ownerB, "key", "b1");
 
-        using var registry = new ContributionRegistry();
-        var catalog = new SettingsCatalog(registry);
         await using var home = new AppHome(_tempRoot);
-        using var storage = new FileConfigurationStorage(home);
-        using var settings = new SettingsService(catalog, storage, NullLogger<SettingsService>.Instance);
+        using var storage = new SettingsFileStore(home);
+        using var settings = new SettingsService(storage, NullLogger<SettingsService>.Instance, [settingA, settingB]);
         await settings.InitializeAsync(ct);
-
-        registry.Mount(ownerA, WithSetting(ownerA, settingA));
-        registry.Mount(ownerB, WithSetting(ownerB, settingB));
 
         var scopedA = settings.CreateScoped(ownerA);
         Assert.Equal("v1", scopedA.Get(settingA));
@@ -106,24 +93,29 @@ public sealed class SettingsServiceTests : IDisposable
         var headlessSetting = new Setting<bool>(headlessOwner, "enabled", true);
 
         using var registry = new ContributionRegistry();
-        var catalog = new SettingsCatalog(registry);
         await using var home = new AppHome(_tempRoot);
-        using var storage = new FileConfigurationStorage(home);
-        using var settings = new SettingsService(catalog, storage, NullLogger<SettingsService>.Instance);
+        using var storage = new SettingsFileStore(home);
+        using var settings = new SettingsService(
+            storage,
+            NullLogger<SettingsService>.Instance,
+            [AppearanceSettings.Language, headlessSetting]);
         await settings.InitializeAsync(ct);
 
         registry.Mount(AppearanceSettings.Language.Id.Owner, WithSetting(AppearanceSettings.Language.Id.Owner, AppearanceSettings.Language));
         registry.Mount(headlessOwner, WithSetting(headlessOwner, headlessSetting));
 
-        using var l10n = new LocalizationService(settings, AppearanceSettings.Language, NullLogger<LocalizationService>.Instance);
-        l10n.Initialize();
+        using var l10n = new LocalizationService(NullLogger<LocalizationService>.Instance);
+        using var l10nSub = l10n.BindPreference(settings.Observe(AppearanceSettings.Language));
 
-        var manifests = new ExtensionStateStore();
         var product = Noqaro.Tests.Common.TestProduct.Default;
+        using var extensions = ExtensionRegistry.CreateOffline(
+            home,
+            typeof(SettingsViewModel).Assembly,
+            ExtensionContributions.Empty,
+            product);
 
         using var vm = new SettingsViewModel(
-            catalog,
-            manifests,
+            extensions,
             registry,
             l10n,
             ImmediateUiDispatcher.Instance,
@@ -133,7 +125,7 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.Empty(vm.FilteredRootNodes);
 
         // Machine UI state writes to AppHome.State/ui-state.json without touching AppHome.Config/settings.json
-        using (var uiState = await WorkbenchUiStateStore.CreateAsync(home, ct))
+        using (var uiState = await UiStateStore.CreateAsync(home, ct))
         {
             await uiState.SetRecentDirectoriesAsync([ResourceUri.Parse("file:///work/alpha")], ct);
             await uiState.SetCommandPaletteHistoryAsync(["open", "save"], ct);
@@ -146,7 +138,7 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.True(await home.State.FileExistsAsync(UPath.Root / "ui-state.json", TestContext.Current.CancellationToken));
         Assert.False(await home.Config.FileExistsAsync(UPath.Root / AppHomeLayout.SettingsFileName, TestContext.Current.CancellationToken));
 
-        using var reloadedUiState = await WorkbenchUiStateStore.CreateAsync(home, ct);
+        using var reloadedUiState = await UiStateStore.CreateAsync(home, ct);
         Assert.Single(reloadedUiState.RecentDirectories.CurrentValue, ResourceUri.Parse("file:///work/alpha"));
         Assert.Equal(["open", "save"], reloadedUiState.CommandPaletteHistory.CurrentValue);
         Assert.Equal(["noqaro.workbench/settings.open"], reloadedUiState.CommandPalettePinned.CurrentValue);

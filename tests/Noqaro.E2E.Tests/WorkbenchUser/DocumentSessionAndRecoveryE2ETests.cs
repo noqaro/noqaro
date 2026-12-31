@@ -3,11 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Editors;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Workspace;
 using Xunit;
 
 namespace Noqaro.E2E.Tests.WorkbenchUser;

@@ -4,14 +4,10 @@ using Microsoft.Extensions.Logging;
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
 using Noqaro.Jewel.Icons;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Shell;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Chrome;
-using Noqaro.Workbench.Workspace;
+using Noqaro.Workbench.Shell.Chrome;
 using R3;
 
-namespace Noqaro.Workbench.Editors;
+namespace Noqaro.Workbench.Features.Documents;
 
 public abstract partial class WorkbenchTab(
     ILocalization localization,
@@ -260,7 +256,7 @@ internal sealed class WorkbenchViewTabContext(
 public sealed partial class ViewTabItem : WorkbenchTab
 {
     private readonly WorkbenchViewTabContext _context;
-    private readonly ViewLifecycleSlot _lifecycleSlot;
+    private readonly ViewSlot _viewSlot;
     private readonly ScopedLocalizationKey _titleKey;
     private readonly IconSource _defaultIcon;
     private readonly IUiDispatcher _ui;
@@ -301,7 +297,7 @@ public sealed partial class ViewTabItem : WorkbenchTab
             : _defaultIcon;
         _iconKey = WorkbenchIcons.ResolveIconKey(_icon);
 
-        _lifecycleSlot = new ViewLifecycleSlot(
+        _viewSlot = new ViewSlot(
             viewActivation,
             ownedCts: null,
             closedToken: context.Closed,
@@ -313,7 +309,7 @@ public sealed partial class ViewTabItem : WorkbenchTab
             },
             slotId: string.IsNullOrEmpty(instanceKey) ? id.Value : $"{id.Value}:{instanceKey}",
             logger: logger);
-        _currentControl = _lifecycleSlot.CurrentView;
+        _currentControl = _viewSlot.CurrentView;
 
         _localeSubscription = localization.Culture.Skip(1).Subscribe(
             ui.OnUi<System.Globalization.CultureInfo>(_ =>
@@ -334,7 +330,7 @@ public sealed partial class ViewTabItem : WorkbenchTab
 
     public ViewTabId Id { get; }
     public string InstanceKey { get; }
-    internal object ViewModel => _lifecycleSlot.ViewModel;
+    internal object ViewModel => _viewSlot.ViewModel;
 
     public override string Title => _title;
     public override string ResourceAddress =>
@@ -383,7 +379,7 @@ public sealed partial class ViewTabItem : WorkbenchTab
     internal override EditorContextFlags DeriveContextFlags() => default;
 
     internal override Task<bool> CanCloseAsync() =>
-        _lifecycleSlot.CanCloseAsync();
+        _viewSlot.CanCloseAsync();
 
     internal override async Task CloseAsync()
     {
@@ -391,7 +387,7 @@ public sealed partial class ViewTabItem : WorkbenchTab
         try
         {
             _context.ClosedCts.Cancel();
-            await _lifecycleSlot.DisposeAsync();
+            await _viewSlot.DisposeAsync();
         }
         finally
         {

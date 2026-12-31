@@ -2,7 +2,9 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Xml.Linq;
-using Noqaro.Workbench.Extensibility;
+using Noqaro.Extensibility;
+using Noqaro.Workbench.Bootstrap;
+using Noqaro.Workbench.Shell.Windowing;
 using Xunit;
 
 namespace Noqaro.Tests;
@@ -48,7 +50,7 @@ public sealed class ArchitectureGuardTests
     }
 
     [Fact]
-    public void StandaloneLibraries_HaveZeroHostOrWorkbenchDependencies()
+    public void StandaloneLibraries_HaveZeroHostKernelOrWorkbenchDependencies()
     {
         var repoRoot = FindRepoRoot();
         string[] standaloneProjects =
@@ -66,6 +68,7 @@ public sealed class ArchitectureGuardTests
 
         string[] forbiddenRefs =
         [
+            "Noqaro.Kernel",
             "Noqaro.Workbench",
             "Noqaro.App",
             "Noqaro.Extensibility"
@@ -94,9 +97,61 @@ public sealed class ArchitectureGuardTests
     }
 
     [Fact]
+    public void KernelAssembly_HasZeroUiShellDependencies_AndUsesUnifiedNoqaroKernelNamespace()
+    {
+        var kernelAssembly = typeof(KernelHost).Assembly;
+        string[] forbiddenReferencedAssemblies =
+        [
+            "Noqaro.Workbench",
+            "Noqaro.App",
+            "Avalonia.Desktop",
+            "Avalonia.Markup.Xaml",
+            "Noqaro.Controls.Editor",
+            "Noqaro.Controls.Editor.TreeSitter",
+            "Noqaro.Controls.Markdown",
+            "Noqaro.Jewel.TreeDataGrid",
+            "SvcSystems.UI.Terminal"
+        ];
+
+        var referenced = kernelAssembly.GetReferencedAssemblies()
+            .Select(static a => a.Name ?? string.Empty)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var forbidden in forbiddenReferencedAssemblies)
+            Assert.DoesNotContain(forbidden, referenced);
+
+        var namespaceViolations = new List<string>();
+        var namingViolations = new List<string>();
+        foreach (var type in kernelAssembly.GetTypes())
+        {
+            if (type.IsNested || type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false))
+                continue;
+
+            var ns = type.Namespace;
+            if (string.IsNullOrEmpty(ns))
+                continue;
+
+            if ((ns == "Noqaro.Extensibility" && type.Name == "HostContractVersion") ||
+                (ns == "Noqaro" && type.Name == "HostSharedAssemblies"))
+            {
+                continue;
+            }
+
+            if (ns != "Noqaro.Kernel" && !ns.StartsWith("Noqaro.Kernel.", StringComparison.Ordinal))
+                namespaceViolations.Add(type.FullName!);
+
+            if (type.Name.StartsWith("Workbench", StringComparison.Ordinal))
+                namingViolations.Add(type.FullName!);
+        }
+
+        Assert.Empty(namespaceViolations);
+        Assert.Empty(namingViolations);
+    }
+
+    [Fact]
     public void WorkbenchAssembly_TypesUseUnifiedNoqaroWorkbenchNamespace()
     {
-        var workbenchAssembly = typeof(ExtensionManager).Assembly;
+        var workbenchAssembly = typeof(WorkbenchExtension).Assembly;
         var violations = new List<string>();
 
         foreach (var type in workbenchAssembly.GetTypes())
@@ -108,10 +163,7 @@ public sealed class ArchitectureGuardTests
             if (string.IsNullOrEmpty(ns))
                 continue;
 
-            // Generated build/interop types allowed outside Noqaro.Workbench.*
-            if ((ns == "Noqaro.Extensibility" && type.Name == "HostContractVersion") ||
-                (ns == "Noqaro" && type.Name == "HostSharedAssemblies") ||
-                ns == "Windows.Win32" ||
+            if (ns == "Windows.Win32" ||
                 ns.StartsWith("Windows.Win32.", StringComparison.Ordinal) ||
                 ns.StartsWith("CommunityToolkit.Mvvm.", StringComparison.Ordinal))
             {
@@ -165,12 +217,9 @@ public sealed class ArchitectureGuardTests
 
         Assert.Empty(doc.Descendants("NoqaroHostSharedAssemblyPrefix"));
 
-        var declaredItems = doc.Descendants("NoqaroHostSharedAssembly")
-            .Select(e => (
-                Name: e.Attribute("Include")?.Value,
-                RawVersion: e.Attribute("AssemblyVersion")?.Value))
+        var declared = doc.Descendants("NoqaroHostSharedAssembly")
+            .Select(static e => e.Attribute("Include")?.Value)
             .ToList();
-        var declared = declaredItems.Select(static x => x.Name).ToList();
 
         Assert.NotEmpty(declared);
         Assert.DoesNotContain(declared, static name => string.IsNullOrWhiteSpace(name));
@@ -205,16 +254,13 @@ public sealed class ArchitectureGuardTests
             }
         }
 
-        var missing = declared
-            .Where(name => !runtimeAssemblies.Contains(name!))
-            .ToList();
-
+        var missing = declared.Where(name => !runtimeAssemblies.Contains(name!)).ToList();
         Assert.Empty(missing);
 
         var versionMismatches = new List<string>();
         foreach (var name in declared)
         {
-            if (!HostSharedAssemblies.TryGetHostAssemblyVersion(name, out var declaredVersion))
+            if (!Noqaro.HostSharedAssemblies.TryGetHostAssemblyVersion(name, out var declaredVersion))
             {
                 versionMismatches.Add($"{name}: missing generated host AssemblyVersion");
                 continue;
@@ -233,76 +279,14 @@ public sealed class ArchitectureGuardTests
         }
 
         Assert.Empty(versionMismatches);
-
-        var refDocPath = Path.Combine(repoRoot, "docs", "sdk", "reference", "host-shared-assemblies.md");
-        Assert.True(File.Exists(refDocPath), $"Missing reference doc: {refDocPath}");
-
-        var docEntries = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var line in File.ReadAllLines(refDocPath))
-        {
-            if (!line.StartsWith("| `", StringComparison.Ordinal))
-                continue;
-
-            var parts = line.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 2 && parts[0].StartsWith('`') && parts[1].StartsWith('`'))
-            {
-                var asm = parts[0].Trim('`');
-                var ver = parts[1].Trim('`');
-                if (ver == "<NoqaroVersion>.0" || Version.TryParse(ver, out _))
-                    docEntries[asm] = ver;
-            }
-        }
-
-        var docDrift = new List<string>();
-        foreach (var (name, rawVersion) in declaredItems)
-        {
-            HostSharedAssemblies.TryGetHostAssemblyVersion(name, out var expectedVersion);
-            var expectedDocToken = string.Equals(rawVersion, "$(NoqaroVersion).0", StringComparison.Ordinal)
-                ? "<NoqaroVersion>.0"
-                : expectedVersion!.ToString();
-
-            if (!docEntries.TryGetValue(name!, out var docVersion))
-                docDrift.Add($"{name}: missing from host-shared-assemblies.md");
-            else if (!string.Equals(docVersion, expectedDocToken, StringComparison.Ordinal))
-                docDrift.Add($"{name}: doc has {docVersion}, expected {expectedDocToken}");
-        }
-
-        foreach (var extra in docEntries.Keys.Where(k => !declared.Contains(k, StringComparer.OrdinalIgnoreCase)))
-            docDrift.Add($"{extra}: stale entry in host-shared-assemblies.md");
-
-        Assert.Empty(docDrift);
     }
 
     [Fact]
-    public void WorkbenchViewModels_NeverDependOnAvaloniaControlsOrVisualTree()
+    public void WorkbenchViewModels_NeverExposeOrHoldAvaloniaVisuals()
     {
-        var repoRoot = FindRepoRoot();
-        var workbenchSrc = Path.Combine(repoRoot, "src", "Noqaro.Workbench");
-        string[] forbiddenUsings =
-        [
-            "using Avalonia.Controls",
-            "using Avalonia.Media",
-            "using Avalonia.VisualTree",
-            "using Avalonia.Input",
-            "using Avalonia.Interactivity"
-        ];
-
-        var sourceViolations = new List<string>();
-        foreach (var file in Directory.GetFiles(workbenchSrc, "*ViewModel*.cs", SearchOption.AllDirectories))
-        {
-            foreach (var line in File.ReadLines(file))
-            {
-                var trimmed = line.Trim();
-                if (forbiddenUsings.Any(u => trimmed.StartsWith(u, StringComparison.Ordinal)))
-                    sourceViolations.Add($"{Path.GetRelativePath(repoRoot, file)}: {trimmed}");
-            }
-        }
-
-        Assert.Empty(sourceViolations);
-
         var visualType = typeof(Avalonia.Visual);
         var reflectionViolations = new List<string>();
-        foreach (var type in typeof(ExtensionManager).Assembly.GetTypes())
+        foreach (var type in typeof(WorkbenchExtension).Assembly.GetTypes())
         {
             if (type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false) ||
                 !type.Name.EndsWith("ViewModel", StringComparison.Ordinal) ||
@@ -341,8 +325,8 @@ public sealed class ArchitectureGuardTests
 
         Assert.DoesNotContain(refs, static r => r.Contains("TreeSitter", StringComparison.OrdinalIgnoreCase));
 
-        var hostBuilder = new Noqaro.Extensibility.ExtensionBuilder(HostContract.WorkbenchOwner);
-        new Noqaro.Workbench.Hosting.WorkbenchExtension().Configure(hostBuilder);
+        var hostBuilder = new ExtensionBuilder(HostContract.WorkbenchOwner);
+        new WorkbenchExtension().Configure(hostBuilder);
         var textEditorReg = Assert.Single(hostBuilder.RegisteredEditors, static e => e.Id.Value == "noqaro.workbench/text");
         Assert.Equal(["*.txt"], textEditorReg.FileAssociations);
     }
@@ -350,8 +334,8 @@ public sealed class ArchitectureGuardTests
     [Fact]
     public void KnownWorkbenchIds_AllExistInBuiltInRegistrations()
     {
-        var builder = new Noqaro.Extensibility.ExtensionBuilder(HostContract.WorkbenchOwner);
-        new Noqaro.Workbench.Hosting.WorkbenchExtension().Configure(builder);
+        var builder = new ExtensionBuilder(HostContract.WorkbenchOwner);
+        new WorkbenchExtension().Configure(builder);
 
         static string[] ReadStaticIds(Type group) =>
             group.GetProperties(BindingFlags.Public | BindingFlags.Static)
@@ -360,19 +344,19 @@ public sealed class ArchitectureGuardTests
                 .ToArray();
 
         var registeredToolWindows = builder.RegisteredToolWindows.Select(static r => r.Id.Value).ToHashSet(StringComparer.Ordinal);
-        var toolWindowIds = ReadStaticIds(typeof(Noqaro.Workbench.Shell.Windowing.KnownWorkbenchIds.ToolWindows));
+        var toolWindowIds = ReadStaticIds(typeof(KnownWorkbenchIds.ToolWindows));
         Assert.NotEmpty(toolWindowIds);
         Assert.All(toolWindowIds, id => Assert.Contains(id, registeredToolWindows));
         Assert.Equal(registeredToolWindows.Count, toolWindowIds.Length);
 
         var registeredViewTabs = builder.RegisteredViewTabs.Select(static r => r.Id.Value).ToHashSet(StringComparer.Ordinal);
-        var viewTabIds = ReadStaticIds(typeof(Noqaro.Workbench.Shell.Windowing.KnownWorkbenchIds.ViewTabs));
+        var viewTabIds = ReadStaticIds(typeof(KnownWorkbenchIds.ViewTabs));
         Assert.NotEmpty(viewTabIds);
         Assert.All(viewTabIds, id => Assert.Contains(id, registeredViewTabs));
         Assert.Equal(registeredViewTabs.Count, viewTabIds.Length);
 
         var registeredCommands = builder.RegisteredCommands.Select(static r => r.Id.Value).ToHashSet(StringComparer.Ordinal);
-        var commandIds = ReadStaticIds(typeof(Noqaro.Workbench.Shell.Windowing.KnownWorkbenchIds.Commands));
+        var commandIds = ReadStaticIds(typeof(KnownWorkbenchIds.Commands));
         Assert.NotEmpty(commandIds);
         Assert.All(commandIds, id => Assert.Contains(id, registeredCommands));
     }

@@ -1,18 +1,11 @@
-using System.Security.Cryptography;
+using Noqaro.Kernel.Activation;
+
 using Avalonia.Headless.XUnit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
-using Noqaro.Workbench.Activation;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Secrets;
-using Noqaro.Workbench.Settings;
 using Noqaro.E2E.Tests.Harness;
-using Noqaro.Workbench.Features.Terminal;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Platform;
+
 using R3;
-using Noqaro.Workbench.Platform.Activation;
-using Noqaro.Workbench.Platform.Windows.Activation;
 using Noqaro.Extensibility;
 using Xunit;
 
@@ -23,17 +16,22 @@ public sealed class PlatformInteropE2ETests : IDisposable
     private readonly string _sandboxRoot = Path.Combine(Path.GetTempPath(), $"noqaro-platform-{Guid.NewGuid():N}");
 
     [Fact]
-    public void AddNoqaroPlatform_RegistersPlatformServices()
+    public async Task AddNoqaroKernel_BuildsAndValidatesHeadlessContainerWithoutWorkbench()
     {
         var services = new ServiceCollection();
-        services.AddSingleton(Noqaro.Tests.Common.TestProduct.Default);
-        services.AddSingleton(_ => new AppHome(Path.Combine(_sandboxRoot, "platform-home")));
-        services.AddNoqaroPlatform();
-        using var provider = services.BuildServiceProvider();
+        await using var home = new AppHome(Path.Combine(_sandboxRoot, "headless-home"));
+        services.AddSingleton(home);
+        services.AddNoqaroKernel(new KernelOptions(Noqaro.Tests.Common.TestProduct.Default));
+        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
 
-        Assert.NotNull(provider.GetRequiredService<IUriProtocolRegistrar>());
-        Assert.NotNull(provider.GetRequiredService<IShellContextMenuRegistrar>());
-        Assert.NotNull(provider.GetRequiredService<TerminalLauncher>());
+        Assert.NotNull(provider.GetRequiredService<IProtocolRegistrar>());
+        Assert.NotNull(provider.GetRequiredService<IContextMenuRegistrar>());
+        Assert.NotNull(provider.GetRequiredService<ExtensionService>());
+        Assert.NotNull(provider.GetRequiredService<ServiceBroker>());
     }
 
     [AvaloniaFact]
@@ -48,7 +46,7 @@ public sealed class PlatformInteropE2ETests : IDisposable
         wb.SecretPrompt.CreateMasterPasswordHandler = () => (masterPassword, "苍山负雪");
         wb.SecretPrompt.UnlockAttemptHandler = _ => new VaultUnlockAttempt(masterPassword, UsedPin: false);
 
-        var vault = wb.Get<EnvelopeSecretVault>();
+        var vault = wb.Get<SecretVault>();
         var extId = new ExtensionId("acme.vault");
         var key1 = new SecretKey("token");
         var key2 = new SecretKey("second-token");
@@ -78,7 +76,7 @@ public sealed class PlatformInteropE2ETests : IDisposable
 
         // 5 consecutive wrong PIN attempts revoke PIN and fall back to Master Password
         wb.SecretPrompt.UnlockAttemptHandler = _ => new VaultUnlockAttempt("000000", UsedPin: true);
-        for (var i = 0; i < VaultFormatSpec.MaxPinFailedAttempts; i++)
+        for (var i = 0; i < VaultSpec.MaxPinFailedAttempts; i++)
         {
             var attempt = await vault.GetForExtensionAsync(extId, key1, SecretAccessMode.Interactive, ct);
             Assert.IsType<SecretVaultLocked>(attempt.Value);
@@ -113,11 +111,11 @@ public sealed class PlatformInteropE2ETests : IDisposable
         var ct = TestContext.Current.CancellationToken;
         var homeDir = Path.Combine(_sandboxRoot, "home");
 
-        var primaryResult = await SingleInstanceActivationBridge.TryAcquireOrForwardAsync(
+        var primaryResult = await SingleInstanceChannel.TryAcquireOrForwardAsync(
             homeDir,
             Noqaro.Tests.Common.TestProduct.Default,
             cancellationToken: ct);
-        var primary = Assert.IsType<PrimaryAcquired>(primaryResult.Value).Bridge;
+        var primary = Assert.IsType<PrimaryAcquired>(primaryResult.Value).Channel;
 
         await using (primary)
         {
@@ -133,7 +131,7 @@ public sealed class PlatformInteropE2ETests : IDisposable
                 }
             });
 
-            var focusForward = await SingleInstanceActivationBridge.TryAcquireOrForwardAsync(
+            var focusForward = await SingleInstanceChannel.TryAcquireOrForwardAsync(
                 homeDir,
                 Noqaro.Tests.Common.TestProduct.Default,
                 targets: [],
@@ -145,7 +143,7 @@ public sealed class PlatformInteropE2ETests : IDisposable
                 "noqaro://extensions/install?uri=file:/mnt/c/pkg/hello.noqaro-ext",
                 "C:\\workspace\\notes.txt"
             ];
-            var targetsForward = await SingleInstanceActivationBridge.TryAcquireOrForwardAsync(
+            var targetsForward = await SingleInstanceChannel.TryAcquireOrForwardAsync(
                 homeDir,
                 Noqaro.Tests.Common.TestProduct.Default,
                 expectedTargets,
@@ -168,7 +166,7 @@ public sealed class PlatformInteropE2ETests : IDisposable
 
         var testRoot = $@"Software\NoqaroTests\{Guid.NewGuid():N}";
         var classesSubKey = $@"{testRoot}\Classes";
-        var registrar = new WindowsUriProtocolRegistrar("\"C:\\Fake\\Noqaro.exe\" \"%1\"", Noqaro.Tests.Common.TestProduct.Default, classesSubKey);
+        var registrar = new WindowsProtocolRegistrar("\"C:\\Fake\\Noqaro.exe\" \"%1\"", Noqaro.Tests.Common.TestProduct.Default, classesSubKey);
 
         try
         {
@@ -202,9 +200,9 @@ public sealed class PlatformInteropE2ETests : IDisposable
         var testRoot = $@"Software\NoqaroTests\{Guid.NewGuid():N}";
         var classesSubKey = $@"{testRoot}\Classes";
         var fileCmd = "\"C:\\Fake\\Noqaro.exe\" \"%1\"";
-        Assert.Equal("\"C:\\Fake\\Noqaro.exe\",0", ShellContextMenuRegistration.ResolveIconSpec(fileCmd));
+        Assert.Equal("\"C:\\Fake\\Noqaro.exe\",0", ContextMenuRegistration.ResolveIconSpec(fileCmd));
 
-        var registrar = new WindowsShellContextMenuRegistrar(
+        var registrar = new WindowsContextMenuRegistrar(
             Noqaro.Tests.Common.TestProduct.Default,
             fileCmd,
             "\"C:\\Fake\\Noqaro.exe\",0",
@@ -217,13 +215,13 @@ public sealed class PlatformInteropE2ETests : IDisposable
             Assert.False(before.IsFileRegistered);
             Assert.False(before.HasOutdatedPath);
 
-            Assert.IsType<ShellContextMenuUpdated>(registrar.SetFileMenu(true, "Open with Noqaro").Value);
+            Assert.IsType<ContextMenuUpdated>(registrar.SetFileMenu(true, "Open with Noqaro").Value);
             var afterFile = registrar.GetStatus();
             Assert.True(afterFile.IsFileRegistered);
             Assert.False(afterFile.HasOutdatedPath);
 
             // Simulate executable moving to a new path -> HasOutdatedPath becomes true
-            var movedRegistrar = new WindowsShellContextMenuRegistrar(
+            var movedRegistrar = new WindowsContextMenuRegistrar(
                 Noqaro.Tests.Common.TestProduct.Default,
                 "\"D:\\Moved\\Noqaro.exe\" \"%1\"",
                 "\"D:\\Moved\\Noqaro.exe\",0",
@@ -233,7 +231,7 @@ public sealed class PlatformInteropE2ETests : IDisposable
             Assert.True(movedStatus.HasOutdatedPath);
 
             // Unregister cleanly
-            Assert.IsType<ShellContextMenuUpdated>(movedRegistrar.SetFileMenu(false, "Open with Noqaro").Value);
+            Assert.IsType<ContextMenuUpdated>(movedRegistrar.SetFileMenu(false, "Open with Noqaro").Value);
             var afterRemove = movedRegistrar.GetStatus();
             Assert.False(afterRemove.IsFileRegistered);
             Assert.False(afterRemove.HasOutdatedPath);

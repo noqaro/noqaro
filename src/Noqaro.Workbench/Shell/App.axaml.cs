@@ -7,12 +7,10 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Chrome;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Bootstrap;
-using Noqaro.Workbench.Shell.Localization;
-using Noqaro.Workbench.Shell.Threading;
+using Noqaro.Workbench.Shell.Chrome;
+using Noqaro.Workbench.Features.Localization;
 using R3;
 
 namespace Noqaro.Workbench;
@@ -39,11 +37,22 @@ public partial class App : Avalonia.Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            StartWorkbenchAsync(desktop).ObserveBackground(
-                ex => Trace.TraceError($"Workbench startup failed: {ex}"));
+            _ = RunStartupAsync(desktop);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private async Task RunStartupAsync(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        try
+        {
+            await StartWorkbenchAsync(desktop);
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError($"Workbench startup failed: {ex}");
+        }
     }
 
     private async Task StartWorkbenchAsync(IClassicDesktopStyleApplicationLifetime desktop)
@@ -53,12 +62,12 @@ public partial class App : Avalonia.Application
         var launchOptions = startup.Options;
         var product = launchOptions.Product;
         var homePath = startup.HomePath;
-        var bridge = startup.Bridge;
+        var channel = startup.Channel;
         var splashStart = Stopwatch.GetTimestamp();
         var splashStrings = SplashStrings.ForLocale(WorkbenchLocales.ResolveEarlyLocaleTag(homePath));
         WorkbenchSplashWindow? splashWindow = null;
         WorkbenchRuntimeHost? runtimeHost = null;
-        ActivationCoordinator? activation = null;
+        ActivationService? activation = null;
         IDisposable? appearance = null;
 
         void ReportProgress(string message, double progress)
@@ -68,7 +77,6 @@ public partial class App : Avalonia.Application
 
         try
         {
-            // Kick off background host preparation immediately so it overlaps with first-window splash creation.
             var bgTask = WorkbenchRuntimeHost.PrepareBackgroundAsync(
                 homePath,
                 launchOptions,
@@ -77,7 +85,6 @@ public partial class App : Avalonia.Application
                 cancellationToken: CancellationToken.None);
 
             splashWindow = ShowSplash(product, splashStrings.Starting, launchOptions.WindowIconFactory?.Invoke());
-            // Let the splash commit its first rendered frame while bgTask runs in parallel on the thread pool.
             await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Render);
             var splashMs = Stopwatch.GetElapsedTime(splashStart).TotalMilliseconds;
 
@@ -108,12 +115,12 @@ public partial class App : Avalonia.Application
                     }));
 
             var restoreCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            activation = ActivationCoordinator.Start(
+            activation = ActivationService.Start(
                 runtimeHost.MainWindow,
                 runtimeHost.Services,
                 this,
                 startup.InitialTargets,
-                bridge,
+                channel,
                 splashWindow,
                 logger,
                 restoreCompleted.Task);
@@ -136,6 +143,10 @@ public partial class App : Avalonia.Application
                     if (restartRequested)
                         startup.ApproveRestart();
                 }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Workbench shutdown failed.");
+                }
                 finally
                 {
                     desktop.Shutdown(0);
@@ -145,9 +156,7 @@ public partial class App : Avalonia.Application
             void OnMainWindowClosed(object? sender, EventArgs e)
             {
                 mainWindowClosed = true;
-                Dispatcher.UIThread.Post(() =>
-                    ShutdownSessionAsync().ObserveBackground(
-                        ex => logger.LogError(ex, "Workbench shutdown failed.")));
+                Dispatcher.UIThread.Post(() => _ = ShutdownSessionAsync());
             }
 
             mainWindow.Closed += OnMainWindowClosed;
@@ -164,9 +173,7 @@ public partial class App : Avalonia.Application
                     return;
                 }
 
-                Dispatcher.UIThread.Post(() =>
-                    ShutdownSessionAsync().ObserveBackground(
-                        ex => logger.LogError(ex, "Workbench shutdown failed.")));
+                Dispatcher.UIThread.Post(() => _ = ShutdownSessionAsync());
             };
 
             desktop.MainWindow = mainWindow;
@@ -208,8 +215,8 @@ public partial class App : Avalonia.Application
             appearance?.Dispose();
             if (activation is not null)
                 await activation.DisposeAsync().ConfigureAwait(false);
-            else if (bridge is not null)
-                await bridge.DisposeAsync().ConfigureAwait(false);
+            else if (channel is not null)
+                await channel.DisposeAsync().ConfigureAwait(false);
 
             if (runtimeHost is not null)
                 await runtimeHost.DisposeAsync().ConfigureAwait(false);

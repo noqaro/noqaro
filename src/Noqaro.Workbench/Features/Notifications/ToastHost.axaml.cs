@@ -3,7 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
-namespace Noqaro.Workbench.Shell.Notifications;
+namespace Noqaro.Workbench.Features.Notifications;
 
 public partial class ToastHost : UserControl
 {

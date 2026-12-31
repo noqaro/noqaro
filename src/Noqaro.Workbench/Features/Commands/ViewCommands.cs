@@ -1,9 +1,8 @@
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Shell;
 using Noqaro.Workbench.Shell.ToolWindows;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 
 namespace Noqaro.Workbench.Features.Commands;
 

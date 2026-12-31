@@ -280,7 +280,7 @@ internal sealed class DocumentSlotContext<TContent>(
 
     public void SetTitle(LocalizedText title)
     {
-        switch (title.Value)
+        switch (title)
         {
             case LocalizationKey key:
                 if (!key.IsInitialized)
@@ -291,7 +291,7 @@ internal sealed class DocumentSlotContext<TContent>(
                 ArgumentException.ThrowIfNullOrWhiteSpace(s, nameof(title));
                 callbacks.SetTitle(s.Trim());
                 break;
-            default:
+            case null:
                 throw new ArgumentException("Title must not be empty.", nameof(title));
         }
     }

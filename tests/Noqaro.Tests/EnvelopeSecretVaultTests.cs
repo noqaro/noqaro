@@ -1,8 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Secrets;
 using Xunit;
 using Zio;
 using Zio.FileSystems;
@@ -13,7 +11,7 @@ public sealed class EnvelopeSecretVaultTests
 {
     private const int FastKdfIterations = 1_000;
 
-    private sealed class StubPromptPort : ISecretPromptPort
+    private sealed class StubPromptPort : ISecretPrompts
     {
         public Func<SecretInputPromptContext, string?> SecretHandler { get; set; } = _ => "prompted-secret";
         public Func<(string MasterPassword, string AntiPhishingPhrase)?> CreateMasterPasswordHandler { get; set; } =
@@ -89,7 +87,7 @@ public sealed class EnvelopeSecretVaultTests
         var ct = TestContext.Current.CancellationToken;
         await using var home = await CreateInMemoryHomeAsync();
         var prompt = new StubPromptPort();
-        using var vault = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
+        using var vault = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
 
         var owner = new ExtensionId("acme.alpha");
         var key = new SecretKey("api-token");
@@ -112,7 +110,7 @@ public sealed class EnvelopeSecretVaultTests
         var ct = TestContext.Current.CancellationToken;
         await using var home = await CreateInMemoryHomeAsync();
         var prompt = new StubPromptPort();
-        using var vault = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
+        using var vault = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
 
         var owner = new ExtensionId("acme.alpha");
         var key = new SecretKey("api-token");
@@ -158,7 +156,7 @@ public sealed class EnvelopeSecretVaultTests
         var ct = TestContext.Current.CancellationToken;
         await using var home = await CreateInMemoryHomeAsync();
         var prompt = new StubPromptPort();
-        using var vault = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
+        using var vault = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
 
         var owner = new ExtensionId("acme.tamper");
         var key = new SecretKey("token");
@@ -166,7 +164,7 @@ public sealed class EnvelopeSecretVaultTests
         Assert.IsType<SecretStored>((await vault.SetForExtensionAsync(owner, key, "integrity-value", null, ct)).Value);
 
         var catalogPath = await home.Data
-            .EnumerateFilesAsync((UPath)"/.vault", $"*{VaultFormatSpec.CatalogFileExtension}", ct)
+            .EnumerateFilesAsync((UPath)"/.vault", $"*{VaultSpec.CatalogFileExtension}", ct)
             .SingleAsync(ct);
         var bytes = await home.Data.ReadAllBytesAsync(catalogPath, ct);
         bytes[^1] ^= 0xFF;
@@ -182,21 +180,21 @@ public sealed class EnvelopeSecretVaultTests
         var ct = TestContext.Current.CancellationToken;
         await using var home = await CreateInMemoryHomeAsync();
         var prompt = new StubPromptPort();
-        using var vault = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
+        using var vault = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.False(VaultFormatSpec.IsValidAntiPhishingPhrase(""));
-        Assert.False(VaultFormatSpec.IsValidAntiPhishingPhrase("123456789"));
-        Assert.False(VaultFormatSpec.IsValidAntiPhishingPhrase("hello world"));
-        Assert.False(VaultFormatSpec.IsValidAntiPhishingPhrase("abc!"));
-        Assert.True(VaultFormatSpec.IsValidAntiPhishingPhrase("苍山负雪"));
-        Assert.True(VaultFormatSpec.IsValidAntiPhishingPhrase("NQR2026"));
+        Assert.False(VaultSpec.IsValidAntiPhishingPhrase(""));
+        Assert.False(VaultSpec.IsValidAntiPhishingPhrase("123456789"));
+        Assert.False(VaultSpec.IsValidAntiPhishingPhrase("hello world"));
+        Assert.False(VaultSpec.IsValidAntiPhishingPhrase("abc!"));
+        Assert.True(VaultSpec.IsValidAntiPhishingPhrase("苍山负雪"));
+        Assert.True(VaultSpec.IsValidAntiPhishingPhrase("NQR2026"));
 
         Assert.False(await vault.InitializeWithMasterPasswordAsync("master-pass-1234", "bad phrase!", ct));
         Assert.True(await vault.InitializeWithMasterPasswordAsync("master-pass-1234", "苍山负雪", ct));
         Assert.Equal("苍山负雪", vault.AntiPhishingPhrase);
 
         // Cold restart preserves AntiPhishingPhrase while Locked so Unlock sheet can display it
-        using var restarted = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: ct);
+        using var restarted = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: ct);
         Assert.Equal(SecretVaultState.Locked, restarted.State.CurrentValue);
         Assert.Equal("苍山负雪", restarted.AntiPhishingPhrase);
 
@@ -214,7 +212,7 @@ public sealed class EnvelopeSecretVaultTests
         var ct = TestContext.Current.CancellationToken;
         await using var home = await CreateInMemoryHomeAsync();
         var prompt = new StubPromptPort();
-        using var vault = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
+        using var vault = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
 
         var owner = new ExtensionId("acme.concurrent");
         var key = new SecretKey("token");
@@ -231,7 +229,7 @@ public sealed class EnvelopeSecretVaultTests
         var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var promptCount = 0;
         var blockingPrompt = new BlockingUnlockPromptPort("master-pass-1234", gate, () => Interlocked.Increment(ref promptCount));
-        using var vault2 = await EnvelopeSecretVault.CreateAsync(home, blockingPrompt, kdfIterations: FastKdfIterations, cancellationToken: ct);
+        using var vault2 = await SecretVault.CreateAsync(home, blockingPrompt, kdfIterations: FastKdfIterations, cancellationToken: ct);
 
         var t1 = vault2.GetForExtensionAsync(owner, key, SecretAccessMode.Interactive, ct);
         var t2 = vault2.GetForExtensionAsync(owner, key, SecretAccessMode.Interactive, ct);
@@ -251,7 +249,7 @@ public sealed class EnvelopeSecretVaultTests
         var ct = TestContext.Current.CancellationToken;
         await using var home = await CreateInMemoryHomeAsync();
         var prompt = new StubPromptPort();
-        using var vault = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
+        using var vault = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
 
         var extA = new ExtensionId("acme.one");
         var extB = new ExtensionId("acme.two");
@@ -281,7 +279,7 @@ public sealed class EnvelopeSecretVaultTests
         var ct = TestContext.Current.CancellationToken;
         await using var home = await CreateInMemoryHomeAsync();
         var prompt = new StubPromptPort();
-        using var vault = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
+        using var vault = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: TestContext.Current.CancellationToken);
 
         var owner = new ExtensionId("acme.pin");
         var key = new SecretKey("token");
@@ -303,7 +301,7 @@ public sealed class EnvelopeSecretVaultTests
         Assert.True(vault.IsPinPersistent);
         Assert.True(await home.State.FileExistsAsync((UPath)"/.vault/pin.json", TestContext.Current.CancellationToken));
 
-        using var restartedVault = await EnvelopeSecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: ct);
+        using var restartedVault = await SecretVault.CreateAsync(home, prompt, kdfIterations: FastKdfIterations, cancellationToken: ct);
         Assert.Equal(SecretVaultState.Locked, restartedVault.State.CurrentValue);
         Assert.True(restartedVault.IsPinConfigured);
 
@@ -313,13 +311,13 @@ public sealed class EnvelopeSecretVaultTests
         // 3. 5 consecutive wrong PIN attempts revoke persistent PIN & delete pin.json without touching secrets
         restartedVault.Lock();
         prompt.UnlockHandler = _ => new VaultUnlockAttempt("999999", UsedPin: true);
-        for (var i = 1; i <= VaultFormatSpec.MaxPinFailedAttempts; i++)
+        for (var i = 1; i <= VaultSpec.MaxPinFailedAttempts; i++)
         {
             Assert.IsType<SecretVaultLocked>((await restartedVault.GetForExtensionAsync(owner, key, SecretAccessMode.Interactive, ct)).Value);
-            if (i < VaultFormatSpec.MaxPinFailedAttempts)
+            if (i < VaultSpec.MaxPinFailedAttempts)
             {
                 var wrong = Assert.IsType<VaultWrongPin>(prompt.UnlockResults[^1].Value);
-                Assert.Equal(VaultFormatSpec.MaxPinFailedAttempts - i, wrong.RemainingAttempts);
+                Assert.Equal(VaultSpec.MaxPinFailedAttempts - i, wrong.RemainingAttempts);
             }
             else
             {
@@ -341,7 +339,7 @@ public sealed class EnvelopeSecretVaultTests
         var ct = TestContext.Current.CancellationToken;
         await using var home = await CreateInMemoryHomeAsync();
         var prompt = new StubPromptPort();
-        using var vault = await EnvelopeSecretVault.CreateAsync(
+        using var vault = await SecretVault.CreateAsync(
             home,
             prompt,
             resolveDisplayName: id => id.Value.ToUpperInvariant(),
@@ -355,9 +353,9 @@ public sealed class EnvelopeSecretVaultTests
         Assert.IsType<SecretStored>((await vault.SetForExtensionAsync(extA, key, "secret-a", new SecretOptions { DisplayName = "Alpha Key" }, ct)).Value);
         Assert.IsType<SecretStored>((await vault.SetForExtensionAsync(extB, key, "secret-b", new SecretOptions { DisplayName = "Beta Key" }, ct)).Value);
 
-        // ScopedSecretStore enforces compile-time extension isolation
-        var scopedA = new ScopedSecretStore(extA, vault);
-        var scopedB = new ScopedSecretStore(extB, vault);
+        // CreateScoped enforces extension isolation
+        var scopedA = vault.CreateScoped(extA);
+        var scopedB = vault.CreateScoped(extB);
         Assert.Equal("secret-a", Assert.IsType<SecretValue>((await scopedA.GetAsync(key, SecretAccessMode.Silent, ct)).Value).Plaintext);
         Assert.Equal("secret-b", Assert.IsType<SecretValue>((await scopedB.GetAsync(key, SecretAccessMode.Silent, ct)).Value).Plaintext);
 
@@ -379,7 +377,7 @@ public sealed class EnvelopeSecretVaultTests
     private sealed class BlockingUnlockPromptPort(
         string password,
         TaskCompletionSource<bool> gate,
-        Action onPrompt) : ISecretPromptPort
+        Action onPrompt) : ISecretPrompts
     {
         public Task<string?> PromptSecretAsync(SecretInputPromptContext context, CancellationToken cancellationToken = default) =>
             Task.FromResult<string?>(null);

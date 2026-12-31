@@ -3,8 +3,6 @@ using Avalonia.VisualTree;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.Features.Diagnostics;
 using Noqaro.Workbench.Shell.Windowing;
 using Xunit;
@@ -58,7 +56,7 @@ public sealed class CrossExtensionCompositionE2ETests : IDisposable
             {
                 public Task<BuildReport> GetReportAsync(CancellationToken ct = default)
                 {
-                    var hostVaultType = Type.GetType("Noqaro.Workbench.Secrets.EnvelopeSecretVault, Noqaro.Workbench", throwOnError: true)!;
+                    var hostVaultType = Type.GetType("Noqaro.Kernel.Secrets.SecretVault, Noqaro.Kernel", throwOnError: true)!;
                     if (services.GetService(hostVaultType) is not null)
                         throw new InvalidOperationException("Host internal vault leaked into extension container.");
 

@@ -4,14 +4,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
 using Noqaro.Jewel;
 using Noqaro.Workbench.Features.Workspace;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Home;
-using Noqaro.Workbench.Localization;
-using Noqaro.Workbench.Primitives;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Storage;
-using Noqaro.Workbench.Chrome;
-using Noqaro.Workbench.Workspace;
+
 using R3;
 using Xunit;
 using Zio;
@@ -110,13 +104,13 @@ public sealed class PathVariablesAndWorkspaceTests
 
         await using var homeFs = new MemoryFileSystemAsync();
         await using var appHome = await AppHome.CreateAsync(homeFs, UPath.Root, ct: TestContext.Current.CancellationToken);
-        using var catalogStorage = new WorkspaceCatalogStorage(appHome);
-        using var stateStorage = new WorkspaceStateStorage(appHome);
+        using var catalogStorage = new WorkspaceCatalogStore(appHome);
+        using var stateStorage = new WorkspaceSessionStore(appHome);
 
         var settings = new InMemorySettings();
         using var accessPolicy = new WorkspaceAccessPolicy();
         using var pathVars = new PathVariableService(settings, fileSystems, accessPolicy);
-        using var watcher = new VfsResourceWatcher(fileSystems);
+        using var watcher = new ResourceWatcher(fileSystems);
         using var workspace = new WorkspaceService(
             appHome,
             fileSystems,
@@ -126,8 +120,8 @@ public sealed class PathVariablesAndWorkspaceTests
             pathVars,
             accessPolicy,
             NullLogger<WorkspaceService>.Instance,
-            catalogStorage: catalogStorage,
-            stateStorage: stateStorage);
+            catalogStore: catalogStorage,
+            sessionStore: stateStorage);
 
         // Public IWorkspace.State starts as NoWorkspace (zero nullity)
         using var scopedPublic = (IDisposable)workspace.CreateScoped(new ExtensionId("acme.test"));
@@ -185,7 +179,7 @@ public sealed class PathVariablesAndWorkspaceTests
         // Restart simulation: InitializeAsync restores active workspace from catalog.json
         using (var restartedPolicy = new WorkspaceAccessPolicy())
         using (var restartedVars = new PathVariableService(settings, fileSystems, restartedPolicy))
-        using (var restartedWatcher = new VfsResourceWatcher(fileSystems))
+        using (var restartedWatcher = new ResourceWatcher(fileSystems))
         using (var restartedWorkspace = new WorkspaceService(
                    appHome,
                    fileSystems,
@@ -195,8 +189,8 @@ public sealed class PathVariablesAndWorkspaceTests
                    restartedVars,
                    restartedPolicy,
                    NullLogger<WorkspaceService>.Instance,
-                   catalogStorage: catalogStorage,
-                   stateStorage: stateStorage))
+                   catalogStore: catalogStorage,
+                   sessionStore: stateStorage))
         {
             await restartedWorkspace.InitializeAsync(ct);
             Assert.Equal(created.Id, restartedWorkspace.Current.Id);
@@ -243,9 +237,9 @@ public sealed class PathVariablesAndWorkspaceTests
         using var accessPolicy = new WorkspaceAccessPolicy();
         var settings = new InMemorySettings();
         using var pathVars = new PathVariableService(settings, fileSystems, accessPolicy);
-        using var watcher = new VfsResourceWatcher(fileSystems);
-        using var catalogStorage = new WorkspaceCatalogStorage(home);
-        using var stateStorage = new WorkspaceStateStorage(home);
+        using var watcher = new ResourceWatcher(fileSystems);
+        using var catalogStorage = new WorkspaceCatalogStore(home);
+        using var stateStorage = new WorkspaceSessionStore(home);
         using var workspace = new WorkspaceService(
             home,
             fileSystems,
@@ -255,8 +249,8 @@ public sealed class PathVariablesAndWorkspaceTests
             pathVars,
             accessPolicy,
             NullLogger<WorkspaceService>.Instance,
-            catalogStorage: catalogStorage,
-            stateStorage: stateStorage);
+            catalogStore: catalogStorage,
+            sessionStore: stateStorage);
 
         var extA = new ExtensionId("acme.alpha");
         var extB = new ExtensionId("acme.beta");
@@ -308,7 +302,7 @@ public sealed class PathVariablesAndWorkspaceTests
         Assert.True(await home.Cache.FileExistsAsync(ws2RelRoot / "acme.beta" / "ws2.cache", TestContext.Current.CancellationToken));
 
         // Axis 2: ExtensionPackageStore cache/data purge cleans top-level Cache and Data zones independently
-        var packageStore = new Noqaro.Workbench.Extensibility.ExtensionPackageStore(home);
+        var packageStore = new ExtensionPackageStore(home);
         await packageStore.PurgeExtensionCacheAsync(extB, ct);
         Assert.False(await home.Cache.DirectoryExistsAsync(ws2RelRoot / "acme.beta", TestContext.Current.CancellationToken));
         Assert.True(await home.Data.FileExistsAsync(ws2RelRoot / "acme.beta" / "ws2.txt", TestContext.Current.CancellationToken));
@@ -332,8 +326,8 @@ public sealed class PathVariablesAndWorkspaceTests
         using var pathVars = new PathVariableService(settings, fsRegistry, accessPolicy);
         await pathVars.SetGlobalAsync("Repos", "file:///repos", ct);
         await pathVars.SetGlobalAsync("Assets", "file:///assets", ct);
-        using var l10n = new LocalizationService(settings, AppearanceSettings.Language, NullLogger<LocalizationService>.Instance);
-        l10n.Initialize();
+        using var l10n = new LocalizationService(NullLogger<LocalizationService>.Instance);
+        l10n.ApplyPreference(new LocalePreference("en"));
 
         var record = new ManagedWorkspaceRecord(
             WorkspaceId.New(),

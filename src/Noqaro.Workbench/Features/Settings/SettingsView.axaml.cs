@@ -1,10 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Settings;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Assists;
-using Noqaro.Workbench.Shell.Threading;
 
 namespace Noqaro.Workbench.Features.Settings;
 
@@ -19,8 +16,7 @@ internal sealed partial class SettingsView : UserControl, IDisposable
     }
 
     internal SettingsView(
-        SettingsCatalog catalog,
-        ExtensionStateStore manifests,
+        ExtensionRegistry extensions,
         ContributionRegistry contributions,
         ILocalization localization,
         IUiDispatcher ui,
@@ -31,7 +27,7 @@ internal sealed partial class SettingsView : UserControl, IDisposable
             NavigationTree,
             static item => item is SettingsNavNode node ? node.Title : string.Empty);
 
-        _viewModel = new SettingsViewModel(catalog, manifests, contributions, localization, ui, product);
+        _viewModel = new SettingsViewModel(extensions, contributions, localization, ui, product);
         DataContext = _viewModel;
     }
 

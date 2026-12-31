@@ -1,20 +1,16 @@
 using Avalonia;
 using Avalonia.Controls;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Settings;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
 using Noqaro.Workbench.Shell.Dialogs;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 
 namespace Noqaro.Workbench.Features.Settings;
 
 internal sealed class SettingsDialogLauncher(
     IDialogHost dialogs,
-    SettingsCatalog catalog,
-    ExtensionStateStore manifests,
+    ExtensionRegistry extensions,
     ContributionRegistry contributions,
     ILocalization localization,
     IUiDispatcher ui,
@@ -41,8 +37,7 @@ internal sealed class SettingsDialogLauncher(
             }
 
             var view = new SettingsView(
-                catalog,
-                manifests,
+                extensions,
                 contributions,
                 localization,
                 ui,

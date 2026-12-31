@@ -2,12 +2,9 @@ using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Noqaro.Workbench.Accounts;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Extensibility;
 using R3;
 using Noqaro.Workbench.Features.Accounts;
-using Noqaro.Workbench.Shell.Threading;
 
 namespace Noqaro.Workbench.Features.Settings;
 
@@ -27,14 +24,14 @@ internal sealed class AccountSettingsGrantRow(
 internal sealed partial class AccountsSettingsViewModel : ViewModelBase, ISettingsPage, IDisposable
 {
     private readonly AccountService _accounts;
-    private readonly ExtensionStateStore _extensions;
+    private readonly ExtensionRegistry _extensions;
     private readonly ILocalization _localization;
     private readonly IDisposable _catalogSub;
     private readonly IDisposable _grantsSub;
 
     public AccountsSettingsViewModel(
         AccountService accounts,
-        ExtensionStateStore extensions,
+        ExtensionRegistry extensions,
         ILocalization localization,
         IUiDispatcher ui)
         : base(localization, ui)
@@ -73,7 +70,7 @@ internal sealed partial class AccountsSettingsViewModel : ViewModelBase, ISettin
     {
         ActionMessage = string.Empty;
         var result = await _accounts.GetSessionAsync(providerId, AccountSessionMode.Interactive).ConfigureAwait(true);
-        ActionMessage = result.Value switch
+        ActionMessage = result switch
         {
             AccountSignInCanceled => _localization[L10n.AccountsSignInCanceled],
             AccountAuthFailed failed => _localization.Format(L10n.AccountsSignInFailed, ("reason", failed.Reason)),

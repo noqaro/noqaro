@@ -4,11 +4,7 @@ using System.Globalization;
 using CsCheck;
 using Noqaro.Extensibility;
 using Noqaro.Jewel;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.Features.FileAssociations;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Workspace;
 using R3;
 using Xunit;
 using Zio;
@@ -75,7 +71,7 @@ public sealed class FileAssociationsAndGlobTests
                 Assert.False(DocumentGlob.TryCreate(bad, out _));
                 Assert.Throws<ArgumentException>(() => new DocumentGlob(bad));
                 Assert.Throws<ArgumentException>(() =>
-                    new EditorAssociationDescriptor(new EditorId("acme.ext/ed"), bad, ContributionOrigin.BuiltIn()));
+                    new RegisteredEditorAssociation(new EditorId("acme.ext/ed"), bad, ContributionOrigin.BuiltIn()));
             }
         });
     }
@@ -318,11 +314,11 @@ public sealed class FileAssociationsAndGlobTests
             Settings: [],
             SettingsPages: [],
             Documents: [],
-            Associations: [.. patterns.Select(p => new EditorAssociationDescriptor(editorId, p, origin))],
+            Associations: [.. patterns.Select(p => new RegisteredEditorAssociation(editorId, p, origin))],
             Editors:
             [
                 new EditorContributionItem(
-                    new EditorDescriptor(modelId, editorId, new ScopedLocalizationKey(owner, "doc"), new ScopedLocalizationKey(owner, editorName), origin, CanCreateNew: true),
+                    new RegisteredEditor(modelId, editorId, new ScopedLocalizationKey(owner, "doc"), new ScopedLocalizationKey(owner, editorName), origin, CanCreateNew: true),
                     typeof(object))
             ],
             Diagnostics: []);

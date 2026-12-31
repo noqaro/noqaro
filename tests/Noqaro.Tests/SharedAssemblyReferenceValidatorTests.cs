@@ -8,7 +8,6 @@ using System.Text.RegularExpressions;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 using Noqaro.Packaging.Tasks;
-using Noqaro.Workbench.Runtime;
 using Xunit;
 
 namespace Noqaro.Tests;

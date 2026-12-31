@@ -2,12 +2,8 @@ using System.Collections.Immutable;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Noqaro.Workbench.Documents;
-using Noqaro.Workbench.Extensibility;
-using Noqaro.Workbench.Workspace;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Shell.Threading;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Shell.Windowing;
 using R3;
 using Zio;
@@ -50,7 +46,7 @@ internal sealed partial class StatusBarViewModel : ViewModelBase, IDisposable
         EditorNameKey.IsInitialized ? _localization[EditorNameKey] : _localization[L10n.EditorToolbarOpenWith];
 
     public StatusBarViewModel(
-        WorkbenchTabHost editors,
+        TabHost editors,
         IEditors editorService,
         IToolWindows toolWindows,
         WorkspaceService workspace,
@@ -75,7 +71,7 @@ internal sealed partial class StatusBarViewModel : ViewModelBase, IDisposable
 
         _subscriptions.Add(editors.ActiveDocumentTab.Subscribe(ObserveTab));
         _subscriptions.Add(workspace.HostState.Skip(1).Subscribe(
-            ui.OnUi<Primitives.HostWorkspaceState>(_ => RebuildBreadcrumbs())));
+            ui.OnUi<HostWorkspaceState>(_ => RebuildBreadcrumbs())));
         _subscriptions.Add(associations.Subscribe(() => ui.Post(RebuildBreadcrumbs)));
         _subscriptions.Add(contributions.Subscribe(
             ui.OnUi<ContributionSnapshot>(_ => RebuildBreadcrumbs()),

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\Shared\HostSharedAssemblies.props" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>Noqaro.Kernel</AssemblyName>
+    <RootNamespace>Noqaro.Kernel</RootNamespace>
+    <DefineConstants>$(DefineConstants);NOQARO_KERNEL</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Noqaro.Tests" />
+    <InternalsVisibleTo Include="Noqaro.E2E.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\ExtensionArchivePacker.cs" Link="Shared\ExtensionArchivePacker.cs" />
+    <Compile Include="..\Shared\NoqaroSdkDiagnostics.cs" Link="Shared\NoqaroSdkDiagnostics.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Diagnostics" />
+    <PackageReference Include="DotNet.Glob" />
+    <PackageReference Include="Generator.Equals" />
+    <PackageReference Include="Linguini.Bundle" />
+    <PackageReference Include="Linguini.Syntax" />
+    <PackageReference Include="Microsoft.Extensions.Compliance.Redaction" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Nerdbank.MessagePack" />
+    <PackageReference Include="Nerdbank.Streams" />
+    <PackageReference Include="NuGet.Versioning" />
+    <PackageReference Include="R3" />
+    <PackageReference Include="ZLinq" />
+    <ProjectReference Include="..\Noqaro.Extensibility\Noqaro.Extensibility.csproj" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)../../build/HostContract.targets" />
+
+</Project>

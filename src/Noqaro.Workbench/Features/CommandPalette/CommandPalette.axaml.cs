@@ -4,7 +4,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Jewel.Assists;
 using Noqaro.Jewel.Controls;
 using Noqaro.Jewel.Icons;
@@ -155,7 +154,7 @@ public partial class CommandPalette : UserControl
                 e.Handled = true;
                 break;
             case Key.Enter:
-                vm.ExecuteSelectedAsync().ObserveBackground();
+                vm.ExecuteSelectedAsync().ObserveUi();
                 e.Handled = true;
                 break;
             case Key.Escape:
@@ -179,7 +178,7 @@ public partial class CommandPalette : UserControl
             visual.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not null &&
             ViewModel?.SelectedItem is { } entry)
         {
-            ViewModel.ExecuteEntryAsync(entry).ObserveBackground();
+            ViewModel.ExecuteEntryAsync(entry).ObserveUi();
             e.Handled = true;
         }
     }
@@ -193,6 +192,6 @@ public partial class CommandPalette : UserControl
         }
 
         if (ViewModel?.SelectedItem is { } entry)
-            ViewModel.ExecuteEntryAsync(entry).ObserveBackground();
+            ViewModel.ExecuteEntryAsync(entry).ObserveUi();
     }
 }

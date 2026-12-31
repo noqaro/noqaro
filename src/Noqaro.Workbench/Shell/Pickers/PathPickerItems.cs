@@ -1,6 +1,5 @@
 using System.Globalization;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Workspace;
 using Zio;
 
 namespace Noqaro.Workbench.Shell.Pickers;

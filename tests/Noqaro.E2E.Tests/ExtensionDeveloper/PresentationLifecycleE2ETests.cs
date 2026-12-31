@@ -5,11 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Extensibility;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.Settings;
-using Noqaro.Workbench.Runtime;
 using Xunit;
 
 namespace Noqaro.E2E.Tests.ExtensionDeveloper;
@@ -114,14 +111,14 @@ public sealed class PresentationLifecycleE2ETests
             ViewTabs =
             [
                 new ViewTabContributionItem(
-                    new ViewTabEntry(vtReg.Id, new ScopedLocalizationKey(owner, vtReg.Title), vtReg.Icon),
+                    new ViewTabDescriptor(vtReg.Id, new ScopedLocalizationKey(owner, vtReg.Title), vtReg.Icon),
                     vtReg.ViewModelType,
                     (_, ctx) => vtReg.Factory(extSp, ctx))
             ]
         });
 
         var viewTabs = wb.Get<IViewTabs>();
-        var tabHost = wb.Get<WorkbenchTabHost>();
+        var tabHost = wb.Get<TabHost>();
 
         // 1. Open "first": while InitializeAsync is pending, CircularProgressSpinner is mounted and View is NOT constructed yet
         Assert.True(await viewTabs.OpenAsync(vtReg.Id, "first"));
@@ -245,7 +242,7 @@ public sealed class PresentationLifecycleE2ETests
             SettingsPages =
             [
                 new SettingsPageContributionItem(
-                    new SettingsPageEntry(pageReg.Id, new ScopedLocalizationKey(owner, pageReg.Title), new ScopedLocalizationKey(owner, pageReg.Description), pageReg.Layout, pageReg.Order),
+                    new SettingsPageDescriptor(pageReg.Id, new ScopedLocalizationKey(owner, pageReg.Title), new ScopedLocalizationKey(owner, pageReg.Description), pageReg.Layout, pageReg.Order),
                     pageReg.ViewModelType,
                     (_, ctx) => pageReg.Factory(extSp, ctx))
             ]

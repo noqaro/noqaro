@@ -1,10 +1,9 @@
 using System.Collections.Immutable;
 using Generator.Equals;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Shell.Pickers;
 using Zio;
 
-namespace Noqaro.Workbench.Workspace;
+namespace Noqaro.Workbench.Shell.Pickers;
 
 public enum PathPickerSortColumn
 {

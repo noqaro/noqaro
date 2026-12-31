@@ -1,8 +1,8 @@
+using Noqaro.Kernel.Activation;
 using System.Collections.Immutable;
 using CsCheck;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Bootstrap;
-using Noqaro.Workbench.Platform.Activation;
 using Xunit;
 
 namespace Noqaro.Tests;
@@ -135,17 +135,17 @@ public sealed class LaunchAndActivationTests
     [Fact]
     public void SingleInstanceActivationBridge_FrameCodec_RoundTripsFocusAndMultiTargetFrames()
     {
-        var emptyBytes = SingleInstanceActivationBridge.EncodeTargetsFrame([]);
+        var emptyBytes = SingleInstanceChannel.EncodeTargetsFrame([]);
         Assert.Empty(emptyBytes);
-        Assert.Same(ActivationMessage.FocusWindow.Instance, SingleInstanceActivationBridge.DecodeTargetsFrame(emptyBytes));
+        Assert.Same(ActivationMessage.FocusWindow.Instance, SingleInstanceChannel.DecodeTargetsFrame(emptyBytes));
 
         ImmutableArray<string> targets = ["a.noqaro-ext", "b.txt", "noqaro://kb/noqaro.workbench/welcome"];
-        var encoded = SingleInstanceActivationBridge.EncodeTargetsFrame(targets);
+        var encoded = SingleInstanceChannel.EncodeTargetsFrame(targets);
         var decoded = Assert.IsType<ActivationMessage.OpenTargets>(
-            SingleInstanceActivationBridge.DecodeTargetsFrame(encoded));
+            SingleInstanceChannel.DecodeTargetsFrame(encoded));
         Assert.Equal(targets, decoded.Targets);
 
         Assert.Throws<ArgumentException>(() =>
-            SingleInstanceActivationBridge.EncodeTargetsFrame(["bad\0target"]));
+            SingleInstanceChannel.EncodeTargetsFrame(["bad\0target"]));
     }
 }

@@ -1,11 +1,8 @@
 using Avalonia.Headless.XUnit;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Extensibility;
 using Noqaro.Workbench.Features.Diagnostics;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Xunit;
 
 namespace Noqaro.E2E.Tests.WorkbenchUser;
@@ -20,8 +17,8 @@ public sealed class LocalizationSystemTests
 
         var l10n = wb.Get<ILocalization>();
         var settings = wb.Get<SettingsService>();
-        var catalog = wb.Get<ContributionCatalog>();
-        using var contribVm = new ContributionsViewModel(catalog, ImmediateUiDispatcher.Instance, l10n, Noqaro.Tests.Common.TestProduct.Default);
+        var registry = wb.Get<ContributionRegistry>();
+        using var contribVm = new ContributionsViewModel(registry, ImmediateUiDispatcher.Instance, l10n, Noqaro.Tests.Common.TestProduct.Default);
 
         await settings.SetAsync(AppearanceSettings.Language, new LocalePreference("en"));
         wb.RunJobs();

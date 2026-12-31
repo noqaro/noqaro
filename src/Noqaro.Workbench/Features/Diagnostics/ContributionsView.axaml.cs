@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Jewel.Controls;
 
 namespace Noqaro.Workbench.Features.Diagnostics;
@@ -23,7 +22,7 @@ public partial class ContributionsView : UserControl
         if (DataContext is ContributionsViewModel { SelectedIdentifier: { Length: > 0 } id } &&
             TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
         {
-            clipboard.SetTextAsync(id).ObserveBackground();
+            clipboard.SetTextAsync(id).ObserveUi();
         }
     }
 

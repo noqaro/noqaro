@@ -10,12 +10,8 @@ using Noqaro.Controls.Editor;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Icons;
 using Noqaro.Text;
-using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Runtime;
 using Noqaro.Workbench.Shell.Collections;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Shell.Threading;
 using R3;
 using StreamJsonRpc;
 using Zio;
@@ -59,7 +55,7 @@ internal sealed class ServiceDocParameterViewModel(BrokeredParameterDescriptor p
     public bool HasDescription => !string.IsNullOrWhiteSpace(parameter.Description);
 }
 
-internal sealed class ServiceDocMemberViewModel(BrokeredContractIntrospector.BrokeredMemberDoc member)
+internal sealed class ServiceDocMemberViewModel(ContractMemberDoc member)
 {
     public string Name => member.Name;
     public string TypeDisplayName => member.TypeDisplayName;
@@ -227,7 +223,7 @@ internal sealed partial class ServiceParameterFieldViewModel : ObservableObject
 
 internal sealed partial class ServicesViewModel : ViewModelBase, IViewTab, IDisposable
 {
-    private readonly WorkbenchServiceBroker _broker;
+    private readonly ServiceBroker _broker;
     private readonly IUiDispatcher _ui;
     private readonly ILocalization _localization;
     private readonly IClipboard? _clipboard;
@@ -502,7 +498,7 @@ internal sealed partial class ServicesViewModel : ViewModelBase, IViewTab, IDisp
     public partial bool FollowTail { get; set; } = true;
 
     public ServicesViewModel(
-        WorkbenchServiceBroker broker,
+        ServiceBroker broker,
         IUiDispatcher ui,
         ILocalization localization,
         IClipboard? clipboard = null,
@@ -829,12 +825,12 @@ internal sealed partial class ServicesViewModel : ViewModelBase, IViewTab, IDisp
             new SaveFile(ResourceUri.File(UPath.Root / defaultFileName)),
             ConfirmText: _localization[L10n.CommonSave]));
 
-        if (picked is not { } destination || _fileSystems.TryGet(destination.Scheme) is not { } fs)
+        if (picked is not { } destination || _fileSystems.Find(destination.Scheme) is not { } fs)
             return;
 
         try
         {
-            var payload = Encoding.UTF8.GetBytes(openRpc.ToJsonString(BrokeredContractIntrospector.JsonOptions));
+            var payload = Encoding.UTF8.GetBytes(openRpc.ToJsonString(ContractIntrospector.JsonOptions));
             await using var stream = await fs.OpenFileAsync(destination.Path, FileMode.Create, FileAccess.Write, FileShare.Read, ct).ConfigureAwait(false);
             await stream.WriteAsync(payload, ct).ConfigureAwait(false);
             await stream.FlushAsync(ct).ConfigureAwait(false);
@@ -875,7 +871,7 @@ internal sealed partial class ServicesViewModel : ViewModelBase, IViewTab, IDisp
         try
         {
             var rawJson = RequestEditorSession.Document.Current.Text.ToString();
-            boundArgs = BrokeredContractIntrospector.BindJsonArguments(method, rawJson);
+            boundArgs = ContractIntrospector.BindJsonArguments(method, rawJson);
         }
         catch (JsonException ex)
         {
@@ -890,7 +886,7 @@ internal sealed partial class ServicesViewModel : ViewModelBase, IViewTab, IDisp
         try
         {
             var rent = await _broker.RentJsonRpcAsync(service.Moniker, ct).ConfigureAwait(true);
-            switch (rent.Value)
+            switch (rent)
             {
                 case ServiceUnavailable unavailable:
                     RunStatus = ServiceRunStatus.Error;
@@ -919,7 +915,7 @@ internal sealed partial class ServicesViewModel : ViewModelBase, IViewTab, IDisp
                             sw.Stop();
                             RunStatus = ServiceRunStatus.Ok;
                             RunMetricText = FormatElapsed(sw.Elapsed);
-                            SetEditorText(ResponseEditorSession, JsonSerializer.Serialize(result, BrokeredContractIntrospector.JsonOptions));
+                            SetEditorText(ResponseEditorSession, JsonSerializer.Serialize(result, ContractIntrospector.JsonOptions));
                         }
                         else
                         {
@@ -1229,7 +1225,7 @@ internal sealed partial class ServicesViewModel : ViewModelBase, IViewTab, IDisp
         foreach (var field in ParameterFields)
             obj[field.Name] = field.ToJsonNode();
 
-        SetEditorText(RequestEditorSession, obj.ToJsonString(BrokeredContractIntrospector.JsonOptions));
+        SetEditorText(RequestEditorSession, obj.ToJsonString(ContractIntrospector.JsonOptions));
     }
 
     private void RefreshSpecBuffer()
@@ -1247,7 +1243,7 @@ internal sealed partial class ServicesViewModel : ViewModelBase, IViewTab, IDisp
         else if (ModeIndex == 2)
         {
             var doc = _broker.ExportOpenRpcDocument(svc.Id);
-            SetEditorText(SpecEditorSession, doc?.ToJsonString(BrokeredContractIntrospector.JsonOptions) ?? string.Empty);
+            SetEditorText(SpecEditorSession, doc?.ToJsonString(ContractIntrospector.JsonOptions) ?? string.Empty);
         }
     }
 

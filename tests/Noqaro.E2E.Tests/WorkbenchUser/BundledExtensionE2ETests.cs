@@ -2,14 +2,11 @@ using Avalonia.Headless.XUnit;
 using Noqaro.E2E.Tests.Harness;
 using Noqaro.Extensibility;
 using Noqaro.Samples.HelloWorkbench;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.Extensibility;
+using Noqaro.Workbench.Features.Documents;
 using Noqaro.Workbench.Features.Extensions;
-using Noqaro.Workbench.Notifications;
 using Noqaro.Workbench.Shell;
 using Noqaro.Workbench.Shell.Windowing;
-using Noqaro.Workbench.Chrome;
+
 using Xunit;
 
 namespace Noqaro.E2E.Tests.WorkbenchUser;
@@ -64,7 +61,7 @@ public sealed class BundledExtensionE2ETests : IDisposable
             Assert.True(File.Exists(Path.Combine(homeDir, "data", "extensions", bundledId.Value, "greet-count.txt")));
 
             // 4. Uninstall is cleanly rejected for bundled extensions
-            var manager = wb.Get<ExtensionManager>();
+            var manager = wb.Get<ExtensionService>();
             var uninstall = await manager.UninstallAsync(bundledId, cancellationToken: ct);
             Assert.IsType<ExtensionUninstallRejected>(uninstall.Value);
 
@@ -102,7 +99,7 @@ public sealed class BundledExtensionE2ETests : IDisposable
             ct: ct))
         {
             Assert.False(File.Exists(Path.Combine(homeDir, "data", "extensions", bundledId.Value, "activation.log")));
-            var record = Assert.Single(wb2.Get<ExtensionManager>().Current.OrderedRecords, r => r.Id == bundledId);
+            var record = Assert.Single(wb2.Get<ExtensionService>().Current.OrderedRecords, r => r.Id == bundledId);
             Assert.False(record.IsEnabled);
             Assert.False(record.BootEnabled);
             Assert.False(record.RequiresRestart);

@@ -1,10 +1,7 @@
 using System.Collections.Immutable;
 using System.Text;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Primitives;
 using Noqaro.Workbench.Shell.Pickers;
-using Noqaro.Workbench.Workspace;
 using Zio;
 
 namespace Noqaro.Workbench.Features.Workspace;
@@ -108,7 +105,7 @@ internal sealed class WorkspaceManifestTransferService(
 
     private async Task<WorkspaceManifest> ReadManifestFromFileAsync(ResourceUri manifestUri, CancellationToken ct)
     {
-        if (fileSystems.TryGet(manifestUri.Scheme) is not { } fs)
+        if (fileSystems.Find(manifestUri.Scheme) is not { } fs)
             throw new FileNotFoundException($"No filesystem registered for scheme '{manifestUri.Scheme}'.");
 
         if (!await fs.FileExistsAsync(manifestUri.Path, ct).ConfigureAwait(false))

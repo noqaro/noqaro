@@ -3,13 +3,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Workspace;
 using R3;
 
 namespace Noqaro.Workbench.Features.Settings;
@@ -67,7 +60,7 @@ internal sealed partial class SchemeProviderRowViewModel : ObservableObject
         if (_suppressCallback || value is null)
             return;
 
-        _onSelected(Scheme, value.Owner).ObserveBackground();
+        _onSelected(Scheme, value.Owner).ObserveUi();
     }
 }
 
@@ -129,12 +122,12 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
         foreach (var preset in BuiltInPresets)
             Presets.Add(new ExcludePresetItem(preset, AddPatternAsync));
 
-        _settingsSub = settings.Observe(WorkbenchSettings.WorkspaceExcludes).Subscribe(ui.OnUi<ImmutableArray<string>>(_ => Refresh()));
-        _limitSub = settings.Observe(WorkbenchSettings.WorkspaceSearchMaxEntries).Subscribe(ui.OnUi<int>(ApplySearchLimit));
-        _showHiddenSub = settings.Observe(WorkbenchSettings.ShowHiddenFiles).Subscribe(ui.OnUi<bool>(v => ShowHiddenFiles = v));
-        _largeFileSub = settings.Observe(WorkbenchSettings.LargeFileWarningThresholdMb).Subscribe(ui.OnUi<int>(ApplyLargeFileThreshold));
+        _settingsSub = settings.Observe(KernelSettings.WorkspaceExcludes).Subscribe(ui.OnUi<ImmutableArray<string>>(_ => Refresh()));
+        _limitSub = settings.Observe(KernelSettings.WorkspaceSearchMaxEntries).Subscribe(ui.OnUi<int>(ApplySearchLimit));
+        _showHiddenSub = settings.Observe(KernelSettings.ShowHiddenFiles).Subscribe(ui.OnUi<bool>(v => ShowHiddenFiles = v));
+        _largeFileSub = settings.Observe(KernelSettings.LargeFileWarningThresholdMb).Subscribe(ui.OnUi<int>(ApplyLargeFileThreshold));
         _workspaceSub = workspace.HostState.Subscribe(ui.OnUi<HostWorkspaceState>(_ => Refresh()));
-        _fsProvidersSettingSub = settings.Observe(WorkbenchSettings.FileSystemProviders).Subscribe(ui.OnUi<ImmutableDictionary<ResourceScheme, ExtensionId>>(_ => RefreshSchemeProviders()));
+        _fsProvidersSettingSub = settings.Observe(KernelSettings.FileSystemProviders).Subscribe(ui.OnUi<ImmutableDictionary<ResourceScheme, ExtensionId>>(_ => RefreshSchemeProviders()));
         _fsRegistrySub = fileSystems?.Changed.Subscribe(ui.OnUi<Unit>(_ => RefreshSchemeProviders()));
 
         Refresh();
@@ -178,7 +171,7 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
 
     [RelayCommand]
     private Task ToggleShowHiddenFilesAsync() =>
-        _settings.SetAsync(WorkbenchSettings.ShowHiddenFiles, !ShowHiddenFiles);
+        _settings.SetAsync(KernelSettings.ShowHiddenFiles, !ShowHiddenFiles);
 
     partial void OnLargeFileWarningThresholdMbChanged(decimal? value)
     {
@@ -186,8 +179,8 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
             return;
 
         var clamped = Math.Clamp((int)decimal.Round(number), 0, 4096);
-        if (clamped != _settings.Get(WorkbenchSettings.LargeFileWarningThresholdMb))
-            _settings.SetAsync(WorkbenchSettings.LargeFileWarningThresholdMb, clamped).ObserveBackground();
+        if (clamped != _settings.Get(KernelSettings.LargeFileWarningThresholdMb))
+            _settings.SetAsync(KernelSettings.LargeFileWarningThresholdMb, clamped).ObserveUi();
     }
 
     private void ApplyLargeFileThreshold(int value)
@@ -210,8 +203,8 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
             return;
 
         var clamped = Math.Clamp((int)value.Value, 1_000, 500_000);
-        if (clamped != _settings.Get(WorkbenchSettings.WorkspaceSearchMaxEntries))
-            _settings.SetAsync(WorkbenchSettings.WorkspaceSearchMaxEntries, clamped).ObserveBackground();
+        if (clamped != _settings.Get(KernelSettings.WorkspaceSearchMaxEntries))
+            _settings.SetAsync(KernelSettings.WorkspaceSearchMaxEntries, clamped).ObserveUi();
     }
 
     private void ApplySearchLimit(int value)
@@ -265,7 +258,7 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
     [RelayCommand]
     private async Task ResetGlobalDefaultsAsync()
     {
-        await _settings.SetAsync(WorkbenchSettings.WorkspaceExcludes, WorkspaceContract.DefaultExcludes).ConfigureAwait(true);
+        await _settings.SetAsync(KernelSettings.WorkspaceExcludes, WorkspaceContract.DefaultExcludes).ConfigureAwait(true);
     }
 
     private async Task AddPatternAsync(string pattern)
@@ -276,11 +269,11 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
 
         if (IsGlobalScope)
         {
-            var current = _settings.Get(WorkbenchSettings.WorkspaceExcludes);
+            var current = _settings.Get(KernelSettings.WorkspaceExcludes);
             if (current.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
                 return;
 
-            await _settings.SetAsync(WorkbenchSettings.WorkspaceExcludes, current.Add(trimmed)).ConfigureAwait(true);
+            await _settings.SetAsync(KernelSettings.WorkspaceExcludes, current.Add(trimmed)).ConfigureAwait(true);
         }
         else if (!_workspace.Current.IsEmpty)
         {
@@ -296,10 +289,10 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
     {
         if (IsGlobalScope)
         {
-            var current = _settings.Get(WorkbenchSettings.WorkspaceExcludes);
+            var current = _settings.Get(KernelSettings.WorkspaceExcludes);
             var next = current.RemoveAll(p => string.Equals(p, pattern, StringComparison.OrdinalIgnoreCase));
             if (next.Length != current.Length)
-                await _settings.SetAsync(WorkbenchSettings.WorkspaceExcludes, next).ConfigureAwait(true);
+                await _settings.SetAsync(KernelSettings.WorkspaceExcludes, next).ConfigureAwait(true);
         }
         else if (!_workspace.Current.IsEmpty)
         {
@@ -312,7 +305,7 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
 
     private void Refresh()
     {
-        var globalRules = _settings.Get(WorkbenchSettings.WorkspaceExcludes);
+        var globalRules = _settings.Get(KernelSettings.WorkspaceExcludes);
         HasOpenWorkspace = !_workspace.Current.IsEmpty;
 
         ActiveSectionHeader = IsGlobalScope
@@ -346,7 +339,7 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
             return;
         }
 
-        var preferred = _settings.Get(WorkbenchSettings.FileSystemProviders);
+        var preferred = _settings.Get(KernelSettings.FileSystemProviders);
         foreach (var scheme in _fileSystems.GetProviderSchemes())
         {
             var providers = _fileSystems.GetProviders(scheme);
@@ -356,8 +349,8 @@ internal sealed partial class WorkspaceSettingsViewModel : ViewModelBase, ISetti
             var choices = providers
                 .Select(p => new SchemeProviderChoiceViewModel(
                     p.Owner,
-                    _localization[p.Entry.DisplayName],
-                    p.Entry.Icon.Or(IntellijIcons.Nodes.Folder)))
+                    _localization[p.Descriptor.DisplayName],
+                    p.Descriptor.Icon.Or(IntellijIcons.Nodes.Folder)))
                 .ToArray();
 
             SchemeProviderChoiceViewModel? selected = null;

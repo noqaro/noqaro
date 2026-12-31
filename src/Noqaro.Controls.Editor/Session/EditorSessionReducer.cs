@@ -127,7 +127,7 @@ internal static class EditorSessionReducer
         if (state.IsReadOnly && IsMutatingCommand(command))
             return SessionReduction.RejectedReadOnly(state);
 
-        return command.Value switch
+        return command switch
         {
             MoveCaret(var motion, var mode) => ReduceMove(state, motion, mode, navigator),
             DeleteMotion(var motion) => ReduceDelete(state, motion, navigator),
@@ -160,8 +160,7 @@ internal static class EditorSessionReducer
                 allowAutoPair: false,
                 coalesce: false),
             UndoEdit => ReduceUndo(state),
-            RedoEdit => ReduceRedo(state),
-            _ => throw new ArgumentOutOfRangeException(nameof(command))
+            RedoEdit => ReduceRedo(state)
         };
     }
 
@@ -627,11 +626,10 @@ internal static class EditorSessionReducer
         SelectionRange range,
         TextMotion motion,
         SelectionMode mode,
-        IDisplayNavigator navigator) => motion.Value switch
+        IDisplayNavigator navigator) => motion switch
     {
         StepMotion(var dir, var unit) => MoveStep(text, range, dir, unit, mode, navigator),
-        VerticalMotion(var vDir, var lineDelta) => MoveVertical(text, range, vDir, lineDelta, mode, navigator),
-        _ => throw new ArgumentOutOfRangeException(nameof(motion))
+        VerticalMotion(var vDir, var lineDelta) => MoveVertical(text, range, vDir, lineDelta, mode, navigator)
     };
 
     private static SelectionRange MoveStep(
@@ -704,14 +702,13 @@ internal static class EditorSessionReducer
                 continue;
             }
 
-            ByteOffset target = motion.Value switch
+            ByteOffset target = motion switch
             {
                 StepMotion(var dir, TextUnit.LineBoundary) =>
                     navigator.StepLineBoundary(text, range.Head, range.HeadAffinity, dir).Offset,
                 StepMotion(var dir, var unit) => TextSegmentation.Step(text, range.Head, dir, unit),
                 VerticalMotion(var vDir, var lines) =>
-                    MoveSingleRange(text, range, new VerticalMotion(vDir, lines), SelectionMode.Extend, navigator).Head,
-                _ => throw new ArgumentOutOfRangeException(nameof(motion))
+                    MoveSingleRange(text, range, new VerticalMotion(vDir, lines), SelectionMode.Extend, navigator).Head
             };
 
             ByteOffset min = ByteOffset.Min(range.Head, target);
@@ -1616,7 +1613,7 @@ internal static class EditorSessionReducer
         return builder.ToImmutable();
     }
 
-    private static bool IsMutatingCommand(EditorCommand command) => command.Value switch
+    private static bool IsMutatingCommand(EditorCommand command) => command switch
     {
         DeleteMotion or CutLineOrSelection or InsertText or PasteText or ApplyChangeSet or ReplaceAnchored or
         InsertNewline or IndentSelection or ToggleLineComment or MoveSelectedLines or DuplicateLines or

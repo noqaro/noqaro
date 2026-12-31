@@ -4,15 +4,22 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
 using Noqaro.Extensibility.Modules;
-using Noqaro.Workbench.Commands;
-using Noqaro.Workbench.Extensibility;
 using R3;
 using Xunit;
+using Zio.FileSystems;
 
 namespace Noqaro.Tests;
 
 public sealed class CommandExecutionTests
 {
+    private static KeyMap BuildDefaultKeyMap(ContributionRegistry registry)
+    {
+        var memFs = new MemoryFileSystemAsync();
+        using var store = new SettingsFileStore(memFs, ResourceUri.File("/settings.json"), watch: false);
+        using var settings = new SettingsService(store, NullLogger<SettingsService>.Instance, [KernelSettings.KeyboardBindings]);
+        using var keyBindings = new KeyBindingService(settings, registry);
+        return keyBindings.BuildMap(1, ImmutableDictionary<CommandId, KeySequence?>.Empty);
+    }
     private sealed class ToggleableCommandHolder
     {
         private bool _enabled;
@@ -119,9 +126,8 @@ public sealed class CommandExecutionTests
             [], [], [], [], [], [], []));
 
         using var commands = new CommandService(registry, NullLogger<CommandService>.Instance);
-        var catalog = new KeyBindingCatalog(registry);
-        var router = new KeyboardShortcutRouter(commands);
-        var map = catalog.Build(1, ImmutableDictionary<CommandId, KeySequence?>.Empty);
+        var router = new ShortcutRouter(commands);
+        var map = BuildDefaultKeyMap(registry);
 
         var observedChanges = new List<CommandId>();
         using var sub = commands.CanExecuteChanged.Subscribe(observedChanges.Add);
@@ -277,9 +283,8 @@ public sealed class CommandExecutionTests
 
         var targets = new StubTargetProvider();
         using var commands = new CommandService(registry, NullLogger<CommandService>.Instance, targets);
-        var catalog = new KeyBindingCatalog(registry);
-        var router = new KeyboardShortcutRouter(commands);
-        var map = catalog.Build(1, ImmutableDictionary<CommandId, KeySequence?>.Empty);
+        var router = new ShortcutRouter(commands);
+        var map = BuildDefaultKeyMap(registry);
 
         // Both sibling editors claim Ctrl+D without conflict.
         Assert.Equal(edADupId, map.GetScope(editorAScope).BySequence[KeySequence.Parse("Ctrl+D")]);
@@ -356,8 +361,7 @@ public sealed class CommandExecutionTests
                 [], [], [], [], [], [], [])
         ]);
 
-        var catalog = new KeyBindingCatalog(registry);
-        var map = catalog.Build(1, ImmutableDictionary<CommandId, KeySequence?>.Empty);
+        var map = BuildDefaultKeyMap(registry);
 
         Assert.Equal(builtInCmd, map.BySequence[sharedSeq]);
         Assert.False(map.ByCommand.ContainsKey(extACmd));

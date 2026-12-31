@@ -1,10 +1,9 @@
 using Avalonia.Layout;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Controls;
-using Noqaro.Workbench.Shell;
 using Noqaro.Workbench.Shell.Dialogs;
 
-namespace Noqaro.Workbench.FileSystem;
+namespace Noqaro.Workbench.Features.Workspace;
 
 internal static class FileSystemProviderPrompt
 {
@@ -24,8 +23,8 @@ internal static class FileSystemProviderPrompt
 
         var items = candidates.Select(candidate =>
         {
-            var title = localization[candidate.Entry.DisplayName];
-            var icon = WorkbenchIcons.CreateIcon(candidate.Entry.Icon, size: 15, fallback: IntellijIcons.Nodes.Folder);
+            var title = localization[candidate.Descriptor.DisplayName];
+            var icon = WorkbenchIcons.CreateIcon(candidate.Descriptor.Icon, size: 15, fallback: IntellijIcons.Nodes.Folder);
             icon.VerticalAlignment = VerticalAlignment.Center;
             return new QuickPickItem<FileSystemProviderOption>(
                 Value: candidate,

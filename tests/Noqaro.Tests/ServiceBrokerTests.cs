@@ -5,13 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
 using Noqaro.Jewel.Icons;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Shell.Chrome;
 using Noqaro.Workbench.Features.Diagnostics;
-using Noqaro.Workbench.Localization;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Shell.Localization;
-using Noqaro.Workbench.Shell.Threading;
-using Noqaro.Workbench.Shell.Windowing;
+using Noqaro.Workbench.Features.Localization;
+
 using PolyType;
 using R3;
 using StreamJsonRpc;
@@ -114,7 +111,7 @@ public sealed class ServiceBrokerTests
     public async Task RentAsync_SameAlcSameContract_ShortCircuitsDirectlyWithoutDisposingSingleton()
     {
         var ct = TestContext.Current.CancellationToken;
-        using var broker = new WorkbenchServiceBroker();
+        using var broker = new ServiceBroker();
         var server = new TestMathServer();
         var moniker = new ServiceMoniker(MathServiceId, new Version(1, 0));
         broker.Register<ITestMathServerRpc, TestMathServer>(MathOwner, moniker, server);
@@ -134,7 +131,7 @@ public sealed class ServiceBrokerTests
     public async Task RentAsync_MultiMajorVersionsOnSameServiceId_CoexistAndRouteByMajorVersion()
     {
         var ct = TestContext.Current.CancellationToken;
-        using var broker = new WorkbenchServiceBroker { ForceRpcPipe = true };
+        using var broker = new ServiceBroker { ForceRpcPipe = true };
 
         var v1Server = new TestMathServer();
         var v2Server = new TestMathServer();
@@ -196,7 +193,7 @@ public sealed class ServiceBrokerTests
     public async Task RentAsync_CrossPipeRpc_SupportsSubsetDtosAndAsyncEnumerableStreams(bool debugJson)
     {
         var ct = TestContext.Current.CancellationToken;
-        using var broker = new WorkbenchServiceBroker(inspectPayloadsAsJson: () => debugJson)
+        using var broker = new ServiceBroker(inspectPayloadsAsJson: () => debugJson)
         {
             ForceRpcPipe = true
         };
@@ -233,7 +230,7 @@ public sealed class ServiceBrokerTests
     public async Task Introspection_OpenRpcExport_CSharpGeneration_And_DynamicJsonRpcPipe_WorkEndToEnd()
     {
         var ct = TestContext.Current.CancellationToken;
-        using var broker = new WorkbenchServiceBroker();
+        using var broker = new ServiceBroker();
         var server = new TestMathServer();
         var moniker = new ServiceMoniker(MathServiceId, new Version(1, 2));
         broker.Register<ITestMathServerRpc, TestMathServer>(MathOwner, moniker, server, description: "Math RPC service");
@@ -280,18 +277,18 @@ public sealed class ServiceBrokerTests
         var rentedJson = Assert.IsType<ServiceRented<JsonRpc>>(jsonRent.Value);
         await using var jsonLease = rentedJson.Lease;
 
-        var addArgs = BrokeredContractIntrospector.BindJsonArguments(addMethod, """{ "a": 37 }""");
+        var addArgs = ContractIntrospector.BindJsonArguments(addMethod, """{ "a": 37 }""");
         var sumElement = await jsonLease.Client.InvokeWithCancellationAsync<JsonElement>("AddAsync", addArgs, ct);
         Assert.Equal(42, sumElement.GetInt32());
 
-        var reportArgs = BrokeredContractIntrospector.BindJsonArguments(
+        var reportArgs = ContractIntrospector.BindJsonArguments(
             Assert.Single(svc.Methods, static m => m.Name == "GetReportAsync"),
             """{ "project": "Noqaro" }""");
         var reportElement = await jsonLease.Client.InvokeWithCancellationAsync<JsonElement>("GetReportAsync", reportArgs, ct);
         Assert.Equal("Noqaro", reportElement.GetProperty("Project").GetString());
         Assert.Equal(2, reportElement.GetProperty("Warnings").GetInt32());
 
-        var streamArgs = BrokeredContractIntrospector.BindJsonArguments(streamMethod, """{ "count": 3 }""");
+        var streamArgs = ContractIntrospector.BindJsonArguments(streamMethod, """{ "count": 3 }""");
         var jsonStream = await jsonLease.Client.InvokeWithCancellationAsync<IAsyncEnumerable<JsonElement>>(
             "StreamSequenceAsync",
             streamArgs,
@@ -305,7 +302,7 @@ public sealed class ServiceBrokerTests
     [Fact]
     public void RegistrationValidation_RejectsCrossOwnerSpoofing_And_MissingMethodShapes()
     {
-        using var broker = new WorkbenchServiceBroker();
+        using var broker = new ServiceBroker();
         Assert.Throws<InvalidOperationException>(() =>
             broker.Register<ITestMathServerRpc, TestMathServer>(
                 new ExtensionId("acme.impostor"),
@@ -322,7 +319,7 @@ public sealed class ServiceBrokerTests
     public async Task UnregisterOwner_RemovesServicesFromBroker()
     {
         var ct = TestContext.Current.CancellationToken;
-        using var broker = new WorkbenchServiceBroker();
+        using var broker = new ServiceBroker();
         broker.Register<ITestMathServerRpc, TestMathServer>(MathOwner, new ServiceMoniker(MathServiceId), new TestMathServer());
 
         Assert.Equal(1, broker.RegisteredServiceCount);
@@ -335,7 +332,7 @@ public sealed class ServiceBrokerTests
     [Fact]
     public async Task ServicesViewModel_Grouping_KindFilter_ServiceOverview_FormSync_And_ForcePipe_WorkEndToEnd()
     {
-        using var broker = new WorkbenchServiceBroker();
+        using var broker = new ServiceBroker();
         var server = new TestMathServer();
         broker.Register<ITestMathServerRpc, TestMathServer>(
             MathOwner,
@@ -343,13 +340,10 @@ public sealed class ServiceBrokerTests
             server,
             description: "Math RPC service");
 
-        using var l10n = new LocalizationService(
-            new FixedLocaleSettings(),
-            AppearanceSettings.Language,
-            NullLogger<LocalizationService>.Instance);
-        l10n.Initialize();
+        using var l10n = new LocalizationService(NullLogger<LocalizationService>.Instance);
+        l10n.ApplyPreference(new LocalePreference("en"));
         l10n.MountResources(
-            Noqaro.Workbench.Primitives.HostContract.WorkbenchOwner,
+            HostContract.WorkbenchOwner,
             WorkbenchLocales.LoadEmbeddedFtlMap(Noqaro.Tests.Common.TestProduct.Default));
 
         using var vm = new ServicesViewModel(broker, new ImmediateUiDispatcher(), l10n);

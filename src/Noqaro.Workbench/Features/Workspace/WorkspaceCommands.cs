@@ -1,8 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Shell.Threading;
 using Noqaro.Workbench.Shell.Windowing;
-using Noqaro.Workbench.Workspace;
 using R3;
 
 namespace Noqaro.Workbench.Features.Workspace;

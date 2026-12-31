@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:jewel="https://noqaro.com/jewel"
              xmlns:icons="using:Noqaro.Jewel.Icons"
-             xmlns:ext="using:Noqaro.Workbench.Extensibility"
+             xmlns:ext="using:Noqaro.Kernel.Extensibility"
              xmlns:diag="using:Noqaro.Workbench.Features.Diagnostics"
              xmlns:sdk="clr-namespace:Noqaro.Extensibility;assembly=Noqaro.Extensibility"
              x:Class="Noqaro.Workbench.Features.Diagnostics.ContributionsView"

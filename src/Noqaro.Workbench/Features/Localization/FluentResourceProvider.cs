@@ -2,14 +2,9 @@ using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Styling;
 using Microsoft.Extensions.Logging;
-
-using Noqaro.Workbench.Localization;
-using Noqaro.Workbench.Chrome;
 using Noqaro.Extensibility;
-using R3;
-using Noqaro.Workbench.Home;
 
-namespace Noqaro.Workbench.Shell.Localization;
+namespace Noqaro.Workbench.Features.Localization;
 
 internal sealed class FluentResourceProvider(LocalizationService localization, ILogger? logger = null) : ResourceProvider
 {
@@ -103,7 +98,7 @@ internal static class WorkbenchLocales
                 using var stream = File.Open(settingsPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                 using var doc = JsonDocument.Parse(stream);
                 if (doc.RootElement.ValueKind == JsonValueKind.Object &&
-                    doc.RootElement.TryGetProperty(AppearanceSettings.Language.Id.Value, out var prop) &&
+                    doc.RootElement.TryGetProperty(KernelSettings.Language.Id.Value, out var prop) &&
                     prop.ValueKind == JsonValueKind.String &&
                     prop.GetString() is { Length: > 0 } saved &&
                     !string.Equals(saved, LocalePreference.System.Value, StringComparison.OrdinalIgnoreCase))

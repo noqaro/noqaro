@@ -3,9 +3,8 @@ using Linguini.Syntax.Ast;
 using Linguini.Syntax.Parser;
 using Microsoft.Extensions.Logging.Abstractions;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Localization;
-using Noqaro.Workbench.Shell.Localization;
-using Noqaro.Workbench.Chrome;
+using Noqaro.Workbench.Features.Localization;
+using Noqaro.Workbench.Shell.Chrome;
 using R3;
 using Xunit;
 using Zio;
@@ -30,8 +29,8 @@ public sealed class LocalizationSystemTests
     public async Task LocalizationService_Batching_EmitCurrent_ExceptionIsolation_ZeroBoxingFluentArg_And_AttributeFallback()
     {
         var settings = new InMemoryLanguageSettings(new LocalePreference("en"));
-        using var l10n = new LocalizationService(settings, AppearanceSettings.Language, NullLogger<LocalizationService>.Instance);
-        l10n.Initialize();
+        using var l10n = new LocalizationService(NullLogger<LocalizationService>.Instance);
+        using var prefSub = l10n.BindPreference(settings.Observe(AppearanceSettings.Language));
 
         var immediateCalls = 0;
         using var subImmediate = l10n.Subscribe(_ => immediateCalls++, emitCurrent: true);
@@ -90,8 +89,8 @@ public sealed class LocalizationSystemTests
     public async Task LocalizationService_EmitsActiveLocaleFeed_And_NotifiesLocaleSubscribers()
     {
         var settings = new InMemoryLanguageSettings(new LocalePreference("en"));
-        using var l10n = new LocalizationService(settings, AppearanceSettings.Language, NullLogger<LocalizationService>.Instance);
-        l10n.Initialize();
+        using var l10n = new LocalizationService(NullLogger<LocalizationService>.Instance);
+        using var prefSub = l10n.BindPreference(settings.Observe(AppearanceSettings.Language));
 
         var observedLocales = new List<string>();
         using var sub = l10n.Subscribe(observedLocales.Add, emitCurrent: false);
@@ -120,8 +119,8 @@ public sealed class LocalizationSystemTests
     public async Task LocalizationService_FormatsDateTimeOffsetUsingActiveLocaleCulture()
     {
         var settings = new InMemoryLanguageSettings(new LocalePreference("en"));
-        using var l10n = new LocalizationService(settings, AppearanceSettings.Language, NullLogger<LocalizationService>.Instance);
-        l10n.Initialize();
+        using var l10n = new LocalizationService(NullLogger<LocalizationService>.Instance);
+        using var prefSub = l10n.BindPreference(settings.Observe(AppearanceSettings.Language));
 
         var extId = new ExtensionId("acme.time");
         l10n.MountResources(extId, new Dictionary<string, string>

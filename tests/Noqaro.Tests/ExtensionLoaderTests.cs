@@ -4,7 +4,6 @@ using System.Reflection.Emit;
 using System.Runtime.Loader;
 using System.Text;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Runtime;
 using Xunit;
 
 namespace Noqaro.Tests;

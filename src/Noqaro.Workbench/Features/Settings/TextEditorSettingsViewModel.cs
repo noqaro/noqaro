@@ -1,11 +1,9 @@
+using R3;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Noqaro.Controls.Editor;
 using Noqaro.Extensibility;
 using Noqaro.Workbench.Features.TextEditor;
-using Noqaro.Workbench.Runtime;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Shell.Threading;
 
 namespace Noqaro.Workbench.Features.Settings;
 
@@ -23,7 +21,7 @@ internal sealed partial class TextEditorSettingsViewModel : ViewModelBase, ISett
     {
         _settings = settings;
         Refresh();
-        _subscription = _settings.SubscribeDocument(_ => ui.Post(Refresh));
+        _subscription = _settings.DocumentChanges.Subscribe(_ => ui.Post(Refresh));
     }
 
     [ObservableProperty]
@@ -68,7 +66,7 @@ internal sealed partial class TextEditorSettingsViewModel : ViewModelBase, ISett
             return;
 
         double clamped = Math.Clamp((double)number, 9.0, 36.0);
-        _settings.SetAsync(TextEditorSettings.FontSize, Math.Round(clamped, 1)).ObserveBackground();
+        _settings.SetAsync(TextEditorSettings.FontSize, Math.Round(clamped, 1)).ObserveUi();
     }
 
     partial void OnLineHeightChanged(decimal? value)
@@ -77,7 +75,7 @@ internal sealed partial class TextEditorSettingsViewModel : ViewModelBase, ISett
             return;
 
         double clamped = Math.Clamp((double)number, 1.1, 2.5);
-        _settings.SetAsync(TextEditorSettings.LineHeight, Math.Round(clamped, 2)).ObserveBackground();
+        _settings.SetAsync(TextEditorSettings.LineHeight, Math.Round(clamped, 2)).ObserveUi();
     }
 
     partial void OnLineNumberModeIndexChanged(int value)
@@ -91,7 +89,7 @@ internal sealed partial class TextEditorSettingsViewModel : ViewModelBase, ISett
             2 => TextLineNumberMode.Hidden,
             _ => TextLineNumberMode.Regular
         };
-        _settings.SetAsync(TextEditorSettings.LineNumbers, mode).ObserveBackground();
+        _settings.SetAsync(TextEditorSettings.LineNumbers, mode).ObserveUi();
     }
 
     partial void OnWordWrapModeIndexChanged(int value)
@@ -105,7 +103,7 @@ internal sealed partial class TextEditorSettingsViewModel : ViewModelBase, ISett
             2 => EditorWrapMode.Bounded,
             _ => EditorWrapMode.Off
         };
-        _settings.SetAsync(TextEditorSettings.WordWrap, mode).ObserveBackground();
+        _settings.SetAsync(TextEditorSettings.WordWrap, mode).ObserveUi();
     }
 
     partial void OnWordWrapColumnChanged(decimal? value)
@@ -114,7 +112,7 @@ internal sealed partial class TextEditorSettingsViewModel : ViewModelBase, ISett
             return;
 
         int clamped = Math.Clamp((int)decimal.Round(number), 40, 400);
-        _settings.SetAsync(TextEditorSettings.WordWrapColumn, clamped).ObserveBackground();
+        _settings.SetAsync(TextEditorSettings.WordWrapColumn, clamped).ObserveUi();
     }
 
     partial void OnDefaultIndentModeIndexChanged(int value)
@@ -122,7 +120,7 @@ internal sealed partial class TextEditorSettingsViewModel : ViewModelBase, ISett
         if (_syncing)
             return;
 
-        _settings.SetAsync(TextEditorSettings.InsertSpaces, value == 0).ObserveBackground();
+        _settings.SetAsync(TextEditorSettings.InsertSpaces, value == 0).ObserveUi();
     }
 
     partial void OnTabSizeChanged(decimal? value)
@@ -131,7 +129,7 @@ internal sealed partial class TextEditorSettingsViewModel : ViewModelBase, ISett
             return;
 
         int clamped = Math.Clamp((int)decimal.Round(number), 1, 16);
-        _settings.SetAsync(TextEditorSettings.TabSize, clamped).ObserveBackground();
+        _settings.SetAsync(TextEditorSettings.TabSize, clamped).ObserveUi();
     }
 
     [RelayCommand]

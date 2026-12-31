@@ -1,10 +1,6 @@
 using System.Collections.Immutable;
 using Noqaro.Extensibility;
-using Noqaro.Workbench.Editors;
-using Noqaro.Workbench.FileSystem;
-using Noqaro.Workbench.Primitives;
-using Noqaro.Workbench.Settings;
-using Noqaro.Workbench.Workspace;
+using Noqaro.Workbench.Features.Documents;
 using R3;
 
 namespace Noqaro.Workbench.Features.Terminal;
@@ -14,7 +10,7 @@ internal sealed class TerminalProfileService : IDisposable
     private readonly SettingsService _settings;
     private readonly WorkspaceService _workspace;
     private readonly FileSystemRegistry _fileSystems;
-    private readonly WorkbenchTabHost _editors;
+    private readonly TabHost _editors;
     private readonly ImmutableArray<TerminalProfile> _builtInProfiles;
     private readonly ReactiveProperty<ImmutableArray<TerminalProfile>> _profiles;
     private readonly CompositeDisposable _subscriptions = [];
@@ -25,7 +21,7 @@ internal sealed class TerminalProfileService : IDisposable
         SettingsService settings,
         WorkspaceService workspace,
         FileSystemRegistry fileSystems,
-        WorkbenchTabHost editors)
+        TabHost editors)
     {
         _settings = settings;
         _workspace = workspace;
