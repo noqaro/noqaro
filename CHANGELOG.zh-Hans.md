@@ -7,6 +7,8 @@
 
 ## [未发布]
 
+## [0.2.1] - 2026-12-31
+
 ### 变更
 
 - 从源码构建 `Noqaro.Resvg` 时支持通过 MSBuild 属性或环境变量覆写 `ResvgNativeUrl` 下载地址。
@@ -70,7 +72,8 @@
 
 - **Noqaro Workbench** 与单包 **`Noqaro.Sdk`**（内置 `Noqaro.Extensibility`、`Noqaro.Jewel`、`Noqaro.Resvg`、`Noqaro.Text`、`Noqaro.Controls.Editor`、`Noqaro.Controls.Markdown`、`Noqaro.Extensibility.Generators` 及 MSBuild 打包任务）首个开源版本发布。
 
-[未发布]: https://github.com/noqaro/noqaro/compare/v0.2.0...HEAD
+[未发布]: https://github.com/noqaro/noqaro/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/noqaro/noqaro/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/noqaro/noqaro/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/noqaro/noqaro/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/noqaro/noqaro/releases/tag/v0.1.0
