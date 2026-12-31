@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2027-01-01
+
 ### Changed
 
 - Deactivate extensions in reverse dependency order before closing open documents and core services on exit.
@@ -88,7 +90,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial open-source release of **Noqaro Workbench** and single-package **`Noqaro.Sdk`** (`Noqaro.Extensibility`, `Noqaro.Jewel`, `Noqaro.Resvg`, `Noqaro.Text`, `Noqaro.Controls.Editor`, `Noqaro.Controls.Markdown`, `Noqaro.Extensibility.Generators`, and MSBuild packaging tasks).
 
-[Unreleased]: https://github.com/noqaro/noqaro/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/noqaro/noqaro/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/noqaro/noqaro/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/noqaro/noqaro/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/noqaro/noqaro/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/noqaro/noqaro/compare/v0.1.1...v0.2.0

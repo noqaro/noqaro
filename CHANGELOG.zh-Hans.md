@@ -7,6 +7,8 @@
 
 ## [未发布]
 
+## [0.2.3] - 2027-01-01
+
 ### 变更
 
 - 优化应用退出时的停机顺序，确保扩展在打开的文档与核心服务关闭前按依赖逆序停用。
@@ -88,7 +90,8 @@
 
 - **Noqaro Workbench** 与单包 **`Noqaro.Sdk`**（内置 `Noqaro.Extensibility`、`Noqaro.Jewel`、`Noqaro.Resvg`、`Noqaro.Text`、`Noqaro.Controls.Editor`、`Noqaro.Controls.Markdown`、`Noqaro.Extensibility.Generators` 及 MSBuild 打包任务）首个开源版本发布。
 
-[未发布]: https://github.com/noqaro/noqaro/compare/v0.2.2...HEAD
+[未发布]: https://github.com/noqaro/noqaro/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/noqaro/noqaro/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/noqaro/noqaro/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/noqaro/noqaro/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/noqaro/noqaro/compare/v0.1.1...v0.2.0
