@@ -795,16 +795,16 @@ public sealed class OpenDocument : IDocumentHostCallbacks
 
                 try
                 {
-                    var (readOutcome, readFp, isFileReadOnly) = await _storage.ReadStreamAsync(
+                    var (readResult, readFp, isFileReadOnly) = await _storage.ReadStreamAsync(
                         resource,
                         (stream, token) => _adapter.ReadAsync(_services, resource, stream, token),
                         static result => result.Value is UntypedDocumentRead,
                         ct).ConfigureAwait(false);
 
-                    if (readOutcome.Value is DocumentReadRejected rejected)
+                    if (readResult.Value is DocumentReadRejected rejected)
                         return new DocumentReloadRejected(rejected.Reason.Message);
 
-                    if (readOutcome.Value is not UntypedDocumentRead(var reloadedContent))
+                    if (readResult.Value is not UntypedDocumentRead(var reloadedContent))
                         return new DocumentReloadRejected("The document format returned no content.");
 
                     var isMountReadOnly = _accessPolicy?.IsReadOnly(resource) == true;
@@ -1003,13 +1003,13 @@ public sealed class OpenDocument : IDocumentHostCallbacks
 
                     try
                     {
-                        var (readOutcome, readFp, readRo) = await _storage.ReadStreamAsync(
+                        var (readResult, readFp, readRo) = await _storage.ReadStreamAsync(
                             resource,
                             (stream, token) => _adapter.ReadAsync(_services, resource, stream, token),
                             static result => result.Value is UntypedDocumentRead,
                             ct).ConfigureAwait(false);
 
-                        if (readOutcome.Value is UntypedDocumentRead(var reloadedContent))
+                        if (readResult.Value is UntypedDocumentRead(var reloadedContent))
                         {
                             var isMountRo = _accessPolicy?.IsReadOnly(resource) == true;
                             await ApplyReloadedContentOnUiAsync(reloadedContent, readFp, readRo, isMountRo).ConfigureAwait(false);

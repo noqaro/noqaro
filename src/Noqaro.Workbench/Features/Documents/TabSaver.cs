@@ -23,8 +23,8 @@ internal sealed class TabSaver(
         if (tab.Resource.Scheme == ResourceScheme.Untitled)
             return await SaveTabAsAsync(tab, cancellationToken);
 
-        var outcome = await ExecuteSaveCoreAsync(tab, conflictPolicy, cancellationToken);
-        if (outcome.Value is DocumentSaveConflict)
+        var saveResult = await ExecuteSaveCoreAsync(tab, conflictPolicy, cancellationToken);
+        if (saveResult.Value is DocumentSaveConflict)
         {
             var info = await tab.GetInfoAsync();
             var choice = await prompts.ConfirmSaveConflictAsync(
@@ -42,7 +42,7 @@ internal sealed class TabSaver(
             };
         }
 
-        return outcome.Value is DocumentSaved;
+        return saveResult.Value is DocumentSaved;
     }
 
     public async Task<bool> SaveTabAsAsync(DocumentTab tab, CancellationToken cancellationToken = default)

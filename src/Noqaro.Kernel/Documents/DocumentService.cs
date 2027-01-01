@@ -29,7 +29,7 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
     private readonly IEqualityComparer<ResourceUri> _resourceComparer;
     private readonly Lock _registryLock = new();
     private readonly Dictionary<DocumentId, OpenDocument> _documentsById = [];
-    private readonly Dictionary<(ResourceUri Resource, DocumentModelId ModelId), Task<OpenOutcome>> _inFlightOpens;
+    private readonly Dictionary<(ResourceUri Resource, DocumentModelId ModelId), Task<OpenResult>> _inFlightOpens;
     private readonly HashSet<ResourceUri> _reservedSaveDestinations;
     private readonly HashSet<ResourceUri> _pendingChangedDirectories;
     private readonly AsyncDebouncer _externalCheckDebouncer;
@@ -54,9 +54,9 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
     [LoggerMessage(Level = LogLevel.Error, Message = "Could not refresh mount read-only policy for open documents.")]
     private static partial void LogMountPolicyRefreshFailed(ILogger logger, Exception error);
 
-    private sealed record OpenOutcomeReady(OpenDocument Document);
-    private sealed record OpenOutcomeRejected(DocumentContentRejection Rejection);
-    private union OpenOutcome(OpenOutcomeReady, OpenOutcomeRejected);
+    private sealed record OpenReady(OpenDocument Document);
+    private sealed record OpenRejected(DocumentContentRejection Rejection);
+    private union OpenResult(OpenReady, OpenRejected);
 
     private sealed class OpenRequestKeyComparer(IEqualityComparer<ResourceUri> resourceComparer)
         : IEqualityComparer<(ResourceUri Resource, DocumentModelId ModelId)>
@@ -87,7 +87,7 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
         _openDocumentsPublisher = new FifoPublisher<(ImmutableArray<DocumentInfo> Snapshot, bool SyncWatchers)>(
             _registryLock,
             PublishOpenDocuments);
-        _inFlightOpens = new Dictionary<(ResourceUri, DocumentModelId), Task<OpenOutcome>>(
+        _inFlightOpens = new Dictionary<(ResourceUri, DocumentModelId), Task<OpenResult>>(
             new OpenRequestKeyComparer(_resourceComparer));
         _reservedSaveDestinations = new HashSet<ResourceUri>(_resourceComparer);
         _pendingChangedDirectories = new HashSet<ResourceUri>(_resourceComparer);
@@ -235,8 +235,8 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
         var openKey = (resource, modelId);
 
         OpenDocument? existing;
-        Task<OpenOutcome>? inFlightTask;
-        TaskCompletionSource<OpenOutcome>? newOpen = null;
+        Task<OpenResult>? inFlightTask;
+        TaskCompletionSource<OpenResult>? newOpen = null;
 
         lock (_registryLock)
         {
@@ -254,7 +254,7 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
             }
             else if (!_inFlightOpens.TryGetValue(openKey, out inFlightTask))
             {
-                newOpen = new TaskCompletionSource<OpenOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
+                newOpen = new TaskCompletionSource<OpenResult>(TaskCreationOptions.RunContinuationsAsynchronously);
                 inFlightTask = newOpen.Task;
                 _inFlightOpens.Add(openKey, inFlightTask);
             }
@@ -266,13 +266,13 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
         if (existing is null)
         {
             var result = await inFlightTask!.WaitAsync(ct).ConfigureAwait(false);
-            if (result is OpenOutcomeRejected(var rejection))
+            if (result is OpenRejected(var rejection))
                 return new DocumentOpenRejected(rejection);
 
             existing = result switch
             {
-                OpenOutcomeReady(var openedDoc) => openedDoc,
-                OpenOutcomeRejected => throw new InvalidOperationException()
+                OpenReady(var openedDoc) => openedDoc,
+                OpenRejected => throw new InvalidOperationException()
             };
 
             if (existing.ModelId != modelId)
@@ -287,7 +287,7 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
         ResourceUri resource,
         OpenDocumentFactory factory,
         (ResourceUri Resource, DocumentModelId ModelId) openKey,
-        TaskCompletionSource<OpenOutcome> completion)
+        TaskCompletionSource<OpenResult> completion)
     {
         try
         {
@@ -303,7 +303,7 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
         }
     }
 
-    private async Task<OpenOutcome> OpenCoreAsync(
+    private async Task<OpenResult> OpenCoreAsync(
         DocumentModelId modelId,
         ResourceUri resource,
         OpenDocumentFactory factory,
@@ -320,7 +320,7 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
             {
                 if (!factory.CanCreateNew)
                 {
-                    return new OpenOutcomeRejected(
+                    return new OpenRejected(
                         new DocumentContentRejection(
                             DocumentContentRejectionKind.UnsupportedContent,
                             $"'{factory.ModelName}' does not support creating new untitled documents."));
@@ -332,15 +332,15 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
             }
             else
             {
-                var (readOutcome, readFingerprint, readOnly) = await _storage.ReadStreamAsync(
+                var (readResult, readFingerprint, readOnly) = await _storage.ReadStreamAsync(
                     resource,
                     (stream, ct) => factory.ReadAsync(resource, stream, ct),
                     static result => result.Value is UntypedDocumentRead,
                     shutdownCt).ConfigureAwait(false);
-                if (readOutcome.Value is DocumentReadRejected rejected)
-                    return new OpenOutcomeRejected(rejected.Reason);
+                if (readResult.Value is DocumentReadRejected rejected)
+                    return new OpenRejected(rejected.Reason);
 
-                if (readOutcome.Value is not UntypedDocumentRead(var decodedContent))
+                if (readResult.Value is not UntypedDocumentRead(var decodedContent))
                     throw new InvalidOperationException("The document format returned no content.");
 
                 fingerprint = readFingerprint;
@@ -383,13 +383,13 @@ public sealed partial class DocumentService : IDocuments, IDocumentHost, IAsyncD
             if (lostRace)
             {
                 await candidate.DisposeDocumentAsync().ConfigureAwait(false);
-                return new OpenOutcomeReady(winner);
+                return new OpenReady(winner);
             }
 
             SyncOpenDocumentsState(syncWatchers: true);
             if (Volatile.Read(ref _disposed) == 0)
                 _opened.OnNext(winner.Info);
-            return new OpenOutcomeReady(winner);
+            return new OpenReady(winner);
         }
         finally
         {
