@@ -11,27 +11,27 @@
     <NoqaroHostSharedAssembly Include="Noqaro.Controls.Editor" AssemblyVersion="$(NoqaroVersion).0" />
 
     <!-- Avalonia & graphics -->
-    <NoqaroHostSharedAssembly Include="Avalonia" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Base" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Controls" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Base" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Controls" AssemblyVersion="12.2.2.0" />
     <NoqaroHostSharedAssembly Include="Avalonia.DesignerSupport" AssemblyVersion="0.7.0.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Desktop" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Dialogs" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.FreeDesktop" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.FreeDesktop.AtSpi" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.HarfBuzz" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Markup" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Markup.Xaml" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Metal" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.MicroCom" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Native" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.OpenGL" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Remote.Protocol" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Skia" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Vulkan" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Win32" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.Win32.Automation" AssemblyVersion="12.2.1.0" />
-    <NoqaroHostSharedAssembly Include="Avalonia.X11" AssemblyVersion="12.2.1.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Desktop" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Dialogs" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.FreeDesktop" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.FreeDesktop.AtSpi" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.HarfBuzz" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Markup" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Markup.Xaml" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Metal" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.MicroCom" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Native" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.OpenGL" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Remote.Protocol" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Skia" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Vulkan" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Win32" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.Win32.Automation" AssemblyVersion="12.2.2.0" />
+    <NoqaroHostSharedAssembly Include="Avalonia.X11" AssemblyVersion="12.2.2.0" />
     <NoqaroHostSharedAssembly Include="SkiaSharp" AssemblyVersion="3.119.0.0" />
     <NoqaroHostSharedAssembly Include="HarfBuzzSharp" AssemblyVersion="1.0.0.0" />
     <NoqaroHostSharedAssembly Include="MicroCom.Runtime" AssemblyVersion="0.11.7.0" />

@@ -7,6 +7,10 @@
 
 ## [未发布]
 
+### 变更
+
+- 升级核心依赖：Avalonia（含 `Noqaro.Sdk` 宿主共享程序集）至 `12.2.2`、`Generator.Equals` 至 `5.0.0`、`Microsoft.Extensions.Compliance.Redaction` 至 `11.1.0`、`Microsoft.Windows.CsWin32` 至 `0.3.382`、`SvcSystems.UI.Terminal` 至 `2.3.8`。
+
 ## [0.2.3] - 2027-01-01
 
 ### 变更

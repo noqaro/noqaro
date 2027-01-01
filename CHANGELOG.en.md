@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade Avalonia (including `Noqaro.Sdk` host-shared assemblies) to `12.2.2`, `Generator.Equals` to `5.0.0`, `Microsoft.Extensions.Compliance.Redaction` to `11.1.0`, `Microsoft.Windows.CsWin32` to `0.3.382`, and `SvcSystems.UI.Terminal` to `2.3.8`.
+
 ## [0.2.3] - 2027-01-01
 
 ### Changed
